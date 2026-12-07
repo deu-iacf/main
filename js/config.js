@@ -390,7 +390,7 @@ window.WEB_HUB_CONFIG = {
       items: [
         { id: 'k1', strategy: 's1', name: '연구비 수주 총액', unit: '억원', target: 600, current: 568, owner: '산학기획팀', due: '2026-12', note: '전년 512억 원 대비 10.9% 증가' },
         { id: 'k2', strategy: 's1', name: '간접비 수익', unit: '억원', target: 56, current: 52.4, owner: '연구지원팀', due: '2026-12', note: '간접비율 9.2% 유지' },
-        { id: 'k3', strategy: 's1', name: '국가 R&D 과제 수', unit: '건', target: 95, current: 88, owner: '산학기획팀', due: '2026-12', note: '신규 수주 22건 포함' },
+        { id: 'k3', strategy: 's1', name: '국가 R&D 과제 수', unit: '건', target: 95, current: 96, owner: '산학기획팀', due: '2026-12', note: '신규 수주 22건 포함 · 목표 1건 초과 달성' },
         { id: 'k4', strategy: 's2', name: '가족회사 수', unit: '개사', target: 500, current: 492, owner: '산학기획팀', due: '2026-12', note: '연간 신규 45개사 협약' },
         { id: 'k5', strategy: 's2', name: '산학공동연구 과제', unit: '건', target: 90, current: 85, owner: '산학기획팀', due: '2026-12', note: '기업 위탁·공동기술개발' },
         { id: 'k6', strategy: 's2', name: '현장실습 참여기업', unit: '개사', target: 120, current: 96, owner: '현장실습지원센터', due: '2026-12', note: '하계·동계 실습 기업' },

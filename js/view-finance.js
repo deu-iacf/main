@@ -157,10 +157,10 @@ window.HubViews.finance = (function () {
     }
     var list = all.filter(matches);
     var adm = admin();
-    var totalRev = 0, totalExp = 0;
+    var totalRev = 0, totalExp = 0, totalRevB = 0, totalExpB = 0;
     for (var i = 0; i < list.length; i++) {
-      if (list[i].type === '수익') totalRev += num(list[i].amount) || 0;
-      if (list[i].type === '비용') totalExp += num(list[i].amount) || 0;
+      if (list[i].type === '수익') { totalRev += num(list[i].amount) || 0; totalRevB += num(list[i].budget) || 0; }
+      if (list[i].type === '비용') { totalExp += num(list[i].amount) || 0; totalExpB += num(list[i].budget) || 0; }
     }
 
     var rows = [];
@@ -187,11 +187,19 @@ window.HubViews.finance = (function () {
     }
     if (!rows.length) rows.push('<tr><td colspan="' + (adm ? 8 : 7) + '" class="emptyCell">조건에 맞는 계정과목이 없습니다.</td></tr>');
 
+    var footRows = [];
+    function footRow(label, amount, budget) {
+      var rate = budget ? amount / budget * 100 : null;
+      return '<tr><th scope="row" colspan="3">' + U.esc(label) + '</th>' +
+        '<td class="num">' + (budget ? C.fmt(budget) : '—') + '</td>' +
+        '<td class="num">' + C.fmt(amount) + '</td>' +
+        '<td class="num">' + (rate == null ? '—' : C.fmt(rate, 1) + '%') + '</td>' +
+        '<td class="num">100.0%</td>' + (adm ? '<td></td>' : '') + '</tr>';
+    }
     var showTotals = state.filter !== '자산·부채';
-    var foot = showTotals ? '<tfoot><tr><th scope="row" colspan="3">합계 (표시된 계정)</th>' +
-      '<td class="num">—</td><td class="num">' + C.fmt(totalRev + totalExp) + '</td>' +
-      '<td class="num" colspan="2">수익 ' + C.fmt(totalRev) + ' · 비용 ' + C.fmt(totalExp) + '</td>' +
-      (adm ? '<td></td>' : '') + '</tr></tfoot>' : '';
+    if (showTotals && totalRev) footRows.push(footRow('수익 합계', totalRev, totalRevB));
+    if (showTotals && totalExp) footRows.push(footRow('비용 합계', totalExp, totalExpB));
+    var foot = footRows.length ? '<tfoot>' + footRows.join('') + '</tfoot>' : '';
 
     return '<section class="dashSection">' +
       '<div class="secHead"><h2>계정과목 요약</h2><span class="count">' + list.length + '건</span>' +
