@@ -94,7 +94,7 @@ window.HubViews.notices = (function () {
         '</div></details>');
     }
     if (!rows.length) rows.push(U.empty('❓', '등록된 FAQ가 없습니다', ''));
-    return '<section class="homeSection"><div class="secHead"><h2>자주 묻는 질문</h2><p>허브 사용법과 산단 실무 안내</p>' +
+    return '<section class="homeSection"><div class="secHead"><h2>자주 묻는 질문</h2><p>워크스페이스 사용법과 산단 실무 안내</p>' +
       '<span class="spacer"></span>' +
       (admin ? '<button class="btn sm primary" type="button" data-add="faq">+ FAQ 등록</button>' : '') +
       '</div><div class="faqList">' + rows.join('') + '</div></section>';

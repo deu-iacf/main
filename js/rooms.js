@@ -1,5 +1,5 @@
 /* =========================================================
-   동의대 산학협력단 AI 허브 — 회의실 예약 화면
+   동의산단 AI 워크스페이스 — 회의실 예약 화면
    ---------------------------------------------------------
    RoomsCore 의 규칙을 화면에 그립니다.
    · 일반 교직원 : 빈 시간 확인 → 사용 신청 → 내 예약 취소
@@ -195,7 +195,7 @@ window.RoomsApp = (function () {
     var adminHidden = window.HubAuth.isAdmin() ? '' : ' hidden';
     rootEl.innerHTML = [
       '<div class="roomsApp">',
-      '  <button class="backLink" type="button" data-act="go-home">← 허브 메인으로</button>',
+      '  <button class="backLink" type="button" data-act="go-home">← 워크스페이스로</button>',
       '  <div class="roomsTop">',
       '    <div class="roomsIntro">',
       '      <p class="eyebrow">SPACE RESERVATION</p>',
@@ -1002,7 +1002,7 @@ window.RoomsApp = (function () {
     return [
       '<div class="card adminCard pad">',
       '  <h3 class="adminH3">앱 관리</h3>',
-      '  <p class="adminHelp">허브에 보여 줄 앱을 고릅니다. 끄면 카드가 숨겨집니다.</p>',
+      '  <p class="adminHelp">워크스페이스에 보여 줄 앱을 고릅니다. 끄면 카드가 숨겨집니다.</p>',
       rows.join(''),
       '</div>'
     ].join('\n');
@@ -1467,8 +1467,8 @@ window.RoomsApp = (function () {
   function renderGate() {
     var clientId = window.HubAuth.googleClientId();
     var back = (window.__HUB && typeof window.__HUB.route === 'function')
-      ? '<button class="btn sm ghost" type="button" data-act="go-home">← 허브 메인으로</button>'
-      : '<a class="btn sm ghost" href="../../index.html">← 허브 메인으로</a>';
+      ? '<button class="btn sm ghost" type="button" data-act="go-home">← 워크스페이스로</button>'
+      : '<a class="btn sm ghost" href="../../index.html">← 워크스페이스로</a>';
     rootEl.innerHTML = [
       '<div class="gate card">',
       '  <p class="eyebrow">SPACE RESERVATION</p>',

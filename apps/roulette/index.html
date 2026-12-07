@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
-<title>산단 송년회 경품 룰렛</title>
+<title>산단 송년회 경품 룰렛 · 동의산단 AI 워크스페이스</title>
 <style>
 /* ============================================================
    산단 송년회 경품 룰렛 — 무대 전광판 스타일
@@ -419,7 +419,7 @@ html,body{-webkit-text-size-adjust:100%}
 .hide{display:none !important}
 .srOnly{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
 
-/* ---------- 허브 연결 바 ---------- */
+/* ---------- 워크스페이스 연결 바 ---------- */
 .hubnav{
   display:flex; align-items:center; gap:10px; flex-wrap:wrap;
   padding:8px clamp(12px,2.4vw,26px);
@@ -478,7 +478,7 @@ html,body{-webkit-text-size-adjust:100%}
   .card{padding:12px}
 }
 
-/* ---------- 허브 로그인 게이트 ---------- */
+/* ---------- 워크스페이스 로그인 게이트 ---------- */
 .lockGate{
   position:fixed; inset:0; z-index:200; display:none;
   align-items:center; justify-content:center; padding:16px;
@@ -516,19 +516,19 @@ html,body{-webkit-text-size-adjust:100%}
     <p class="eyebrow">동의대학교 산학협력단</p>
     <h1 id="lockTitle">구성원만 이용할 수 있습니다</h1>
     <p>경품 룰렛은 <b>@g.deu.ac.kr</b> 계정으로 로그인한 산학협력단 구성원만 사용할 수 있습니다.</p>
-    <p>허브에서 로그인한 뒤 이 화면을 다시 열어 주세요.</p>
+    <p>워크스페이스에서 로그인한 뒤 이 화면을 다시 열어 주세요.</p>
     <div class="lockActions">
-      <a class="btn primary" href="../../index.html">허브에서 로그인</a>
+      <a class="btn primary" href="../../index.html">워크스페이스에서 로그인</a>
       <button class="btn ghost" id="lockDemo" type="button">체험용으로 계속 (일반 교직원)</button>
     </div>
     <p class="lockErr" id="lockErr"></p>
   </div>
 </div>
 
-<nav class="hubnav" aria-label="허브 이동">
-  <a class="back" href="../../index.html"><span aria-hidden="true">←</span> 허브 메인으로</a>
+<nav class="hubnav" aria-label="워크스페이스 이동">
+  <a class="back" href="../../index.html"><span aria-hidden="true">←</span> 워크스페이스로</a>
   <span class="hubUser" id="hubUser" hidden></span>
-  <span class="crumbs">웹 앱 허브 · 산단 송년회 경품 룰렛</span>
+  <span class="crumbs">동의산단 AI 워크스페이스 · 산단 송년회 경품 룰렛</span>
 </nav>
 
 <header class="topbar">
@@ -708,8 +708,8 @@ html,body{-webkit-text-size-adjust:100%}
 <script src="../../js/config.js"></script>
 <script>
 /* =========================================================
-   허브 로그인 확인 (로그인한 @g.deu.ac.kr 구성원만 이용)
-   허브의 로그인 상태(hub:session)를 그대로 읽습니다.
+   워크스페이스 로그인 확인 (로그인한 @g.deu.ac.kr 구성원만 이용)
+   워크스페이스의 로그인 상태(hub:session)를 그대로 읽습니다.
    ========================================================= */
 (function () {
   'use strict';
@@ -1893,7 +1893,7 @@ function load(){
    · 연결 주소가 있으면  : 페이지를 열 때 시트에서 불러오고,
                           경품·명단·당첨이 바뀔 때마다 시트에 자동 저장
    ========================================================= */
-var API_KEY    = 'webhub:apiUrl';   /* 허브 ⚙️ 설정과 같은 저장소 키 */
+var API_KEY    = 'webhub:apiUrl';   /* 워크스페이스 ⚙️ 설정과 같은 저장소 키 */
 var SYNCED_KEY = 'sr:syncedAt';     /* 마지막으로 시트와 맞춘 시각(ms) */
 var APP_ID     = 'roulette';
 
@@ -2368,7 +2368,7 @@ function bind(){
   var rel = $('btnSyncLoad');
   if(rel) rel.addEventListener('click', function(){
     if(!sync.url){
-      toast('구글 드라이브 연결 주소가 없습니다. 허브의 ⚙️ 설정에서 넣어 주세요.');
+      toast('구글 드라이브 연결 주소가 없습니다. 워크스페이스의 ⚙️ 설정에서 넣어 주세요.');
       return;
     }
     if(state.mode !== 'idle'){ toast('추첨 중에는 불러올 수 없습니다.'); return; }

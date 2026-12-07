@@ -1,5 +1,5 @@
 /* =========================================================
-   AI 앱스 — 허브 안의 업무 도구 카드
+   AI 앱스 — 워크스페이스 안의 업무 도구 카드
    ========================================================= */
 window.HubViews = window.HubViews || {};
 
@@ -34,7 +34,7 @@ window.HubViews.apps = (function () {
       '</div>' +
       '<p class="appDesc">' + U.esc(a.desc || '') + '</p>' +
       (tags ? '<div class="appTags">' + tags + '</div>' : '') +
-      '<div class="appFoot"><span>' + (a.view ? '허브에서 열기' : '앱 열기') + '</span><span class="arrow" aria-hidden="true">→</span></div>' +
+      '<div class="appFoot"><span>' + (a.view ? '워크스페이스에서 열기' : '앱 열기') + '</span><span class="arrow" aria-hidden="true">→</span></div>' +
       (admin ? '<div class="appAdmin"><button class="miniBtn" type="button" data-edit="' + U.esc(a.id) + '">수정</button>' +
         '<button class="miniBtn danger" type="button" data-del="' + U.esc(a.id) + '">삭제</button></div>' : '') +
       '</article>';
@@ -45,8 +45,8 @@ window.HubViews.apps = (function () {
       { key: 'name', label: '앱 이름', required: true },
       { key: 'icon', label: '아이콘(이모지)', placeholder: '예: 🧮', hint: '이모지 하나를 붙여 넣으세요.' },
       { key: 'desc', label: '설명', type: 'textarea', rows: 2, required: true },
-      { key: 'url', label: '주소(URL)', placeholder: './apps/새앱/index.html 또는 https://', hint: '허브 안 화면과 연결하려면 아래 화면 키를 대신 채우세요.' },
-      { key: 'view', label: '허브 화면 키', type: 'select', options: ['', 'home', 'projects', 'family', 'rooms', 'lunch', 'forms', 'notices'] },
+      { key: 'url', label: '주소(URL)', placeholder: './apps/새앱/index.html 또는 https://', hint: '워크스페이스 화면과 연결하려면 아래 화면 키를 대신 채우세요.' },
+      { key: 'view', label: '워크스페이스 화면 키', type: 'select', options: ['', 'home', 'projects', 'family', 'rooms', 'lunch', 'forms', 'notices'] },
       { key: 'tags', label: '태그', placeholder: '쉼표로 구분: 계산, 자동화' }
     ];
   }
