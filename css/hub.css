@@ -193,8 +193,10 @@ body::before{
 .syncPill.error{color:var(--bad);border-color:rgba(179,38,30,.3);background:var(--bad-soft)}
 @media (min-width:900px){
   .brand{flex:0 0 auto}
-  .mainNav{order:2;flex:0 1 auto;width:auto;overflow:visible;margin-left:6px}
-  .headRight{order:3}
+  /* 메뉴가 11개로 늘어도 한 줄을 유지하고, 폭이 모자라면 가로로 부드럽게 스크롤합니다 */
+  .mainNav{order:2;flex:1 1 auto;width:auto;overflow-x:auto;overflow-y:hidden;margin-left:4px;padding:2px 0}
+  .mainNav button{font-size:13px;padding:6px 10px}
+  .headRight{order:3;flex:0 0 auto}
 }
 
 /* ---------- 본문 ---------- */
@@ -1156,3 +1158,226 @@ details.help code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11
 .quickTile i{font-style:normal;font-size:11px;color:var(--ink-3)}
 .quickTile.adminTile{background:linear-gradient(150deg,#0b2447,#1b4f91);color:#fff;border-color:transparent}
 .quickTile.adminTile i{color:#b9cdea}
+
+/* =========================================================
+   경영·기획 대시보드 (실태조사 · 재무회계 · 발전지표)
+   ========================================================= */
+.dashHeadActions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:-4px 0 12px}
+.syncNote{
+  display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;
+  color:var(--ink-3);border:1px solid var(--line);background:var(--surface-2);
+  border-radius:999px;padding:5px 10px;line-height:1.4;
+}
+.syncNote.cloud{color:var(--ok);border-color:rgba(15,122,77,.3);background:var(--ok-soft)}
+.syncNote.busy{color:var(--warn);border-color:rgba(154,91,0,.3);background:var(--warn-soft)}
+.syncNote.error{color:var(--bad);border-color:rgba(179,38,30,.3);background:var(--bad-soft)}
+.syncNote.local{color:var(--ink-2)}
+
+/* KPI 카드 */
+.kpiGrid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));margin:0 0 16px}
+.kpiCard{
+  background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;
+  box-shadow:var(--shadow-sm);display:flex;flex-direction:column;gap:2px;min-width:0;
+}
+.kpiLabel{margin:0;font-size:11.5px;font-weight:800;color:var(--ink-3);letter-spacing:.02em;word-break:keep-all}
+.kpiValue{
+  margin:2px 0 0;font-size:26px;font-weight:800;letter-spacing:-.03em;line-height:1.15;
+  display:flex;align-items:baseline;gap:4px;flex-wrap:wrap;font-variant-numeric:tabular-nums;
+}
+.kpiValue i{font-style:normal;font-size:12px;font-weight:700;color:var(--ink-2);letter-spacing:0}
+.kpiValue.up{color:var(--ok)}
+.kpiValue.down{color:var(--bad)}
+.kpiFoot{margin:4px 0 0}
+.kpiDelta{font-size:11.5px;font-weight:800;color:var(--ink-3)}
+.kpiDelta.up{color:var(--ok)}
+.kpiDelta.down{color:var(--bad)}
+.kpiDelta.flat{color:var(--ink-3)}
+.kpiMeta{margin:1px 0 0;font-size:10.8px;color:var(--ink-3);line-height:1.5}
+
+/* 차트 카드 */
+.chartCard{padding:16px 18px;margin:0 0 16px}
+.chartHead{display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.chartHead h2{margin:0;font-size:15.5px;font-weight:800;letter-spacing:-.01em}
+.chartHead p{margin:4px 0 0;font-size:11.8px;color:var(--ink-3);line-height:1.55;word-break:keep-all}
+.unitTag{
+  margin-left:auto;font-size:10.5px;font-weight:800;color:var(--ink-3);border:1px solid var(--line);
+  border-radius:999px;padding:3px 9px;background:var(--surface-2);white-space:nowrap;
+}
+.chipRow{display:flex;gap:5px;flex-wrap:wrap;margin:0 0 10px}
+.chartBody{min-width:0;overflow-x:auto}
+.chartSvg{display:block;width:100%;height:auto;overflow:visible}
+.chartSvg text{font-family:var(--font)}
+.chartSvg .grid{stroke:var(--line);stroke-width:1}
+.chartSvg .axis{fill:var(--ink-3);font-size:10px;font-weight:600}
+.chartSvg .xlab{text-anchor:middle;font-size:10.5px}
+.chartSvg .bar{fill:rgba(var(--brand-rgb),.42)}
+.chartSvg .bar.latest{fill:var(--brand)}
+.chartSvg .barLabel{fill:var(--ink);font-size:11px;font-weight:800}
+.chartSvg .trend{fill:none;stroke:var(--ink-3);stroke-width:1.4;stroke-dasharray:4 4;opacity:.65}
+.chartSvg .trendDot{fill:var(--surface);stroke:var(--ink-3);stroke-width:1.4}
+.chartSvg .series{fill:none;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.chartSvg .seriesDot{stroke:var(--surface);stroke-width:1.2}
+.chartSvg .seriesTag{font-size:10px;font-weight:800}
+.chartFoot{margin:8px 0 0;font-size:11.5px;color:var(--ink-2);line-height:1.6}
+.chartFoot b{color:var(--ink)}
+.chartFoot .up{color:var(--ok)}
+.chartFoot .down{color:var(--bad)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;margin:6px 0 0;font-size:11.3px;color:var(--ink-2)}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:9px;height:9px;border-radius:3px;display:inline-block}
+.dashSection{margin:0 0 18px}
+
+/* 원형 게이지 */
+.gaugeSvg{width:76px;height:76px;flex:0 0 auto}
+.gaugeTrack{fill:none;stroke:var(--surface-2);stroke-width:8}
+@media (prefers-color-scheme: dark){ .gaugeTrack{stroke:var(--line)} }
+.gaugeFill{fill:none;stroke-width:8;stroke-linecap:round;transition:stroke-dasharray .35s}
+.gaugeNum{fill:var(--ink);font-size:17px;font-weight:800}
+.gaugePct{font-size:10px;font-weight:700;fill:var(--ink-3)}
+
+/* 발전지표 요약 */
+.kpiSummary{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:16px 18px;margin:0 0 16px}
+.kpiSummaryMain{min-width:0;flex:1 1 220px}
+.kpiSummaryMain .kpiValue{font-size:30px}
+.statusRow{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.stateBadge{
+  font-size:10.5px;font-weight:800;border-radius:999px;padding:3px 8px;
+  border:1px solid transparent;white-space:nowrap;
+}
+.stateBadge.s-done{background:var(--ok-soft);color:var(--ok);border-color:rgba(15,122,77,.25)}
+.stateBadge.s-ok{background:var(--brand-soft);color:var(--brand-strong);border-color:rgba(var(--brand-rgb),.25)}
+.stateBadge.s-warn{background:var(--warn-soft);color:var(--warn);border-color:rgba(154,91,0,.25)}
+.stateBadge.s-none{background:var(--surface-2);color:var(--ink-3);border-color:var(--line)}
+
+/* 전략 영역 카드 */
+.stratGrid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));margin:0 0 16px}
+.stratCard{
+  font:inherit;text-align:left;color:inherit;cursor:pointer;padding:14px;border-radius:16px;
+  display:flex;flex-direction:column;gap:8px;background:var(--surface);border:1px solid var(--line);
+  box-shadow:var(--shadow-sm);transition:border-color .15s,transform .15s,box-shadow .15s;
+}
+.stratCard:hover{border-color:var(--brand);transform:translateY(-1px)}
+.stratCard.on{border-color:var(--brand);box-shadow:0 0 0 2px rgba(var(--brand-rgb),.14)}
+.stratHead{display:flex;align-items:center;gap:10px;min-width:0}
+.stratTxt{min-width:0}
+.stratTxt b{display:block;font-size:13.5px;font-weight:800;line-height:1.3;word-break:keep-all}
+.stratTxt p{margin:2px 0 0;font-size:11px;color:var(--ink-3);line-height:1.45;word-break:keep-all}
+.stratMeta{margin:0;font-size:11px;color:var(--ink-3)}
+.stratCard .gaugeSvg{width:58px;height:58px}
+
+/* 관리가 필요한 지표 */
+.riskBox{background:var(--warn-soft);border:1px solid rgba(154,91,0,.28);border-radius:14px;padding:13px 15px;margin:0 0 16px}
+.riskTitle{margin:0;font-size:12.5px;font-weight:800;color:var(--warn)}
+.riskTitle small{font-weight:700;color:var(--ink-3);margin-left:4px}
+.riskList{margin:8px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+.riskList li{font-size:12px;color:var(--ink-2);line-height:1.55}
+
+/* 지표 목록 */
+.goalList{display:flex;flex-direction:column;gap:8px}
+.goalRow{
+  display:grid;grid-template-columns:minmax(0,1fr);gap:8px 14px;align-items:center;
+  background:var(--surface);border:1px solid var(--line);border-radius:14px;
+  padding:12px 15px;box-shadow:var(--shadow-sm);
+}
+@media (min-width:820px){
+  .goalRow{grid-template-columns:minmax(0,1.6fr) 148px 210px auto}
+}
+.goalTop{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.goalTop b{font-size:13.5px;font-weight:800;letter-spacing:-.01em}
+.stratTag{
+  font-size:9.5px;font-weight:800;color:var(--ink-3);border:1px solid var(--line);
+  border-radius:999px;padding:1px 7px;background:var(--surface-2);white-space:nowrap;
+}
+.goalMeta{margin:4px 0 0;font-size:11px;color:var(--ink-3);line-height:1.5}
+.goalNums{display:flex;align-items:baseline;gap:3px;white-space:nowrap}
+.goalNums b{font-size:17px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.goalNums span{font-size:11px;color:var(--ink-3);font-weight:700}
+.goalBar{display:flex;align-items:center;gap:8px;min-width:0}
+.pbar{
+  flex:1;height:8px;border-radius:99px;background:var(--surface-2);
+  border:1px solid var(--line);overflow:hidden;min-width:60px;
+}
+.pbar i{display:block;height:100%;border-radius:99px;background:var(--brand)}
+.pbar i.t-done{background:var(--ok)}
+.pbar i.t-ok{background:var(--brand)}
+.pbar i.t-warn{background:var(--warn)}
+.pbarNum{font-size:11.5px;font-weight:800;color:var(--ink-2);min-width:46px;text-align:right;font-variant-numeric:tabular-nums}
+.pbarNum.t-done{color:var(--ok)}
+.pbarNum.t-ok{color:var(--brand-strong)}
+.pbarNum.t-warn{color:var(--warn)}
+.goalActions{display:flex;gap:5px;justify-content:flex-end}
+
+/* 재무회계 구성 */
+.finSplit{display:grid;gap:12px;grid-template-columns:1fr;margin:0 0 16px}
+@media (min-width:820px){ .finSplit{grid-template-columns:1fr 1fr} }
+.finCard{padding:16px 18px;min-width:0}
+.finTotal{margin:2px 0 10px;font-size:22px;font-weight:800;letter-spacing:-.02em}
+.finTotal small{margin-left:6px;font-size:11px;font-weight:700;color:var(--ink-3);letter-spacing:0}
+.finRows{display:flex;flex-direction:column;gap:10px}
+.finRow{display:flex;flex-direction:column;gap:4px}
+.finRowTop{display:flex;align-items:baseline;gap:8px}
+.finRowTop b{font-size:12.3px;font-weight:700;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.finAmt{font-size:12px;font-weight:800;font-variant-numeric:tabular-nums}
+.finRowTop em{font-style:normal;font-size:10.5px;color:var(--ink-3);font-weight:700;min-width:44px;text-align:right}
+.miniBar{display:block;height:6px;border-radius:99px;background:var(--surface-2);border:1px solid var(--line);overflow:hidden}
+.miniBar i{display:block;height:100%;border-radius:99px;background:var(--brand)}
+.miniBar.rev i{background:var(--ok)}
+.miniBar.exp i{background:var(--brand)}
+
+/* 예산 대비 집행률 */
+.rateGrid{display:grid;gap:16px;grid-template-columns:1fr}
+@media (min-width:820px){ .rateGrid{grid-template-columns:1fr 1fr} }
+.rateBlock{min-width:0}
+.rateBlockTitle{margin:0 0 8px;font-size:11.5px;font-weight:800;color:var(--ink-3);letter-spacing:.03em}
+.rateRow{margin-bottom:11px}
+.rateTop{display:flex;align-items:baseline;gap:8px;margin-bottom:4px}
+.rateTop b{font-size:12.3px;font-weight:700;flex:1;min-width:0}
+.rateNum{font-size:12px;font-weight:800;font-variant-numeric:tabular-nums}
+.rateNum.ok{color:var(--brand-strong)}
+.rateNum.under{color:var(--ink-2)}
+.rateNum.over{color:var(--bad)}
+.rateBar{display:block;height:9px;border-radius:99px;background:var(--surface-2);border:1px solid var(--line);overflow:hidden}
+.rateBar i{display:block;height:100%;border-radius:99px;background:var(--brand)}
+.rateBar.ok i{background:var(--brand)}
+.rateBar.under i{background:#8fa8c8}
+.rateBar.over i{background:var(--bad)}
+.rateMeta{margin:4px 0 0;font-size:10.8px;color:var(--ink-3)}
+.rateMeta b.up{color:var(--ok)}
+.rateMeta b.down{color:var(--bad)}
+
+/* 대시보드 표 */
+.statTable{width:100%;border-collapse:collapse;font-size:12.3px;min-width:620px}
+.statTable th,.statTable td{padding:9px 11px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.statTable thead th{background:var(--surface-2);font-size:11px;font-weight:800;color:var(--ink-2);white-space:nowrap}
+.statTable .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.statTable tbody tr:last-child th,.statTable tbody tr:last-child td{border-bottom:0}
+.statTable tbody tr:hover{background:var(--surface-2)}
+.statTable .rowName{font-weight:700;color:var(--ink);min-width:170px}
+.statTable .rowName b{display:block;font-size:12.5px;line-height:1.4}
+.statTable .rowName small{display:block;font-size:10.5px;font-weight:700;color:var(--ink-3);margin-top:1px}
+.statTable .rowName em{display:block;font-style:normal;font-size:10.5px;color:var(--ink-3);margin-top:1px;font-weight:500}
+.statTable .code{font-size:11px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.statTable td.up{color:var(--ok);font-weight:800}
+.statTable td.down{color:var(--bad);font-weight:800}
+.statTable td.ok{color:var(--ok)}
+.statTable td.under{color:var(--ink-2)}
+.statTable td.over{color:var(--bad);font-weight:800}
+.statTable tfoot th,.statTable tfoot td{
+  background:var(--surface-2);font-weight:800;font-size:11.8px;
+  border-top:1px solid var(--line-strong);border-bottom:0;
+}
+.tblBtns{white-space:nowrap}
+.tblBtns .miniBtn{margin-left:4px}
+.grpTag{
+  font-size:10px;font-weight:800;color:var(--ink-2);border:1px solid var(--line);
+  border-radius:999px;padding:2px 7px;background:var(--surface-2);white-space:nowrap;
+}
+.typeTag{font-size:10px;font-weight:800;border-radius:999px;padding:2px 8px;border:1px solid transparent;white-space:nowrap}
+.typeTag.t-수익{background:var(--ok-soft);color:var(--ok);border-color:rgba(15,122,77,.2)}
+.typeTag.t-비용{background:var(--brand-soft);color:var(--brand-strong);border-color:rgba(var(--brand-rgb),.2)}
+.typeTag.t-자산{background:#eef2f7;color:#33445c;border-color:#d7e0ea}
+.typeTag.t-부채{background:var(--warn-soft);color:var(--warn);border-color:rgba(154,91,0,.2)}
+@media (prefers-color-scheme: dark){
+  .typeTag.t-자산{background:#182a44;color:#b9cdea;border-color:#263c5c}
+}
+.emptyCell{padding:22px 12px !important;text-align:center !important;color:var(--ink-3);font-size:12px}

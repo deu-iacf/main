@@ -320,5 +320,87 @@ window.WEB_HUB_CONFIG = {
       { id: 'q6', tag: '공고', q: '공고는 얼마나 자주 갱신되나요?', a: '관리자가 [연구과제 도우미]에서 등록한 공고는 즉시 반영됩니다. 상시 공고는 IRIS·기업마당·부산시·산학협력단 게시판 원문 링크로 바로 이동할 수 있습니다.' },
       { id: 'q7', tag: '저장', q: '입력한 자료는 어디에 저장되나요?', a: '관리자 콘솔에서 구글 드라이브(Apps Script 주소)를 연결하면 구글 스프레드시트에 저장되어 여러 사람이 같은 자료를 봅니다. 연결하지 않으면 이 브라우저에만 저장됩니다.' }
     ]
+  },
+
+  /* =========================================================
+     10) 경영·기획 대시보드 처음 자료 (DOCS)
+     ---------------------------------------------------------
+     · 실태조사 · 재무회계 · 발전지표 화면의 처음 값입니다.
+     · 관리자가 화면에서 저장하면 이 파일이 아니라
+       구글 시트의 '앱_설정'(survey_data · finance_data · kpi_data)에 기록되고
+       그 값이 이 파일보다 우선합니다.
+     · 아래 수치는 모두 화면 확인용 '예시'입니다. 실제 산단 자료로 바꿔 쓰세요.
+     ========================================================= */
+  DOCS: {
+
+    /* ---------- 1) 산학협력실태조사 ---------- */
+    survey: {
+      source: '교육부·한국연구재단 「대학 산학협력실태조사」 표준 항목 기준',
+      years: [2023, 2024, 2025, 2026],
+      items: [
+        { id: 'research', name: '연구비 수주 총액', unit: '억원', group: '연구비', kpi: true, values: [420, 465, 512, 568], note: '교내·교외 연구비 합계' },
+        { id: 'indirect', name: '간접비 수익', unit: '억원', group: '연구비', values: [38.5, 42.1, 47.6, 52.4], note: '연구비 간접비 수입' },
+        { id: 'patent', name: '지식재산 출원 건수', unit: '건', group: '기술사업화', values: [55, 63, 70, 78], note: '특허·실용신안 출원' },
+        { id: 'techCount', name: '기술이전 건수', unit: '건', group: '기술사업화', kpi: true, values: [18, 21, 24, 27], note: '계약 체결 기준' },
+        { id: 'techFee', name: '기술이전 수입료', unit: '백만원', group: '기술사업화', values: [320, 385, 450, 520], note: '정액·경상기술료 합계' },
+        { id: 'family', name: '가족회사 수', unit: '개사', group: '산학협력', kpi: true, values: [410, 438, 465, 492], note: '협약 유지 기업 기준' },
+        { id: 'joint', name: '산학공동연구 과제', unit: '건', group: '산학협력', values: [62, 71, 78, 85], note: '기업 위탁·공동기술개발' },
+        { id: 'startup', name: '창업기업 수', unit: '개사', group: '창업보육', values: [12, 14, 17, 19], note: '교원·학생·연구자 창업' },
+        { id: 'incub', name: '창업보육 입주기업', unit: '개사', group: '창업보육', values: [9, 10, 12, 13], note: '보육센터 입주 기준' },
+        { id: 'staff', name: '전담인력 수', unit: '명', group: '인력·조직', kpi: true, values: [18, 19, 21, 22], note: '산학협력단 전담 직원' },
+        { id: 'field', name: '현장실습 참여 학생', unit: '명', group: '인력·조직', values: [310, 342, 368, 395], note: '국내·외 현장실습 합계' }
+      ]
+    },
+
+    /* ---------- 2) 재무회계표 (단위: 백만원) ---------- */
+    finance: {
+      year: 2026,
+      unit: '백만원',
+      basis: '산학협력단 회계처리규칙(사립대학 산학협력단 회계처리 기준) 요약',
+      accounts: [
+        { id: 'rv1', code: '4110', name: '국고 연구수익', type: '수익', group: '국고', budget: 25800, amount: 24600, note: '정부 R&D·부처 사업' },
+        { id: 'rv2', code: '4120', name: '지자체 연구수익', type: '수익', group: '지자체', budget: 4100, amount: 3850, note: '부산시·구청 사업' },
+        { id: 'rv3', code: '4130', name: '산업체 연구수익', type: '수익', group: '산업체', budget: 8900, amount: 8420, note: '기업 위탁·공동연구' },
+        { id: 'rv4', code: '4140', name: '간접비 수익', type: '수익', group: '간접비', budget: 5600, amount: 5240, note: '연구비 간접비' },
+        { id: 'rv5', code: '4150', name: '기술이전 수입', type: '수익', group: '기술이전', budget: 700, amount: 640, note: '기술료·특허 수입' },
+        { id: 'rv6', code: '4160', name: '기타 수익', type: '수익', group: '기타', budget: 380, amount: 410, note: '이자·임대·교육 수입' },
+        { id: 'ex1', code: '5110', name: '인건비', type: '비용', group: '인건비', budget: 26400, amount: 25800, note: '연구원·보조원·전담인력' },
+        { id: 'ex2', code: '5120', name: '직접비(연구활동비·기자재)', type: '비용', group: '직접비', budget: 12600, amount: 11980, note: '연구활동비·기자재·장비' },
+        { id: 'ex3', code: '5130', name: '일반관리비', type: '비용', group: '일반관리비', budget: 4100, amount: 3940, note: '운영·사무·공과금' },
+        { id: 'ex4', code: '5140', name: '기타 운영비', type: '비용', group: '기타', budget: 1250, amount: 1180, note: '행사·홍보·교육' },
+        { id: 'as1', code: '1110', name: '현금 및 예금', type: '자산', group: '유동자산', budget: null, amount: 12300, note: '보통예금·정기예금' },
+        { id: 'as2', code: '1130', name: '미수금', type: '자산', group: '유동자산', budget: null, amount: 3180, note: '연구비·기술료 미수' },
+        { id: 'as3', code: '1140', name: '선급비용', type: '자산', group: '유동자산', budget: null, amount: 620, note: '보험·구독 선급분' },
+        { id: 'li1', code: '2110', name: '미지급금', type: '부채', group: '유동부채', budget: null, amount: 2420, note: '용역·구매 대금' },
+        { id: 'li2', code: '2120', name: '선수금', type: '부채', group: '유동부채', budget: null, amount: 6850, note: '차년도 연구비 선수령' },
+        { id: 'li3', code: '2210', name: '퇴직급여충당부채', type: '부채', group: '비유동부채', budget: null, amount: 3120, note: '전담인력 퇴직급여' }
+      ]
+    },
+
+    /* ---------- 3) 중장기 발전계획 지표 ---------- */
+    kpi: {
+      period: '2026년 4분기 실적 기준',
+      plan: '산학협력단 중장기 발전계획(2024~2028)',
+      strategies: [
+        { id: 's1', name: 'R&D 수주 고도화', short: 'R&D', desc: '국가·지역 R&D 수주 확대와 간접비 비율 개선' },
+        { id: 's2', name: '지산학·가족회사', short: '지산학', desc: '가족회사 확충과 현장밀착 산학협력' },
+        { id: 's3', name: '기술사업화·창업', short: '사업화', desc: '기술이전·창업보육 성과 창출' },
+        { id: 's4', name: '경영·AI 혁신', short: '혁신', desc: '업무 자동화와 데이터 기반 경영' }
+      ],
+      items: [
+        { id: 'k1', strategy: 's1', name: '연구비 수주 총액', unit: '억원', target: 600, current: 568, owner: '산학기획팀', due: '2026-12', note: '전년 512억 원 대비 10.9% 증가' },
+        { id: 'k2', strategy: 's1', name: '간접비 수익', unit: '억원', target: 56, current: 52.4, owner: '연구지원팀', due: '2026-12', note: '간접비율 9.2% 유지' },
+        { id: 'k3', strategy: 's1', name: '국가 R&D 과제 수', unit: '건', target: 95, current: 88, owner: '산학기획팀', due: '2026-12', note: '신규 수주 22건 포함' },
+        { id: 'k4', strategy: 's2', name: '가족회사 수', unit: '개사', target: 500, current: 492, owner: '산학기획팀', due: '2026-12', note: '연간 신규 45개사 협약' },
+        { id: 'k5', strategy: 's2', name: '산학공동연구 과제', unit: '건', target: 90, current: 85, owner: '산학기획팀', due: '2026-12', note: '기업 위탁·공동기술개발' },
+        { id: 'k6', strategy: 's2', name: '현장실습 참여기업', unit: '개사', target: 120, current: 96, owner: '현장실습지원센터', due: '2026-12', note: '하계·동계 실습 기업' },
+        { id: 'k7', strategy: 's3', name: '기술이전 건수', unit: '건', target: 30, current: 27, owner: '기술사업화팀', due: '2026-12', note: '계약 체결 기준' },
+        { id: 'k8', strategy: 's3', name: '기술이전 수입료', unit: '억원', target: 6.0, current: 5.2, owner: '기술사업화팀', due: '2026-12', note: '경상기술료 포함' },
+        { id: 'k9', strategy: 's3', name: '창업보육 입주기업', unit: '개사', target: 16, current: 13, owner: '창업보육센터', due: '2026-12', note: '입주율 81%' },
+        { id: 'k10', strategy: 's4', name: 'AI 업무 자동화 과제', unit: '건', target: 12, current: 9, owner: '산학기획팀', due: '2026-12', note: '워크스페이스·자동화 9건 가동' },
+        { id: 'k11', strategy: 's4', name: '전담인력 수', unit: '명', target: 24, current: 22, owner: '운영지원팀', due: '2026-12', note: '정원 24명 중 22명 재직' },
+        { id: 'k12', strategy: 's4', name: '워크스페이스 월 이용', unit: '건', target: 400, current: 310, owner: '산학기획팀', due: '2026-12', note: '월평균 접속·신청 건수' }
+      ]
+    }
   }
 };

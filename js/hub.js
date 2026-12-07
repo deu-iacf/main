@@ -1,9 +1,10 @@
 /* =========================================================
    동의산단 AI 워크스페이스 — 화면 틀
    ---------------------------------------------------------
-   · 8개 메뉴(홈·연구과제·가족회사·AI앱스·회의실·점심·서식·공지) 전환
+   · 11개 메뉴(홈·연구과제·가족회사·실태조사·재무회계·발전지표·
+     AI앱스·회의실·점심·서식·공지) 전환
    · 로그인 모달(구글 · 체험용 전환)
-   · 로그인 전에는 회의실·앱과 관리자 화면을 잠급니다
+   · 로그인 전에는 회의실·앱·경영 대시보드·관리자 화면을 잠급니다
    ========================================================= */
 (function () {
   'use strict';
@@ -12,11 +13,14 @@
   var U = window.HubUI;
   var S = window.HubStore;
 
-  var VIEWS = ['home', 'projects', 'family', 'apps', 'rooms', 'lunch', 'forms', 'notices', 'admin'];
+  var VIEWS = ['home', 'projects', 'family', 'survey', 'finance', 'kpi', 'apps', 'rooms', 'lunch', 'forms', 'notices', 'admin'];
   var VIEW_META = {
     home: { root: 'viewHome', label: '홈' },
     projects: { root: 'viewProjects', label: '연구과제 도우미' },
     family: { root: 'viewFamily', label: '가족회사' },
+    survey: { root: 'viewSurvey', label: '실태조사' },
+    finance: { root: 'viewFinance', label: '재무회계' },
+    kpi: { root: 'viewKpi', label: '발전지표' },
     apps: { root: 'viewApps', label: 'AI 앱스' },
     rooms: { root: 'viewRooms', label: '회의실 예약' },
     lunch: { root: 'viewLunch', label: '오늘 점심' },
@@ -24,7 +28,7 @@
     notices: { root: 'viewNotices', label: '공지·일정' },
     admin: { root: 'viewAdmin', label: '관리자' }
   };
-  var LOGIN_REQUIRED = { rooms: true, apps: true, admin: true };
+  var LOGIN_REQUIRED = { rooms: true, apps: true, admin: true, survey: true, finance: true, kpi: true };
 
   var current = 'home';
   var lastFocus = null;
@@ -189,8 +193,7 @@
       nav[i].classList.toggle('on', on);
       nav[i].setAttribute('aria-current', on ? 'page' : 'false');
     }
-    if (view === 'home' || view === 'projects' || view === 'family' || view === 'apps' ||
-      view === 'lunch' || view === 'forms' || view === 'notices') {
+    if (view !== 'rooms' && view !== 'admin') {
       /* 회의실·관리자 화면은 다른 메뉴로 갈 때 비워 둔다 */
       var rr = $('viewRooms'), ar = $('viewAdmin');
       if (rr) rr.innerHTML = '';
@@ -304,6 +307,12 @@
       var coll = e && e.detail ? e.detail.collection : '';
       if (current === 'home' && (coll === 'projects' || coll === 'apps')) mountView('home');
       if (current === 'apps' && coll === 'apps') mountView('apps');
+    });
+    /* 실태조사·재무회계·발전지표 문서(구글 시트 앱_설정)가 바뀌면 그 화면만 다시 그린다 */
+    window.addEventListener('hubdoc:changed', function (e) {
+      var key = e && e.detail ? e.detail.key : '';
+      if (!key) return;
+      if (current === key) mountView(key);
     });
 
     A.onChange(function () {
