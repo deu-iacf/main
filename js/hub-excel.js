@@ -547,6 +547,7 @@ window.HubExcel = (function () {
     '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
     '<cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' +
     '<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/></cellXfs>' +
+    '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>' +
     '</styleSheet>';
 
   function buildXlsx(sheets) {
@@ -767,7 +768,7 @@ window.HubExcel = (function () {
 
       if (hit) {
         if (seenHit[hit.id]) {
-          plan.errors.push({ row: rowNo, label: name || hit.name, message: '같은 파일에 같은 항목이 두 번 있어 뒷줄은 건너렜습니다.' });
+          plan.errors.push({ row: rowNo, label: name || hit.name, message: '같은 파일에 같은 항목이 두 번 있어 뒷줄은 건너뛰었습니다.' });
           continue;
         }
         seenHit[hit.id] = true;
