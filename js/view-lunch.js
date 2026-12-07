@@ -36,11 +36,14 @@ window.HubViews.lunch = (function () {
     var seg = 360 / n;
     var stops = [];
     var labels = [];
+    var showLabels = n <= 8;   /* 조각이 많으면 글자가 겹치므로 이름 없이 돌린다 */
     for (var i = 0; i < n; i++) {
       var c = COLORS[i % COLORS.length];
       stops.push(c + ' ' + (i * seg) + 'deg ' + ((i + 1) * seg) + 'deg');
-      var mid = i * seg + seg / 2;
-      labels.push('<span class="wheelLabel" style="transform:rotate(' + mid + 'deg)"><i>' + U.esc(String(list[i].name).slice(0, 10)) + '</i></span>');
+      if (showLabels) {
+        var mid = i * seg + seg / 2;
+        labels.push('<span class="wheelLabel" style="transform:rotate(' + mid + 'deg)"><i>' + U.esc(String(list[i].name).slice(0, 10)) + '</i></span>');
+      }
     }
     return '<div class="wheelWrap">' +
       '<div class="wheelPin" aria-hidden="true"></div>' +

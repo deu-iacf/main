@@ -220,12 +220,12 @@ window.WEB_HUB_CONFIG = {
 
     /* ---------- 가족회사 : 협약 기업 목록(예시) ---------- */
     companies: [
-      { id: 'c1', name: '(주)부산정밀', sector: '기계·부품', grade: 'Gold', since: '2023', contact: '기술연구소', phone: '051-000-0001', email: '', tags: ['공동연구', '현장실습'], sample: true, note: '예시 자료입니다. 관리자 화면에서 실제 협약 기업으로 바꿔 주세요.' },
-      { id: 'c2', name: '(주)가야테크', sector: '전기·전자', grade: 'Silver', since: '2024', contact: '대표이사', phone: '051-000-0002', email: '', tags: ['공용장비', '기술지도'], sample: true, note: '예시 자료입니다.' },
-      { id: 'c3', name: '동의소프트(주)', sector: 'IT·SW', grade: 'Platinum', since: '2022', contact: '전략기획팀', phone: '051-000-0003', email: '', tags: ['공동연구', '재직자교육', '채용연계'], sample: true, note: '예시 자료입니다.' },
-      { id: 'c4', name: '(주)엄광전자', sector: '전기·전자', grade: '기본', since: '2025', contact: '연구개발팀', phone: '051-000-0004', email: '', tags: ['기술지도'], sample: true, note: '예시 자료입니다.' },
-      { id: 'c5', name: '부산바이오랩(주)', sector: '바이오·의료', grade: 'Gold', since: '2023', contact: '연구소', phone: '051-000-0005', email: '', tags: ['공동연구', '장비활용'], sample: true, note: '예시 자료입니다.' },
-      { id: 'c6', name: '(주)서면푸드', sector: '식품·가공', grade: 'Silver', since: '2024', contact: '품질관리팀', phone: '051-000-0006', email: '', tags: ['현장실습', '상품화지원'], sample: true, note: '예시 자료입니다.' }
+      { id: 'c1', name: '(주)부산정밀', sector: '기계·부품', grade: 'Gold', since: '2023', contact: '기술연구소', phone: '', email: '', tags: ['공동연구', '현장실습'], sample: true, note: '예시 자료입니다. 관리자 화면에서 실제 협약 기업으로 바꿔 주세요.' },
+      { id: 'c2', name: '(주)가야테크', sector: '전기·전자', grade: 'Silver', since: '2024', contact: '대표이사', phone: '', email: '', tags: ['공용장비', '기술지도'], sample: true, note: '예시 자료입니다.' },
+      { id: 'c3', name: '동의소프트(주)', sector: 'IT·SW', grade: 'Platinum', since: '2022', contact: '전략기획팀', phone: '', email: '', tags: ['공동연구', '재직자교육', '채용연계'], sample: true, note: '예시 자료입니다.' },
+      { id: 'c4', name: '(주)엄광전자', sector: '전기·전자', grade: '기본', since: '2025', contact: '연구개발팀', phone: '', email: '', tags: ['기술지도'], sample: true, note: '예시 자료입니다.' },
+      { id: 'c5', name: '부산바이오랩(주)', sector: '바이오·의료', grade: 'Gold', since: '2023', contact: '연구소', phone: '', email: '', tags: ['공동연구', '장비활용'], sample: true, note: '예시 자료입니다.' },
+      { id: 'c6', name: '(주)서면푸드', sector: '식품·가공', grade: 'Silver', since: '2024', contact: '품질관리팀', phone: '', email: '', tags: ['현장실습', '상품화지원'], sample: true, note: '예시 자료입니다.' }
     ],
 
     /* ---------- 오늘 점심 : 동의대역·가야동·서면 맛집 ---------- */

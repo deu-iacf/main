@@ -708,7 +708,7 @@ details.help code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11
    ========================================================= */
 
 /* ---------- 로고 ---------- */
-.logoImg{height:27px;width:auto;display:block}
+.logoImg{height:29px;width:auto;display:block}
 .logoDark{display:none}
 @media (prefers-color-scheme: dark){
   .logoLight{display:none}
@@ -967,7 +967,7 @@ details.help code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11
 .rouletteCard{padding:18px;text-align:center}
 .rouletteHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
 .rouletteHead h2{margin:0;font-size:16px;font-weight:800}
-.wheelWrap{position:relative;width:min(290px,78vw);aspect-ratio:1;margin:0 auto 14px}
+.wheelWrap{position:relative;width:min(310px,80vw);aspect-ratio:1;margin:0 auto 16px}
 .wheel{
   position:absolute;inset:0;border-radius:50%;
   border:6px solid var(--surface);box-shadow:0 0 0 1px var(--line),0 14px 30px rgba(11,36,71,.18);
@@ -1001,7 +1001,7 @@ details.help code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11
 .pickedAddr{margin:4px 0 0;font-size:11.5px;color:var(--ink-3)}
 .pickedAddr a{color:var(--brand-strong)}
 .pickedNote{margin:6px 0 0;font-size:11.5px;color:var(--ink-2)}
-.lunchSide{padding:18px}
+.lunchSide{padding:18px;align-self:start}
 .lunchSide h2{margin:0 0 10px;font-size:15px;font-weight:800}
 .foodList{display:flex;flex-direction:column;gap:9px}
 .foodRow{

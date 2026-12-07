@@ -233,6 +233,10 @@
     var brand = $('brandLink');
     if (brand) brand.addEventListener('click', function (e) { e.preventDefault(); route('home', true); });
 
+    /* 헤더의 관리자 뱃지 */
+    var adminBadge = $('navAdmin');
+    if (adminBadge) adminBadge.addEventListener('click', function () { route('admin', true); });
+
     /* 어느 화면에서든 [data-go] 로 메뉴 이동 */
     document.addEventListener('click', function (e) {
       var g = e.target.closest ? e.target.closest('[data-go]') : null;
