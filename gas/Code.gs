@@ -62,8 +62,8 @@ var OCCUPY_STATUS = { 'pending': true, 'approved': true, 'blocked': true };
      1) 아래 GOOGLE_CLIENT_ID 에 허브 js/config.js 와 같은 값을 넣습니다.
      2) REQUIRE_AUTH 를 true 로 바꿉니다. (기본 false = 기존처럼 동작)
    --------------------------------------------------------- */
-var REQUIRE_AUTH = false;                         /* true 로 바꾸면 아래 검증을 강제합니다 */
-var GOOGLE_CLIENT_ID = '';                        /* 예: '1234567890-abc.apps.googleusercontent.com' */
+var REQUIRE_AUTH = true;                         /* true 로 바꾸면 아래 검증을 강제합니다 */
+var GOOGLE_CLIENT_ID = '34673724642-t36ol8levctua54f1eb9e0vlfc3e5sco.apps.googleusercontent.com';                        /* 예: '1234567890-abc.apps.googleusercontent.com' */
 var ALLOWED_DOMAINS = ['g.deu.ac.kr', 'deu.ac.kr'];
 var ADMIN_EMAILS = ['jhwon@g.deu.ac.kr', 'jhwon@deu.ac.kr'];
 

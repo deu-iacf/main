@@ -29,7 +29,7 @@ window.WEB_HUB_CONFIG = {
      Google Cloud에서 만든 OAuth 클라이언트 ID(웹 애플리케이션)를 넣습니다.
      비워 두면 구글 로그인 버튼은 안내 문구로 바뀌고,
      '체험용 전환'(관리자 / 일반 교직원)으로 화면을 확인할 수 있습니다. */
-  GOOGLE_CLIENT_ID: '',
+  GOOGLE_CLIENT_ID: '34673724642-t36ol8levctua54f1eb9e0vlfc3e5sco.apps.googleusercontent.com',
 
   /* ---------- 3) 이용 가능한 학교 도메인 ---------- */
   ALLOWED_DOMAINS: ['g.deu.ac.kr', 'deu.ac.kr'],
