@@ -1497,3 +1497,205 @@ details.help code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11
   .xlChip.upd{background:var(--ok-soft);color:var(--ok)}
   .xlChip.err{background:var(--bad-soft);color:var(--bad)}
 }
+
+/* =========================================================
+   홈 — 포털형 4단 대시보드 (2026-12-07 재배열)
+   ---------------------------------------------------------
+   1단 슬림 웰컴 바 · 2단 업무 2컬럼 · 3단 경영 하이라이트 · 4단 바로가기
+   ========================================================= */
+.homePortal{display:flex;flex-direction:column;gap:16px}
+.homePortal .dashSection{margin:0}
+
+/* ---------- 1단 : 슬림 웰컴 바 ---------- */
+.wb{
+  position:relative;overflow:hidden;border-radius:20px;
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,234px);
+  gap:14px 24px;align-items:center;padding:16px 20px;
+  color:#fff;
+  background:
+    radial-gradient(520px 260px at 92% -40%, rgba(120,170,255,.34), transparent 66%),
+    linear-gradient(135deg,#081d38 0%,#0d2b52 48%,#15406f 100%);
+  box-shadow:0 14px 32px rgba(8,29,56,.22);
+}
+.wb::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:
+    linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);
+  background-size:44px 44px;
+  -webkit-mask-image:radial-gradient(520px 240px at 82% 0%,#000,transparent 78%);
+  mask-image:radial-gradient(520px 240px at 82% 0%,#000,transparent 78%);
+}
+.wbMain,.wbSide{position:relative;z-index:1;min-width:0}
+.wbDate{margin:0 0 5px;font-size:11px;font-weight:800;letter-spacing:.05em;color:#9dc3ff}
+.wbTitle{margin:0;font-size:clamp(19px,2.2vw,24px);font-weight:800;letter-spacing:-.025em;line-height:1.2;color:#fff}
+.wbTitle span{color:#8bbcff;font-weight:700}
+.wbSub{margin:6px 0 0;font-size:12.6px;line-height:1.6;color:#c6d8f0;word-break:keep-all;max-width:64ch}
+.wbSub b{color:#fff}
+.wbActions{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:11px}
+.wb .btn.primary{background:#fff;border-color:#fff;color:#0b2447;box-shadow:0 8px 20px rgba(0,0,0,.18)}
+.wb .btn.primary:hover{background:#eaf1fb;border-color:#eaf1fb;color:#0b2447}
+.wb .btn.ghost{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.32);color:#e8f0fb}
+.wb .btn.ghost:hover{background:rgba(255,255,255,.16);color:#fff}
+.wb .miniDemo{padding:7px 10px;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.3);color:#e2ecfa}
+.wb .miniDemo:hover{background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.52);color:#fff}
+
+/* 요약 알약 3종 */
+.wbSide{display:grid;gap:6px}
+.wbPill{
+  font:inherit;cursor:pointer;text-align:left;color:#fff;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:8px 12px;border-radius:11px;
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);
+  transition:background .15s,border-color .15s;
+}
+.wbPill:hover{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.3)}
+.wbPillK{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:#cfe0f4;white-space:nowrap}
+.wbPillK em{font-style:normal;font-size:9.5px;font-weight:800;color:#0b2447;background:#9dc3ff;border-radius:999px;padding:1px 6px;letter-spacing:0}
+.wbPill b{font-size:17px;font-weight:800;letter-spacing:-.02em;line-height:1.1;white-space:nowrap;font-variant-numeric:tabular-nums}
+.wbPill b i{font-style:normal;font-size:10.5px;font-weight:700;color:#a9c4e4;margin-left:1px}
+
+/* ---------- 2단 : 업무 2컬럼 ---------- */
+.dash2{display:grid;gap:16px;grid-template-columns:minmax(0,1.28fr) minmax(0,.9fr);align-items:stretch}
+.dash2 > *{min-width:0}
+.dashCard{padding:0;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.dashHead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px 0}
+.dashHead h2{margin:0;font-size:14.5px;font-weight:800;letter-spacing:-.01em;white-space:nowrap}
+.dashDateChip{
+  margin-left:auto;font-size:10.8px;font-weight:700;color:var(--ink-3);
+  background:var(--surface-2);border:1px solid var(--line);border-radius:999px;
+  padding:3px 9px;white-space:nowrap;
+}
+.dashNote{margin:6px 16px 0;font-size:10.8px;color:var(--ink-3);line-height:1.5}
+.dashTabs{display:inline-flex;gap:3px;padding:3px;background:var(--surface-2);border:1px solid var(--line);border-radius:11px}
+.dashTab{
+  font:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;
+  font-size:12px;font-weight:800;color:var(--ink-3);
+  background:transparent;border:1px solid transparent;border-radius:8px;padding:5px 10px;
+}
+.dashTab:hover{color:var(--ink)}
+.dashTab i{font-style:normal;font-size:9.5px;font-weight:800;color:var(--ink-3);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:0 5px;line-height:1.5}
+.dashTab.on{background:var(--surface);border-color:var(--line);color:var(--brand-strong);box-shadow:var(--shadow-sm)}
+.dashTab.on i{color:var(--brand-strong);border-color:rgba(var(--brand-rgb),.25);background:var(--brand-soft)}
+.dashBody{padding:6px 16px 14px;display:flex;flex-direction:column;flex:1;min-width:0}
+
+/* 마감 공고 · 주요 공지 목록 */
+.evList{display:flex;flex-direction:column}
+.evRow{
+  display:flex;gap:10px;align-items:flex-start;width:100%;
+  padding:9px 0;border-top:1px solid var(--line);
+  background:transparent;border-left:0;border-right:0;border-bottom:0;border-radius:0;
+  font:inherit;text-align:left;color:inherit;text-decoration:none;cursor:pointer;
+}
+.evRow:first-child{border-top:0}
+.evRow:hover .evMain b{color:var(--brand-strong)}
+.evDday{flex:0 0 auto;min-width:46px;padding-top:1px}
+.evMain{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.evMain b{font-size:12.7px;line-height:1.42;font-weight:700;word-break:keep-all;transition:color .15s}
+.evMeta{font-style:normal;display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.evMeta .tag{font-size:9.5px;padding:1px 6px}
+.evWhere{font-size:10.8px;color:var(--ink-3)}
+.pinMark{font-size:10px}
+.dashMore{margin-top:auto;padding-top:10px}
+
+/* 회의실 타일 */
+.roomTiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 16px 0}
+.roomTile{
+  font:inherit;cursor:pointer;text-align:left;min-width:0;
+  display:flex;flex-direction:column;gap:2px;
+  padding:11px;border-radius:13px;border:1px solid var(--line);
+  background:var(--surface-2);color:var(--ink);
+  transition:border-color .15s,background .15s;
+}
+.roomTile:hover{border-color:var(--brand);background:var(--brand-soft)}
+.rtTop{display:flex;align-items:center;gap:5px;min-width:0}
+.rtTop b{
+  flex:0 0 auto;font-size:9.5px;font-weight:800;letter-spacing:.05em;
+  color:var(--brand-strong);background:var(--surface);border:1px solid rgba(var(--brand-rgb),.2);
+  border-radius:5px;padding:1px 5px;
+}
+.rtTop span{font-size:11.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rtTop i{margin-left:auto;font-style:normal;font-size:10px;font-weight:700;color:var(--ink-3);white-space:nowrap}
+.rtNum{font-size:20px;font-weight:800;letter-spacing:-.02em;line-height:1.15;font-variant-numeric:tabular-nums}
+.rtNum i{font-style:normal;font-size:10.5px;font-weight:700;color:var(--ink-3);margin-left:1px}
+.rtBar{display:block;height:5px;border-radius:99px;background:var(--line);overflow:hidden;margin:3px 0}
+.rtBar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--brand),#5f97e8)}
+.rtFoot{font-size:10px;color:var(--ink-3)}
+.todayWrap{padding:12px 16px 0;flex:1;min-width:0}
+.todayCap{display:flex;justify-content:space-between;gap:8px;margin:0 0 2px;font-size:10.8px;font-weight:800;color:var(--ink-3)}
+.dashFoot{padding:10px 16px 14px}
+
+/* ---------- 3단 : 경영·실적 하이라이트 ---------- */
+.secHead2{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+.secHead2 h2{margin:0;font-size:15.5px;font-weight:800;letter-spacing:-.01em}
+.secHead2 p{margin:0;font-size:11.8px;color:var(--ink-3)}
+.hlGrid{display:grid;gap:12px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.hlCard{
+  font:inherit;cursor:pointer;text-align:left;min-width:0;position:relative;
+  display:flex;flex-direction:column;gap:1px;
+  padding:13px 15px 12px;border-radius:16px;
+  border:1px solid var(--line);border-top:3px solid var(--brand);
+  background:var(--surface);color:var(--ink);box-shadow:var(--shadow-sm);
+  transition:transform .15s,border-color .15s,box-shadow .15s;
+}
+.hlCard:hover{transform:translateY(-2px);border-color:var(--line-strong);box-shadow:var(--shadow-md)}
+.hlCard.tech{border-top-color:#0d9488}
+.hlCard.kpi{border-top-color:var(--gold)}
+.hlCard.lunch{border-top-color:#c2410c}
+.hlLabel{font-size:10.8px;font-weight:800;color:var(--ink-3);line-height:1.4;word-break:keep-all}
+.hlValue{font-size:clamp(19px,2.1vw,23px);font-weight:800;letter-spacing:-.03em;line-height:1.15;margin-top:3px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.hlValue i{font-style:normal;font-size:11.5px;font-weight:700;color:var(--ink-2);letter-spacing:0;margin-left:1px}
+.hlMeta{font-size:10.8px;color:var(--ink-3);line-height:1.45;margin-top:3px}
+.hlMeta b{color:var(--ok);font-weight:800}
+.hlGo{margin-top:auto;padding-top:9px;font-size:10.5px;font-weight:800;color:var(--brand-strong)}
+.hlCard:hover .hlGo{text-decoration:underline}
+
+/* ---------- 4단 : 주요 업무 바로가기 ---------- */
+.scGrid{display:grid;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.scSubRow{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));margin-top:10px}
+.scTile{
+  font:inherit;cursor:pointer;text-align:left;min-width:0;min-height:64px;
+  display:flex;align-items:center;gap:10px;
+  padding:11px 14px;border-radius:14px;
+  border:1px solid var(--line);background:var(--surface);color:var(--ink);
+  box-shadow:var(--shadow-sm);
+  transition:border-color .15s,transform .15s,box-shadow .15s;
+}
+.scTile:hover{border-color:var(--brand);transform:translateY(-1px);box-shadow:var(--shadow-md)}
+.scTile::after{content:"›";margin-left:auto;font-size:17px;font-weight:700;color:var(--ink-3);line-height:1}
+.scIcon{
+  width:36px;height:36px;border-radius:11px;flex:0 0 auto;
+  display:grid;place-items:center;font-size:17px;background:var(--brand-soft);
+}
+.scTxt{display:flex;flex-direction:column;min-width:0}
+.scTxt b{font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scTxt i{font-style:normal;font-size:10.8px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scTile.admin{background:linear-gradient(150deg,#0b2447,#1b4f91);border-color:transparent;color:#fff}
+.scTile.admin .scIcon{background:rgba(255,255,255,.14)}
+.scTile.admin .scTxt i{color:#b9cdea}
+.scTile.admin::after{color:#b9cdea}
+
+/* ---------- 반응형 ---------- */
+@media (max-width:1000px){
+  .hlGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .scGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:900px){
+  .wb{grid-template-columns:minmax(0,1fr)}
+  .wbSide{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .wbPill{flex-direction:column;align-items:flex-start;gap:0;padding:7px 10px}
+  .dash2{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:560px){
+  .wb{padding:14px 14px;border-radius:16px}
+  .wbActions .btn,.wbActions .miniDemo{flex:1 1 auto;justify-content:center}
+  .wbPillK{font-size:10px;gap:3px}
+  .wbPill b{font-size:14.5px}
+  .roomTiles{grid-template-columns:1fr 1fr}
+  .hlGrid{grid-template-columns:minmax(0,1fr)}
+  .scTxt i{display:none}
+}
+@media (max-width:420px){
+  .wbSide{grid-template-columns:1fr}
+  .scGrid,.scSubRow{grid-template-columns:minmax(0,1fr)}
+}
