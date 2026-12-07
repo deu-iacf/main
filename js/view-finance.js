@@ -91,7 +91,7 @@ window.HubViews.finance = (function () {
     if (!rows.length) rows.push('<p class="empty">등록된 계정이 없습니다.</p>');
     return '<section class="finCard card">' +
       '<div class="cardHead2"><h2>' + U.esc(type) + ' 구성</h2><span class="count">' + list.length + '개 계정</span></div>' +
-      '<p class="finTotal">' + C.fmt(total) + '<small>백만원 · ' + eok(total) + '억 원</small></p>' +
+      '<p class="finTotal">' + C.fmt(total) + ' <small>백만원 · ' + eok(total) + '억 원</small></p>' +
       '<div class="finRows">' + rows.join('') + '</div>' +
       '</section>';
   }
