@@ -76,6 +76,14 @@ window.HubStore = (function () {
     for (var i = 0; i < list0.length; i++) if (list0[i] && list0[i].id === rec.id) { seed = list0[i]; break; }
     if (!seed) return rec;
     var changed = false;
+
+    /* 이름이 바뀌거나 예시 값이 남은 예전 자료 정리 */
+    if (coll === 'apps' && rec.id === 'hubguide' && rec.name === '허브 사용 안내') {
+      rec.name = '워크스페이스 사용 안내'; changed = true;
+    }
+    if (coll === 'companies' && rec.sample && /^051-000-/.test(String(rec.phone || ''))) {
+      rec.phone = ''; changed = true;
+    }
     for (var k in seed) {
       if (!Object.prototype.hasOwnProperty.call(seed, k)) continue;
       if (rec[k] == null || rec[k] === '') {
