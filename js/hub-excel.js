@@ -890,7 +890,7 @@ window.HubExcel = (function () {
       (plan.errors.length ? '<div class="banner warn xlErrBox"><b>제외된 줄 ' + plan.errors.length + '개</b><ul>' +
         plan.errors.slice(0, 6).map(function (e) { return '<li>' + e.row + '행 · ' + U.esc(e.label) + ' — ' + U.esc(e.message) + '</li>'; }).join('') +
         '</ul></div>' : '') +
-      '<p class="xlNote">[반영하고 저장]을 누르면 이 화면이 바로 바뀌고 구글 시트(survey_data_v2)에 저장됩니다. 잘못되면 [공시 자료로 되돌리기]로 원래 공시 수치로 돌릴 수 있습니다.</p>' +
+      '<p class="xlNote">[반영하고 저장]을 누르면 이 화면이 바로 바뀌고 구글 시트(survey_data_v3)에 저장됩니다. 잘못되면 [공시 자료로 되돌리기]로 원래 공시 수치로 돌릴 수 있습니다.</p>' +
       '<div class="actions">' +
       '<button class="btn ghost" type="button" data-xl="cancel">취소</button>' +
       '<button class="btn primary" type="button" data-xl="apply"' + (changes ? '' : ' disabled') + '>' +

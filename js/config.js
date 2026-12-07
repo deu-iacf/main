@@ -327,7 +327,7 @@ window.WEB_HUB_CONFIG = {
      ---------------------------------------------------------
      · 실태조사 · 재무회계 · 발전지표 화면의 처음 값입니다.
      · 관리자가 화면에서 저장하면 이 파일이 아니라
-       구글 시트의 '앱_설정'(survey_data_v2 · finance_data_v2 · kpi_data)에 기록되고
+       구글 시트의 '앱_설정'(survey_data_v3 · finance_data_v2 · kpi_data)에 기록되고
        그 값이 이 파일보다 우선합니다.
      · 실태조사·재무회계 수치는 동의대 예결산공고와 대학알리미 공시에서
        확인된 실제 값입니다(2026-12-07 기준). 지어낸 값이 없습니다.
@@ -338,25 +338,25 @@ window.WEB_HUB_CONFIG = {
 
     /* ---------- 1) 산학협력실태조사 (실제 공시 수치) ---------- */
     survey: {
-      schema: 2,
-      source: '동의대 예결산공고(2023~2026) · 대학알리미 공시(2024~2025) · 사업자·4대보험 공개데이터',
+      schema: 3,
+      source: '동의대 예결산공고(2023~2026) · 대학알리미 공시(2023~2025) · UIONE 산학협력통계 · 사업자·4대보험 공개데이터',
       years: [2023, 2024, 2025, 2026],
       yearLabels: ['2023', '2024', '2025', '2026'],
-      note: '2026회계연도는 2027.2.28에 끝나므로 실적이 확정되지 않았습니다. 2026 열의 연구수익·간접비수익은 본예산, 전담인력은 2026.9 기준값입니다.',
+      note: '2026회계연도는 2027.2.28에 끝나므로 실적이 확정되지 않았습니다. 2026 열의 연구수익·간접비수익은 본예산, 전담인력은 2026.9 기준값입니다. 가족회사 2025년 67개사는 전년(962) 대비 급감해 내부 가족회사 관리대장 확인이 필요합니다.',
       items: [
         { id: 'research', name: '연구수익 (연구비 수주)', unit: '억원', group: '연구비', kpi: true, budget: [2026], values: [165.6, 147.5, 143.7, 173.6], note: '산학협력 연구수익 + 지원금 연구수익 (2026은 본예산)' },
         { id: 'indirect', name: '간접비 수익', unit: '억원', group: '연구비', kpi: true, budget: [2026], values: [28.4, 27.0, 27.7, 29.3], note: '연구비 간접비수익 (2026은 본예산)' },
         { id: 'edu', name: '교육운영수익 (지원금·RISE)', unit: '억원', group: '지원금', values: [null, null, 110.4, null], note: '2025 결산 지원금 교육운영 11,015 + 산학협력 교육운영 28 = 11,043백만원 · RISE 1차년도 70.7 + 부산시 RISE 5.3 + 부트캠프 14.1' },
-        { id: 'patent', name: '지식재산 출원', unit: '건', group: '기술사업화', kpi: true, values: [null, 168, 162, null], note: '대학알리미 12-파 · 국내출원+해외출원 (2024 161+7, 2025 160+2)' },
-        { id: 'patentReg', name: '지식재산 등록', unit: '건', group: '기술사업화', values: [null, 119, 166, null], note: '대학알리미 12-파 · 국내등록+해외등록 (2024 119+0, 2025 165+1)' },
-        { id: 'techCount', name: '기술이전 건수', unit: '건', group: '기술사업화', kpi: true, values: [null, 44, 57, null], note: '대학알리미 12-타 · 계약 체결 기준' },
-        { id: 'techFee', name: '기술이전 수입료', unit: '백만원', group: '기술사업화', kpi: true, values: [null, 729, 709, null], note: '대학알리미 12-타(역년) · 결산 기술이전수익은 2025회계연도 763백만원, 2026 본예산 850백만원' },
+        { id: 'patent', name: '지식재산 출원', unit: '건', group: '기술사업화', kpi: true, values: [179, 168, 162, null], note: '대학알리미 12-파 · 국내출원+해외출원 (2023 173+6, 2024 161+7, 2025 160+2)' },
+        { id: 'patentReg', name: '지식재산 등록', unit: '건', group: '기술사업화', values: [166, 119, 166, null], note: '대학알리미 12-파 · 국내등록+해외등록 (2023 164+2, 2024 119+0, 2025 165+1)' },
+        { id: 'techCount', name: '기술이전 건수', unit: '건', group: '기술사업화', kpi: true, values: [61, 44, 57, null], note: '대학알리미 12-타 · 계약 체결 기준' },
+        { id: 'techFee', name: '기술이전 수입료', unit: '백만원', group: '기술사업화', kpi: true, values: [666, 729, 709, null], note: '대학알리미 12-타(역년) · 2023 6억 6,580만원 · 결산 기술이전수익은 2025회계연도 763백만원, 2026 본예산 850백만원' },
         { id: 'incub', name: '창업보육 입주기업', unit: '개사', group: '창업보육', kpi: true, values: [null, null, 19, null], note: '보육실 28실 · 입주율 84.8% (기준일 미기재)' },
         { id: 'staff', name: '전담인력', unit: '명', group: '인력·조직', kpi: true, values: [null, null, null, 48], note: '2026.9 고용·산재 상시근로자 기준 · 국민연금 가입 기준은 38명' },
-        { id: 'family', name: '가족회사 수', unit: '개사', group: '산학협력', values: [null, null, null, null], note: '미확인 · 내부 협약 관리대장 입력 필요' },
-        { id: 'joint', name: '산학공동연구 과제', unit: '건', group: '산학협력', values: [null, null, null, null], note: '미확인 · 내부 실적표 입력 필요' },
-        { id: 'startup', name: '창업기업 수', unit: '개사', group: '창업보육', values: [null, null, null, null], note: '미확인 · 창업지원센터 실적 입력 필요' },
-        { id: 'field', name: '현장실습 참여 학생', unit: '명', group: '인력·조직', values: [null, null, null, null], note: '미확인 · 현장실습지원센터 실적 입력 필요' }
+        { id: 'family', name: '가족회사 수', unit: '개사', group: '산학협력', values: [1009, 962, 67, null], note: 'UIONE 산학협력통계(main=03&sub=5) 기준 · 2025년 67개사는 전년 대비 급감 사유 내부 확인 권장' },
+        { id: 'joint', name: '산업체(민간) 재원 과제수', unit: '건', group: '산학협력', values: [60, 52, 34, null], note: '대학알리미 12-가 · 산학공동연구 단독 항목이 없어 민간(산업체) 재원 연구 과제 수로 대체 (민간 연구비 29.6→19.9→15.3억원)' },
+        { id: 'startup', name: '창업기업 수', unit: '개사', group: '창업보육', values: [13, 11, 11, null], note: '대학알리미 12-하 · 교원 창업기업 + 학생 창업기업 (2023 4+9, 2024 3+8, 2025 1+10)' },
+        { id: 'field', name: '현장실습 참여 학생', unit: '명', group: '인력·조직', values: [230, 159, 119, null], note: '대학알리미 12-카-1 · 4·8·12주 이수학생 단순합 (12주 이상 125→77→54명)' }
       ]
     },
 

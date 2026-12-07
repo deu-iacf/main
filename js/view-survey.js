@@ -6,7 +6,7 @@
    · 공개 자료로 확인할 수 없는 항목은 0 이 아니라 '미확인'으로 두고,
      관리자가 [수정]으로 실제 실적을 바로 입력합니다.
    · 값이 없는 해는 그래프·증감률 계산에서 빼서 0으로 왜곡되지 않게 했습니다.
-   · 자료는 구글 시트 '앱_설정'(survey_data_v2)에 저장됩니다.
+   · 자료는 구글 시트 '앱_설정'(survey_data_v3)에 저장됩니다.
    ========================================================= */
 window.HubViews = window.HubViews || {};
 
@@ -335,7 +335,7 @@ window.HubViews.survey = (function () {
       (adm ? '<span class="spacer"></span>' + (X ? X.buttons() : '') +
         '<button class="btn sm ghost" type="button" data-reset="1">공시 자료로 되돌리기</button>' : '') +
       '</div>' +
-      U.banner('note', '<b>출처: 동의대 예결산공고(2023~2026) · 대학알리미 공시(2024~2025) 기준</b> (미확인 항목은 관리자 직접 입력). ' +
+      U.banner('note', '<b>출처: 동의대 예결산공고(2023~2026) · 대학알리미 공시(2023~2025) · UIONE 산학협력통계</b> (미확인 항목은 관리자 직접 입력). ' +
         U.esc(d.note || '')) +
       kpiCards() +
       trendChart() +
@@ -343,7 +343,7 @@ window.HubViews.survey = (function () {
       tableHtml() +
       missingPanel() +
       (adm ? '<section class="adminBox"><div class="adminBoxHead"><h3>관리자 · 실태조사 자료 관리</h3>' +
-        '<p>항목별 연도 수치를 고치면 그래프·표·KPI 카드가 함께 바뀝니다. 저장하면 구글 시트 survey_data_v2 에 기록됩니다.</p></div>' +
+        '<p>항목별 연도 수치를 고치면 그래프·표·KPI 카드가 함께 바뀝니다. 저장하면 구글 시트 survey_data_v3 에 기록됩니다.</p></div>' +
         '<div class="ctaRow">' + (X ? X.buttons() : '') +
         '<button class="btn sm primary" type="button" data-add="item">+ 항목 추가</button>' +
         '<button class="btn sm ghost" type="button" data-reset="1">공시 자료로 되돌리기</button></div></section>' : '');

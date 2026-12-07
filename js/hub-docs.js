@@ -15,17 +15,18 @@ window.HubDocs = (function () {
   var PREFIX = 'hub:doc:';
 
   /* 화면 키 → 앱_설정 시트의 '앱' 이름
-     · 2026-12-07 실제 공시 수치로 바꾸면서 자료 구조 버전을 2로 올렸습니다.
-       (예시 수치가 든 옛 survey_data · finance_data 는 읽지 않고,
-        새 키 survey_data_v2 · finance_data_v2 를 씁니다) */
+     · 2026-12-07 실태조사 수치를 대학알리미·UIONE 실제 값으로 채우면서
+       실태조사 자료 구조 버전을 3으로 올렸습니다.
+       (예시·옛 구조가 든 survey_data · survey_data_v2 는 읽지 않고
+        새 키 survey_data_v3 를 씁니다) */
   var CLOUD_APP = {
-    survey: 'survey_data_v2',
+    survey: 'survey_data_v3',
     finance: 'finance_data_v2',
     kpi: 'kpi_data'
   };
 
   /* 자료 구조 버전 — config.js 의 해당 자료에 적힌 schema 와 같아야 읽습니다. */
-  var SCHEMA = { survey: 2, finance: 2, kpi: 1 };
+  var SCHEMA = { survey: 3, finance: 2, kpi: 1 };
   function schemaOf(key) { return SCHEMA[key] || 1; }
   function current(key, data) {
     if (!data || typeof data !== 'object') return false;
