@@ -1,8 +1,8 @@
 /* =========================================================
    홈 — 포털형 대시보드
    ---------------------------------------------------------
-   1단 : 슬림 웰컴 바(오늘 날짜 · 제목 · 로그인 · 요약 알약 3종)
-   2단 : 핵심 업무 2컬럼 (마감 공고·주요 공지 / 오늘의 회의실·예약)
+   1단 : 슬림 웰컴 바(오늘 날짜 · 제목 · 로그인 · 요약 알약 3종, 관리자 콘솔은 우측 상단)
+   2단 : 핵심 업무 2컬럼 (산단 공지·마감 임박 공고 / 오늘의 회의실·예약)
    3단 : 산단 경영·실적 하이라이트 4장
    4단 : 주요 업무 바로가기 3×2 그리드 (+ 가족회사)
    ========================================================= */
@@ -13,7 +13,7 @@ window.HubViews.home = (function () {
 
   var U = window.HubUI;
   var C = window.RoomsCore;
-  var activeTab = 'dead';      /* dead : 마감 임박 공고 / notice : 주요 공지 */
+  var activeTab = 'notice';    /* notice : 산단 공지 / dead : 마감 임박 공고 */
 
   var WD = ['일', '월', '화', '수', '목', '금', '토'];
 
@@ -127,22 +127,33 @@ window.HubViews.home = (function () {
 
   /* ---------------- 1단 : 슬림 웰컴 바 ---------------- */
 
-  function pills(st, deadCount, noticeCount) {
+  /* 관리자 콘솔 — 웰컴 바 우측 상단(요약 알약 바로 위) 오른쪽 정렬 */
+  function adminConsoleBtn(s) {
+    if (!s || s.role !== 'admin') return '';
+    return '<div class="wbSideTop">' +
+      '<button class="wbAdminBtn" type="button" data-go="admin" aria-label="관리자 콘솔">' +
+        '<span aria-hidden="true">👑</span> 관리자 콘솔</button>' +
+      '</div>';
+  }
+
+  /* 요약 알약 3종 — 산단 공지 → 마감 임박 공고 → 남은 회의실 */
+  function pills(s, st, deadCount, noticeCount) {
     var roomsHint = st.over ? '<em>내일</em>' : '';
     var total = 0;
     for (var i = 0; i < st.sum.rooms.length; i++) total += st.sum.rooms[i].total;
     return '<div class="wbSide">' +
-      '<button class="wbPill" type="button" data-go="rooms">' +
-        '<span class="wbPillK">🏢 남은 회의실' + roomsHint + '</span>' +
-        '<b>' + st.sum.totalFree + '<i>/' + total + '칸</i></b>' +
+      adminConsoleBtn(s) +
+      '<button class="wbPill" type="button" data-go="notices">' +
+        '<span class="wbPillK">📢 산단 공지</span>' +
+        '<b>' + noticeCount + '<i>건</i></b>' +
       '</button>' +
       '<button class="wbPill" type="button" data-go="projects">' +
         '<span class="wbPillK">🔥 마감 임박 공고</span>' +
         '<b>' + deadCount + '<i>건</i></b>' +
       '</button>' +
-      '<button class="wbPill" type="button" data-go="notices">' +
-        '<span class="wbPillK">📢 산단 공지</span>' +
-        '<b>' + noticeCount + '<i>건</i></b>' +
+      '<button class="wbPill" type="button" data-go="rooms">' +
+        '<span class="wbPillK">🏢 남은 회의실' + roomsHint + '</span>' +
+        '<b>' + st.sum.totalFree + '<i>/' + total + '칸</i></b>' +
       '</button>' +
       '</div>';
   }
@@ -152,9 +163,7 @@ window.HubViews.home = (function () {
     if (s) {
       sub = '<b>' + U.esc(s.name) + '</b>님, 안녕하세요. ' + (st.over ? '내일' : '오늘') +
         ' 남은 회의실 <b>' + st.sum.totalFree + '칸</b> · 마감 임박 공고 <b>' + deadCount + '건</b>입니다.';
-      actions = '<button class="btn primary sm" type="button" data-go="rooms">회의실 예약</button>' +
-        '<button class="btn ghost sm" type="button" data-go="projects">공고 보기</button>' +
-        (s.role === 'admin' ? '<button class="btn ghost sm" type="button" data-go="admin">관리자 콘솔</button>' : '');
+      actions = '';
     } else {
       sub = '동의대학교 <b>@g.deu.ac.kr</b> 계정으로 로그인하면 연구과제 공모·회의실 예약·서식·규정까지 모두 이용할 수 있습니다.';
       actions = '<button class="btn primary sm" type="button" data-act="login">@g.deu.ac.kr 로그인</button>' +
@@ -166,9 +175,9 @@ window.HubViews.home = (function () {
         '<p class="wbDate">' + U.esc(todayLabel()) + ' · ' + U.esc(cfg().org || '동의대학교 산학협력단') + '</p>' +
         '<h1 class="wbTitle">산학협력단 <span>WORKSPACE</span></h1>' +
         '<p class="wbSub">' + sub + '</p>' +
-        '<div class="wbActions">' + actions + '</div>' +
+        (actions ? '<div class="wbActions">' + actions + '</div>' : '') +
       '</div>' +
-      pills(st, deadCount, noticeCount) +
+      pills(s, st, deadCount, noticeCount) +
       '</section>';
   }
 
@@ -232,11 +241,11 @@ window.HubViews.home = (function () {
     return '<section class="card dashCard">' +
       '<div class="dashHead">' +
         '<div class="dashTabs" role="tablist" aria-label="홈 주요 소식">' +
+          '<button class="dashTab' + (activeTab === 'notice' ? ' on' : '') + '" type="button" role="tab" data-home-tab="notice" aria-selected="' + (activeTab === 'notice') + '">📢 산단 공지<i>' + notices.length + '</i></button>' +
           '<button class="dashTab' + (activeTab === 'dead' ? ' on' : '') + '" type="button" role="tab" data-home-tab="dead" aria-selected="' + (activeTab === 'dead') + '">🔥 마감 임박 공고<i>' + dead.length + '</i></button>' +
-          '<button class="dashTab' + (activeTab === 'notice' ? ' on' : '') + '" type="button" role="tab" data-home-tab="notice" aria-selected="' + (activeTab === 'notice') + '">📢 주요 공지<i>' + notices.length + '</i></button>' +
         '</div>' +
       '</div>' +
-      deadlineCard() + noticeCard() +
+      noticeCard() + deadlineCard() +
       '</section>';
   }
 
@@ -407,7 +416,7 @@ window.HubViews.home = (function () {
   }
 
   function setTab(root, tab) {
-    if (tab !== 'dead' && tab !== 'notice') tab = 'dead';
+    if (tab !== 'dead' && tab !== 'notice') tab = 'notice';
     activeTab = tab;
     var tabs = root.querySelectorAll('[data-home-tab]');
     for (var i = 0; i < tabs.length; i++) {

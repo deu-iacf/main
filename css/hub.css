@@ -1540,6 +1540,17 @@ details.help code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11
 .wb .miniDemo{padding:7px 10px;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.3);color:#e2ecfa}
 .wb .miniDemo:hover{background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.52);color:#fff}
 
+/* 관리자 콘솔 — 웰컴 바 우측 상단(알약 바로 위) 오른쪽 정렬 */
+.wbSideTop{display:flex;justify-content:flex-end;align-items:center;min-height:0}
+.wbAdminBtn{
+  font:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:5px;
+  padding:4px 10px;border-radius:999px;
+  font-size:10.8px;font-weight:800;letter-spacing:-.01em;line-height:1.5;white-space:nowrap;
+  color:#dbe8fb;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.26);
+  transition:background .15s,border-color .15s,color .15s;
+}
+.wbAdminBtn:hover{background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.5);color:#fff}
+
 /* 요약 알약 3종 */
 .wbSide{display:grid;gap:6px}
 .wbPill{
@@ -1683,6 +1694,7 @@ details.help code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11
 @media (max-width:900px){
   .wb{grid-template-columns:minmax(0,1fr)}
   .wbSide{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .wbSideTop{grid-column:1/-1}
   .wbPill{flex-direction:column;align-items:flex-start;gap:0;padding:7px 10px}
   .dash2{grid-template-columns:minmax(0,1fr)}
 }
