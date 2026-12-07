@@ -137,7 +137,8 @@ body::before{
   content:"";display:block;height:3px;
   background:linear-gradient(90deg,var(--navy),var(--brand) 55%,#5f97e8);
 }
-.headIn{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:9px 0 10px}
+/* 좌우 여백은 .wrap 의 것을 그대로 쓴다(로고와 본문 왼쪽 라인을 맞추기 위해) */
+.headIn{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding-block:9px 10px}
 .brand{display:flex;align-items:center;gap:11px;min-width:0;flex:1 1 auto;text-decoration:none;color:inherit}
 .seal{
   width:40px;height:40px;border-radius:12px;flex:0 0 auto;
@@ -677,7 +678,7 @@ details.help code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11
   .heroPanel{order:2}
 }
 @media (max-width:560px){
-  .headIn{padding:8px 0 9px;gap:7px 10px}
+  .headIn{padding-block:8px 9px;gap:7px 10px}
   .seal{width:36px;height:36px;border-radius:10px}
   .seal svg{width:23px;height:23px}
   .brandText .title{font-size:14.8px;white-space:nowrap}
@@ -723,8 +724,8 @@ details.help code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11
 .brandText .org{font-size:10px;letter-spacing:.04em}
 .brandText .title{font-size:14.8px;white-space:nowrap}
 
-/* ---------- 헤더 : 8개 메뉴가 한 줄로 ---------- */
-.headIn{flex-wrap:nowrap;gap:10px;padding:9px 0 10px}
+/* ---------- 헤더 : 메뉴가 한 줄로 (좌우 여백은 .wrap 유지) ---------- */
+.headIn{flex-wrap:nowrap;gap:10px;padding-block:9px 10px}
 .brand{flex:0 0 auto}
 .mainNav{order:2;flex:1 1 auto;flex-wrap:nowrap;overflow-x:auto;margin-left:2px;padding:2px 0}
 .mainNav button{font-size:12.8px;padding:7px 10px}
@@ -1381,3 +1382,37 @@ details.help code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11
   .typeTag.t-자산{background:#182a44;color:#b9cdea;border-color:#263c5c}
 }
 .emptyCell{padding:22px 12px !important;text-align:center !important;color:var(--ink-3);font-size:12px}
+
+/* =========================================================
+   통합 메뉴(기획·성과 / 앱스) — 상단 서브 탭
+   ========================================================= */
+.hubViewHead{margin:2px 0 12px}
+.hubViewHead .eyebrow{margin:0}
+.hubViewNote{margin:3px 0 0;font-size:12px;color:var(--ink-3);line-height:1.55;word-break:keep-all}
+.hubTabs{gap:6px;padding-bottom:0}
+.hubTabs .seg{display:inline-flex;align-items:center;gap:6px;padding:10px 15px;font-size:13.5px}
+.hubTabs .seg .tIcon{font-size:14px;line-height:1}
+.hubTabs .seg[aria-selected="true"]{color:var(--brand-strong);border-bottom-color:var(--brand)}
+.hubPane{min-width:0}
+@media (max-width:560px){
+  .hubTabs .seg{font-size:12.5px;padding:9px 11px}
+}
+
+/* ---------- 앱스 : 행운권 추첨(룰렛) 임베드 ---------- */
+.embedBar{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  margin:0 0 12px;padding:12px 14px;border-radius:14px;
+  background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow-sm);
+}
+.embedBar .embedTxt{flex:1 1 240px;min-width:0}
+.embedBar b{display:block;font-size:14px;font-weight:800}
+.embedBar span{display:block;margin-top:2px;font-size:12px;color:var(--ink-3);line-height:1.5}
+.embedActions{display:flex;gap:6px;flex-wrap:wrap}
+.embedFrame{
+  display:block;width:100%;height:min(80vh,940px);min-height:560px;
+  border:1px solid var(--line);border-radius:16px;background:var(--surface);
+  box-shadow:var(--shadow-sm);
+}
+@media (max-width:560px){
+  .embedFrame{height:72vh;min-height:480px;border-radius:12px}
+}

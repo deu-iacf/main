@@ -1,10 +1,14 @@
 /* =========================================================
-   동의산단 AI 워크스페이스 — 화면 틀
+   산학협력단 WORKSPACE — 화면 틀
    ---------------------------------------------------------
-   · 11개 메뉴(홈·연구과제·가족회사·실태조사·재무회계·발전지표·
-     AI앱스·회의실·점심·서식·공지) 전환
+   · 상단 6개 메뉴(공지·일정 · 연구과제 도우미 · 기획·성과 ·
+     서식·규정 · 회의실 예약 · 앱스) 전환, 로고 클릭 시 홈
+   · 통합 메뉴(기획·성과 / 앱스)는 안쪽 서브 탭으로 전환하며,
+     기존 주소(#/survey · #/finance · #/kpi · #/lunch · #/apps)도
+     그대로 해당 탭으로 열립니다.
    · 로그인 모달(구글 · 체험용 전환)
-   · 로그인 전에는 회의실·앱·경영 대시보드·관리자 화면을 잠급니다
+   · 로그인 전에는 회의실·기획·성과·앱스 목록·관리자 화면을 잠급니다
+     (오늘의 점심 · 행운권 추첨 탭은 예전처럼 로그인 없이 열립니다)
    ========================================================= */
 (function () {
   'use strict';
@@ -13,24 +17,35 @@
   var U = window.HubUI;
   var S = window.HubStore;
 
-  var VIEWS = ['home', 'projects', 'family', 'survey', 'finance', 'kpi', 'apps', 'rooms', 'lunch', 'forms', 'notices', 'admin'];
+  var VIEWS = ['home', 'notices', 'projects', 'planning', 'forms', 'rooms', 'apps', 'family', 'admin'];
   var VIEW_META = {
     home: { root: 'viewHome', label: '홈' },
-    projects: { root: 'viewProjects', label: '연구과제 도우미' },
-    family: { root: 'viewFamily', label: '가족회사' },
-    survey: { root: 'viewSurvey', label: '실태조사' },
-    finance: { root: 'viewFinance', label: '재무회계' },
-    kpi: { root: 'viewKpi', label: '발전지표' },
-    apps: { root: 'viewApps', label: 'AI 앱스' },
-    rooms: { root: 'viewRooms', label: '회의실 예약' },
-    lunch: { root: 'viewLunch', label: '오늘 점심' },
-    forms: { root: 'viewForms', label: '서식·규정' },
     notices: { root: 'viewNotices', label: '공지·일정' },
+    projects: { root: 'viewProjects', label: '연구과제 도우미' },
+    planning: { root: 'viewPlanning', label: '기획·성과' },
+    forms: { root: 'viewForms', label: '서식·규정' },
+    rooms: { root: 'viewRooms', label: '회의실 예약' },
+    apps: { root: 'viewApps', label: '앱스' },
+    family: { root: 'viewFamily', label: '가족회사' },
     admin: { root: 'viewAdmin', label: '관리자' }
   };
-  var LOGIN_REQUIRED = { rooms: true, apps: true, admin: true, survey: true, finance: true, kpi: true };
+  /* 통합 메뉴 → 화면 모듈 (탭 id 는 기존 화면 키와 같게 둡니다) */
+  var COMPOSITE = {
+    planning: { module: 'planning', tabs: ['survey', 'finance', 'kpi'], def: 'survey' },
+    apps: { module: 'appsHub', tabs: ['lunch', 'roulette', 'apps'], def: 'apps' }
+  };
+  /* 예전 주소 → 통합 메뉴의 탭 */
+  var ALIAS = {
+    survey: { view: 'planning', tab: 'survey' },
+    finance: { view: 'planning', tab: 'finance' },
+    kpi: { view: 'planning', tab: 'kpi' },
+    lunch: { view: 'apps', tab: 'lunch' },
+    roulette: { view: 'apps', tab: 'roulette' }
+  };
+  var LOGIN_REQUIRED = { rooms: true, planning: true, apps: true, admin: true };
 
   var current = 'home';
+  var currentTab = '';
   var lastFocus = null;
   var boundRoots = {};
 
@@ -143,6 +158,7 @@
     if (!meta) return;
     var root = $(meta.root);
     if (!root) return;
+
     if (view === 'rooms') {
       window.RoomsApp.mount(root, { mode: 'rooms', onToast: U.toast });
       return;
@@ -151,6 +167,19 @@
       window.RoomsApp.mount(root, { mode: 'admin', onToast: U.toast });
       return;
     }
+
+    var comp = COMPOSITE[view];
+    if (comp) {
+      var cmod = window.HubViews[comp.module];
+      if (!cmod) return;
+      cmod.render(root, currentTab || comp.def);
+      if (!boundRoots[view] && typeof cmod.bind === 'function') {
+        cmod.bind(root);
+        boundRoots[view] = true;
+      }
+      return;
+    }
+
     var mod = window.HubViews[view];
     if (!mod) return;
     mod.render(root);
@@ -202,25 +231,47 @@
     try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
   }
 
+  function needsLogin(view, tab) {
+    if (!LOGIN_REQUIRED[view]) return false;
+    /* 앱스 안의 오늘의 점심·행운권 추첨 탭은 로그인 없이도 열어 둔다 */
+    if (view === 'apps' && (tab === 'lunch' || tab === 'roulette')) return false;
+    return true;
+  }
+
+  /* view : 메뉴 키 또는 예전 주소 키(survey·finance·kpi·lunch·roulette) */
   function route(view, push) {
-    if (VIEWS.indexOf(view) < 0) view = 'home';
+    var alias = ALIAS[view] || null;
+    var canonical = alias ? alias.view : view;
+    var tab = alias ? alias.tab : '';
+    var hashKey = view;
+
+    if (VIEWS.indexOf(canonical) < 0) { canonical = 'home'; tab = ''; hashKey = 'home'; }
+
     var s = A.current();
-    if (!s && LOGIN_REQUIRED[view]) {
+    if (!s && needsLogin(canonical, tab)) {
       openLogin('로그인 후 이용할 수 있습니다.');
-      view = 'home';
+      if (push) return;                  /* 지금 보던 화면을 유지하고 로그인만 안내 */
+      canonical = 'home'; tab = ''; hashKey = 'home';   /* 주소로 바로 들어온 경우 홈으로 */
     }
-    if (view === 'admin' && !(s && s.role === 'admin')) {
+    if (canonical === 'admin' && !(s && s.role === 'admin')) {
       if (s) U.toast('관리자만 열 수 있는 화면입니다.');
-      view = 'home';
+      canonical = 'home'; tab = ''; hashKey = 'home';
     }
-    current = view;
+
+    var comp = COMPOSITE[canonical];
+    if (comp && !tab) tab = comp.def;
+    if (!comp) tab = '';
+
+    current = canonical;
+    currentTab = tab;
+
     if (push) {
       try {
-        if (('#' + '/' + view) !== location.hash) location.hash = '#/' + view;
+        if (('#' + '/' + hashKey) !== location.hash) location.hash = '#/' + hashKey;
       } catch (e) {}
     }
-    mountView(view);
-    showView(view);
+    mountView(canonical);
+    showView(canonical);
   }
 
   /* ---------------- 이벤트 ---------------- */
@@ -246,6 +297,15 @@
       if (!g) return;
       e.preventDefault();
       route(g.getAttribute('data-go'), true);
+    });
+    /* 통합 메뉴 안의 서브 탭 : 예전 주소 키로 이동 (#/survey, #/lunch …) */
+    document.addEventListener('click', function (e) {
+      var h = e.target.closest ? e.target.closest('[data-hubgo]') : null;
+      if (!h) return;
+      e.preventDefault();
+      var go = h.getAttribute('data-hubgo');
+      if (COMPOSITE[current] && currentTab === ((ALIAS[go] || {}).tab || go)) return;
+      route(go, true);
     });
     /* 어느 화면에서든 로그인 요청 */
     document.addEventListener('click', function (e) {
@@ -274,7 +334,7 @@
           if (!r.ok) { loginError(r.message); return; }
           closeLogin();
           U.toast(kind === 'admin' ? '관리자(원진희 팀장)로 로그인했습니다.' : '일반 교직원으로 로그인했습니다.');
-          route('home', true);
+          route(currentTab ? currentTab : current, true);
         });
       }
     }
@@ -297,7 +357,10 @@
 
     window.addEventListener('hashchange', function () {
       var v = (location.hash || '').replace(/^#\/?/, '') || 'home';
-      if (v !== current) route(v, false);
+      var a = ALIAS[v] || null;
+      var c = a ? a.view : v;
+      if (c === current && (!a || a.tab === currentTab)) return;
+      route(v, false);
     });
 
     window.addEventListener('rooms:changed', function () {
@@ -306,13 +369,13 @@
     window.addEventListener('hub:data-changed', function (e) {
       var coll = e && e.detail ? e.detail.collection : '';
       if (current === 'home' && (coll === 'projects' || coll === 'apps')) mountView('home');
-      if (current === 'apps' && coll === 'apps') mountView('apps');
+      if (current === 'apps' && (coll === 'apps' || coll === 'restaurants')) mountView('apps');
     });
     /* 실태조사·재무회계·발전지표 문서(구글 시트 앱_설정)가 바뀌면 그 화면만 다시 그린다 */
     window.addEventListener('hubdoc:changed', function (e) {
       var key = e && e.detail ? e.detail.key : '';
       if (!key) return;
-      if (current === key) mountView(key);
+      if (current === 'planning' && COMPOSITE.planning.tabs.indexOf(key) >= 0) mountView('planning');
     });
 
     A.onChange(function () {
@@ -328,18 +391,22 @@
     bindPage();
     renderAccount();
     var v = (location.hash || '').replace(/^#\/?/, '') || 'home';
-    if (VIEWS.indexOf(v) < 0) v = 'home';
-    if (!A.current() && LOGIN_REQUIRED[v]) v = 'home';
-    if (v === 'admin' && !A.isAdmin()) v = 'home';
-    current = v;
-    mountView(v);
-    showView(v);
+    var alias = ALIAS[v] || null;
+    var canonical = alias ? alias.view : v;
+    if (VIEWS.indexOf(canonical) < 0) { v = 'home'; canonical = 'home'; alias = null; }
+    if (!A.current() && needsLogin(canonical, alias ? alias.tab : '')) { v = 'home'; canonical = 'home'; alias = null; }
+    if (canonical === 'admin' && !A.isAdmin()) { v = 'home'; canonical = 'home'; alias = null; }
+    current = canonical;
+    currentTab = alias ? alias.tab : (COMPOSITE[canonical] ? COMPOSITE[canonical].def : '');
+    mountView(canonical);
+    showView(canonical);
   }
 
   window.HubNav = {
     go: function (view) { route(view, true); },
     openLogin: openLogin,
-    currentView: function () { return current; }
+    currentView: function () { return current; },
+    currentTab: function () { return currentTab; }
   };
 
   if (document.readyState === 'loading') {
@@ -352,6 +419,7 @@
   window.__HUB = {
     route: route,
     currentView: function () { return current; },
+    currentTab: function () { return currentTab; },
     mountView: mountView,
     openLogin: openLogin
   };

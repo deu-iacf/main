@@ -1,5 +1,5 @@
 /* =========================================================
-   동의산단 AI 워크스페이스 — 구글 드라이브(Apps Script) 연결
+   산학협력단 WORKSPACE — 구글 드라이브(Apps Script) 연결
    ---------------------------------------------------------
    · 주소는 화면에서 넣은 값(localStorage) > config.js 의 API_URL 순서
    · GET  : ?action=ping / ?action=loadRooms

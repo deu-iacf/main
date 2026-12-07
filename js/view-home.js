@@ -55,8 +55,8 @@ window.HubViews.home = (function () {
         (s.role === 'admin' ? '<button class="btn ghost" type="button" data-go="admin">관리자 콘솔</button>' : '') +
         '</div>';
     } else {
-      head = '<p class="heroEyebrow">' + U.esc((window.WEB_HUB_CONFIG || {}).org || '') + ' · ' + U.esc((window.WEB_HUB_CONFIG || {}).nameEn || 'DEU IACF AI WORKSPACE') + '</p>' +
-        '<h1 class="heroTitle">동의산단 업무를<br>한 화면에서</h1>' +
+      head = '<p class="heroEyebrow">' + U.esc((window.WEB_HUB_CONFIG || {}).org || '') + ' · ' + U.esc((window.WEB_HUB_CONFIG || {}).nameEn || 'DEU IACF WORKSPACE') + '</p>' +
+        '<h1 class="heroTitle">산학협력단 업무를<br>한 화면에서</h1>' +
         '<p class="heroLead">연구과제 공모, 가족회사, 회의실 예약, 서식·규정, 오늘 점심까지. ' +
         '<b>@g.deu.ac.kr</b> 계정으로 로그인하면 모두 이용할 수 있습니다.</p>' +
         '<div class="heroActions">' +
