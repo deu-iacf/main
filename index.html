@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="동의대학교 산학협력단 AI 자동화 허브 — 업무 도구와 8층·7층 회의실 예약">
+<meta name="theme-color" content="#0b2447">
+<title>동의대 산학협력단 AI 허브</title>
+<link rel="stylesheet" href="./css/hub.css">
+</head>
+<body>
+
+<a class="skip" href="#main">본문 바로가기</a>
+
+<header class="siteHead">
+  <div class="wrap headIn">
+    <a class="brand" href="#/home" id="brandLink" aria-label="동의대 산학협력단 AI 허브 홈">
+      <span class="seal" aria-hidden="true">
+        <svg viewBox="0 0 32 32">
+          <path d="M5.5 25.5h21" stroke="#ffffff" stroke-width="2" stroke-linecap="round" fill="none"/>
+          <path d="M9 25.5V13.2L16 8l7 5.2v12.3" fill="none" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M13 25.5v-6.2h6v6.2" fill="none" stroke="#cfe0ff" stroke-width="1.6"/>
+          <circle cx="16" cy="10.4" r="1.5" fill="#9dc3ff"/>
+        </svg>
+      </span>
+      <span class="brandText">
+        <span class="org">동의대학교 산학협력단</span>
+        <span class="title">AI 허브</span>
+      </span>
+    </a>
+
+    <nav class="mainNav" id="mainNav" aria-label="주요 메뉴">
+      <button type="button" data-view="home" class="on" aria-current="page">홈</button>
+      <button type="button" data-view="apps">앱 허브</button>
+      <button type="button" data-view="rooms">회의실 예약</button>
+      <button type="button" data-view="admin" class="hide" id="navAdmin">관리자</button>
+    </nav>
+
+    <div class="headRight">
+      <span class="syncPill" id="headSync" hidden></span>
+      <div class="account" id="accountBox"></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap main" id="main">
+  <section class="view" id="viewHome" aria-label="홈"></section>
+  <section class="view hide" id="viewApps" aria-label="앱 허브"></section>
+  <section class="view hide" id="viewRooms" aria-label="회의실 예약"><div id="roomsRoot"></div></section>
+  <section class="view hide" id="viewAdmin" aria-label="관리자"><div id="adminRoot"></div></section>
+</main>
+
+<footer class="siteFoot">
+  <div class="wrap footIn">
+    <div class="footBrand">
+      <span class="seal" aria-hidden="true">
+        <svg viewBox="0 0 32 32">
+          <path d="M5.5 25.5h21" stroke="#ffffff" stroke-width="2" stroke-linecap="round" fill="none"/>
+          <path d="M9 25.5V13.2L16 8l7 5.2v12.3" fill="none" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+        </svg>
+      </span>
+      동의대학교 산학협력단 AI 허브
+    </div>
+    <div class="footMeta">부산광역시 부산진구 엄광로 176 · 산학협력단 산학기획팀</div>
+  </div>
+</footer>
+
+<!-- ===================== 로그인 모달 ===================== -->
+<div class="modal" id="loginModal" role="dialog" aria-modal="true" aria-labelledby="loginTitle" aria-hidden="true">
+  <div class="sheet">
+    <button class="xBtn" id="loginClose" type="button" aria-label="닫기">✕</button>
+    <p class="eyebrow">동의대학교 산학협력단</p>
+    <h2 id="loginTitle">동의대 계정으로 로그인</h2>
+    <p class="sheetSub"><b>@g.deu.ac.kr</b> 로 등록된 구성원만 이용할 수 있습니다. 관리자(원진희 팀장)는 모든 기능을 사용할 수 있습니다.</p>
+
+    <div class="googleBox" id="googleLoginBox"></div>
+    <p class="note" id="googleNote"></p>
+
+    <div class="divider"><span>미리보기 · 체험용 전환</span></div>
+    <div class="demoGrid" id="demoGrid">
+      <button type="button" class="demoBtn" data-demo="admin"><span aria-hidden="true">👑</span><b>관리자</b><small>원진희 팀장</small></button>
+      <button type="button" class="demoBtn" data-demo="user"><span aria-hidden="true">👤</span><b>일반 교직원</b><small>@g.deu.ac.kr</small></button>
+      <button type="button" class="demoBtn danger" data-demo="outsider"><span aria-hidden="true">🚫</span><b>외부 계정</b><small>@gmail.com</small></button>
+    </div>
+
+    <div class="pinRow">
+      <label for="pinInput">관리자 PIN</label>
+      <input id="pinInput" type="password" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="4자리 숫자" aria-label="관리자 PIN">
+      <button class="btn sm" id="pinBtn" type="button">인증</button>
+    </div>
+
+    <p class="loginMsg" id="loginMsg" role="alert"></p>
+  </div>
+</div>
+
+<!-- ===================== 안내 모달 ===================== -->
+<div class="modal" id="infoModal" role="dialog" aria-modal="true" aria-labelledby="infoTitle" aria-hidden="true">
+  <div class="sheet">
+    <h2 id="infoTitle">안내</h2>
+    <div id="infoBody" class="sheetSub"></div>
+    <div class="actions">
+      <button class="btn sm primary" type="button" data-act="info-close">확인</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" role="status"></div>
+
+<script src="./js/config.js"></script>
+<script src="./js/auth.js"></script>
+<script src="./js/api.js"></script>
+<script src="./js/rooms-core.js"></script>
+<script src="./js/rooms.js"></script>
+<script src="./js/hub.js"></script>
+</body>
+</html>

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="동의대학교 산학협력단 8층 회의실·7층 화상회의실 예약 및 관리">
+<meta name="theme-color" content="#0b2447">
+<title>8층·7층 회의실 예약 · 동의대 산학협력단 AI 허브</title>
+<link rel="stylesheet" href="../../css/hub.css">
+</head>
+<body>
+
+<header class="siteHead">
+  <div class="wrap headIn">
+    <a class="brand" href="../../index.html" aria-label="허브 메인으로">
+      <span class="seal" aria-hidden="true">
+        <svg viewBox="0 0 32 32">
+          <path d="M5.5 25.5h21" stroke="#ffffff" stroke-width="2" stroke-linecap="round" fill="none"/>
+          <path d="M9 25.5V13.2L16 8l7 5.2v12.3" fill="none" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M13 25.5v-6.2h6v6.2" fill="none" stroke="#cfe0ff" stroke-width="1.6"/>
+          <circle cx="16" cy="10.4" r="1.5" fill="#9dc3ff"/>
+        </svg>
+      </span>
+      <span class="brandText">
+        <span class="org">동의대학교 산학협력단</span>
+        <span class="title">AI 허브</span>
+      </span>
+    </a>
+    <div class="headRight">
+      <a class="btn sm ghost" href="../../index.html">← 허브 메인으로</a>
+      <div class="account" id="roomAccount"></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap main" id="main">
+  <div id="roomsRoot"></div>
+</main>
+
+<footer class="siteFoot">
+  <div class="wrap footIn">
+    <div class="footBrand">
+      <span class="seal" aria-hidden="true">
+        <svg viewBox="0 0 32 32">
+          <path d="M5.5 25.5h21" stroke="#ffffff" stroke-width="2" stroke-linecap="round" fill="none"/>
+          <path d="M9 25.5V13.2L16 8l7 5.2v12.3" fill="none" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+        </svg>
+      </span>
+      동의대학교 산학협력단 AI 허브
+    </div>
+    <div class="footMeta">부산광역시 부산진구 엄광로 176 · 산학협력단 산학기획팀</div>
+  </div>
+</footer>
+
+<script src="../../js/config.js"></script>
+<script src="../../js/auth.js"></script>
+<script src="../../js/api.js"></script>
+<script src="../../js/rooms-core.js"></script>
+<script src="../../js/rooms.js"></script>
+<script>
+(function () {
+  'use strict';
+  window.HubAuth.init();
+  window.RoomsApp.seedIfEmpty();
+
+  function renderAccount() {
+    var box = document.getElementById('roomAccount');
+    if (!box) return;
+    var s = window.HubAuth.current();
+    if (!s) {
+      box.innerHTML = '<a class="btn sm primary" href="../../index.html">로그인</a>';
+      return;
+    }
+    box.innerHTML =
+      '<span class="accountBtn" style="cursor:default">' +
+      '<span class="avatar" aria-hidden="true">' + String(s.name || '?').slice(0, 1) + '</span>' +
+      '<span class="accTxt"><b>' + s.name.replace(/[<>&"]/g, '') + '</b><i>' + (s.role === 'admin' ? '관리자' : '교직원') + '</i></span>' +
+      '</span>' +
+      (s.role === 'admin' ? '<a class="btn sm ghost" href="../../index.html#/admin">관리자 콘솔</a>' : '');
+  }
+
+  function mountRooms() {
+    window.RoomsApp.mount(document.getElementById('roomsRoot'), {});
+  }
+
+  renderAccount();
+  mountRooms();
+  window.HubAuth.onChange(function () { renderAccount(); mountRooms(); });
+})();
+</script>
+</body>
+</html>
