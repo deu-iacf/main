@@ -1459,3 +1459,41 @@ details.help code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11
 @media (min-width:1180px){
   .kpiGrid.kpi6{grid-template-columns:repeat(6,minmax(0,1fr))}
 }
+/* =========================================================
+   엑셀 업로드 · 양식 다운로드 (산학협력실태조사)
+   ========================================================= */
+.xlBtn{white-space:nowrap}
+.xlSum{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 12px}
+.xlChip{
+  display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;
+  padding:5px 10px;border-radius:999px;border:1px solid var(--line);
+  background:var(--surface-2);color:var(--ink-2);line-height:1.3;
+}
+.xlChip b{font-size:12.5px;color:var(--ink);font-variant-numeric:tabular-nums}
+.xlChip.add{border-color:rgba(var(--brand-rgb),.35);background:var(--brand-soft);color:var(--brand-strong)}
+.xlChip.add b{color:inherit}
+.xlChip.upd{border-color:rgba(15,122,77,.3);background:var(--ok-soft);color:var(--ok)}
+.xlChip.upd b{color:inherit}
+.xlChip.err{border-color:rgba(179,38,30,.3);background:var(--bad-soft);color:var(--bad)}
+.xlChip.err b{color:inherit}
+.xlTable{max-height:330px;overflow:auto;margin-top:4px}
+.xlTable .statTable{min-width:420px}
+.xlTable .statTable th,.xlTable .statTable td{font-size:11.8px;padding:7px 9px}
+.xlTable .statTable .rowName{min-width:0}
+.xlTag{
+  display:inline-block;font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:999px;
+  white-space:nowrap;border:1px solid var(--line);color:var(--ink-2);background:var(--surface-2);
+}
+.xlTag.add{color:var(--brand-strong);border-color:rgba(var(--brand-rgb),.3);background:var(--brand-soft)}
+.xlTag.upd{color:var(--ok);border-color:rgba(15,122,77,.28);background:var(--ok-soft)}
+.xlTag.err{color:var(--bad);border-color:rgba(179,38,30,.28);background:var(--bad-soft)}
+.xlDetail{color:var(--ink-2);font-size:11.5px;line-height:1.5;word-break:keep-all}
+.xlMore,.xlNote{margin:8px 0 0;font-size:11.5px;color:var(--ink-3);line-height:1.65;word-break:keep-all}
+.xlErrBox{margin-top:12px;font-size:11.5px}
+.xlErrBox ul{margin:6px 0 0;padding-left:18px}
+.xlErrBox li{margin:2px 0}
+@media (prefers-color-scheme: dark){
+  .xlChip.add{background:var(--brand-soft);color:var(--brand)}
+  .xlChip.upd{background:var(--ok-soft);color:var(--ok)}
+  .xlChip.err{background:var(--bad-soft);color:var(--bad)}
+}

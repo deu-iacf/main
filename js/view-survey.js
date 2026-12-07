@@ -16,6 +16,7 @@ window.HubViews.survey = (function () {
   var U = window.HubUI;
   var D = window.HubDocs;
   var C = window.HubCharts;
+  var X = window.HubExcel;
 
   var KEY = 'survey';
   var state = { item: '' };
@@ -331,7 +332,8 @@ window.HubViews.survey = (function () {
       '<p class="pageSub">연구수익·간접비·기술이전·창업보육·전담인력을 연도별로 비교합니다. ' +
       U.esc(d.source || '동의대 예결산공고 · 대학알리미 공시 기준') + '</p></div>' +
       '<div class="dashHeadActions">' + D.badge(KEY) +
-      (adm ? '<span class="spacer"></span><button class="btn sm ghost" type="button" data-reset="1">공시 자료로 되돌리기</button>' : '') +
+      (adm ? '<span class="spacer"></span>' + (X ? X.buttons() : '') +
+        '<button class="btn sm ghost" type="button" data-reset="1">공시 자료로 되돌리기</button>' : '') +
       '</div>' +
       U.banner('note', '<b>출처: 동의대 예결산공고(2023~2026) · 대학알리미 공시(2024~2025) 기준</b> (미확인 항목은 관리자 직접 입력). ' +
         U.esc(d.note || '')) +
@@ -342,7 +344,8 @@ window.HubViews.survey = (function () {
       missingPanel() +
       (adm ? '<section class="adminBox"><div class="adminBoxHead"><h3>관리자 · 실태조사 자료 관리</h3>' +
         '<p>항목별 연도 수치를 고치면 그래프·표·KPI 카드가 함께 바뀝니다. 저장하면 구글 시트 survey_data_v2 에 기록됩니다.</p></div>' +
-        '<div class="ctaRow"><button class="btn sm primary" type="button" data-add="item">+ 항목 추가</button>' +
+        '<div class="ctaRow">' + (X ? X.buttons() : '') +
+        '<button class="btn sm primary" type="button" data-add="item">+ 항목 추가</button>' +
         '<button class="btn sm ghost" type="button" data-reset="1">공시 자료로 되돌리기</button></div></section>' : '');
 
     if (!pulled) { pulled = true; D.pull(KEY); }
@@ -361,6 +364,8 @@ window.HubViews.survey = (function () {
       if (dl) { delItem(dl.getAttribute('data-del')); return; }
       if (t.closest('[data-reset]')) { resetAll(); return; }
     });
+    /* [📤 엑셀/CSV 업로드] · [📥 양식 다운로드] — 반영 후 이 화면을 다시 그린다 */
+    if (X) X.bind(root, function () { render(root); });
   }
 
   return { render: render, bind: bind };
