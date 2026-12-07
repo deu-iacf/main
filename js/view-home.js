@@ -82,12 +82,18 @@ window.HubViews.home = (function () {
     return list;
   }
 
-  /* 주요 공지 — 고정(pinned) 먼저, 그다음 최근 날짜 순 */
+  /* 주요 공지 — 고정(pinned) 먼저, 일정은 마감이 가까운 순, 공지는 최근 순 */
   function noticeList() {
     var list = S().list('notices').filter(function (n) { return n && n.title; });
     list.sort(function (a, b) {
       var pa = a.pinned ? 0 : 1, pb = b.pinned ? 0 : 1;
       if (pa !== pb) return pa - pb;
+      var sa = a.kind === '일정', sb = b.kind === '일정';
+      if (sa !== sb) return sa ? -1 : 1;
+      if (sa && sb) {
+        var da = S().dday(a.date), db = S().dday(b.date);
+        if (da != null && db != null && da !== db) return da - db;
+      }
       return String(b.date || '') > String(a.date || '') ? 1 : (String(b.date || '') < String(a.date || '') ? -1 : 0);
     });
     return list;
@@ -145,7 +151,7 @@ window.HubViews.home = (function () {
     var sub, actions;
     if (s) {
       sub = '<b>' + U.esc(s.name) + '</b>님, 안녕하세요. ' + (st.over ? '내일' : '오늘') +
-        ' 남은 회의실 <b>' + st.sum.totalFree + '칸</b> · 마감 임박 공고 <b>' + deadCount + '건</b>입니다. 필요한 업무 도구를 바로 여세요.';
+        ' 남은 회의실 <b>' + st.sum.totalFree + '칸</b> · 마감 임박 공고 <b>' + deadCount + '건</b>입니다.';
       actions = '<button class="btn primary sm" type="button" data-go="rooms">회의실 예약</button>' +
         '<button class="btn ghost sm" type="button" data-go="projects">공고 보기</button>' +
         (s.role === 'admin' ? '<button class="btn ghost sm" type="button" data-go="admin">관리자 콘솔</button>' : '');
