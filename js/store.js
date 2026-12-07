@@ -1,0 +1,246 @@
+/* =========================================================
+   동의대 산학협력단 AI 허브 — 메뉴별 자료 저장소
+   ---------------------------------------------------------
+   · config.js 의 SEED 를 처음 값으로 쓰고, 관리자가 고친 내용은
+     브라우저(localStorage)에 자료 하나당 한 칸씩 저장합니다.
+   · 구글 드라이브(Apps Script)를 연결하면 같은 내용을 시트에도
+     저장해 여러 사람이 함께 봅니다.
+   · 화면과 분리되어 있어 DOM 없이도 시험할 수 있습니다.
+   ========================================================= */
+window.HubStore = (function () {
+  'use strict';
+
+  var COLLECTIONS = ['projects', 'companies', 'restaurants', 'forms', 'notices', 'faqs', 'apps'];
+
+  function cfg() { return window.WEB_HUB_CONFIG || {}; }
+  function seeds(coll) {
+    var s = cfg().SEED || {};
+    if (Array.isArray(s[coll])) return s[coll];
+    /* 앱 카드는 config.js 의 APPS 를 처음 값으로 쓴다 */
+    if (coll === 'apps') return Array.isArray(cfg().APPS) ? cfg().APPS : [];
+    return [];
+  }
+  function ls() {
+    try { return window.localStorage; } catch (e) { return null; }
+  }
+  function readRaw(key, dflt) {
+    var s = ls();
+    if (!s) return dflt;
+    try {
+      var raw = s.getItem(key);
+      return raw == null ? dflt : JSON.parse(raw);
+    } catch (e) { return dflt; }
+  }
+  function writeRaw(key, v) {
+    var s = ls();
+    if (!s) return false;
+    try { s.setItem(key, JSON.stringify(v)); return true; } catch (e) { return false; }
+  }
+  function dropRaw(key) {
+    var s = ls();
+    if (!s) return;
+    try { s.removeItem(key); } catch (e) {}
+  }
+
+  var idsKey = function (c) { return 'hub:ids:' + c; };
+  var recKey = function (c, id) { return 'hub:rec:' + c + ':' + id; };
+
+  function makeId(prefix) {
+    var t = (new Date()).getTime().toString(36);
+    var r = Math.floor(Math.random() * 1296).toString(36);
+    while (r.length < 2) r = '0' + r;
+    return (prefix || 'x') + t + r;
+  }
+
+  /* 처음 한 번만 SEED 를 깔아 둔다 (사용자가 지운 자료가 되살아나지 않게) */
+  function ensureSeed(coll) {
+    var flag = 'hub:seeded:' + coll;
+    if (readRaw(flag, false)) return;
+    if (readRaw(idsKey(coll), null)) { writeRaw(flag, true); return; }
+    var list = seeds(coll), ids = [];
+    for (var i = 0; i < list.length; i++) {
+      var rec = list[i];
+      if (!rec || !rec.id) continue;
+      writeRaw(recKey(coll, rec.id), rec);
+      ids.push(rec.id);
+    }
+    writeRaw(idsKey(coll), ids);
+    writeRaw(flag, true);
+  }
+
+  function list(coll) {
+    ensureSeed(coll);
+    var ids = readRaw(idsKey(coll), []);
+    if (!Array.isArray(ids)) return [];
+    var out = [];
+    for (var i = 0; i < ids.length; i++) {
+      var rec = readRaw(recKey(coll, ids[i]), null);
+      if (rec && rec.id) out.push(rec);
+    }
+    return out;
+  }
+
+  function get(coll, id) {
+    var all = list(coll);
+    for (var i = 0; i < all.length; i++) if (all[i].id === id) return all[i];
+    return null;
+  }
+
+  function replaceAll(coll, records) {
+    var old = readRaw(idsKey(coll), []);
+    if (Array.isArray(old)) {
+      for (var i = 0; i < old.length; i++) dropRaw(recKey(coll, old[i]));
+    }
+    var ids = [];
+    for (var j = 0; j < records.length; j++) {
+      var rec = records[j];
+      if (!rec || !rec.id) continue;
+      writeRaw(recKey(coll, rec.id), rec);
+      ids.push(rec.id);
+    }
+    writeRaw(idsKey(coll), ids);
+    writeRaw('hub:seeded:' + coll, true);
+  }
+
+  function emit(coll) {
+    try {
+      window.dispatchEvent(new CustomEvent('hub:data-changed', { detail: { collection: coll } }));
+    } catch (e) {}
+  }
+
+  function pushCloud(coll, rec) {
+    try {
+      if (!window.HubApi || !window.HubApi.readUrl()) return;
+      window.HubApi.post({ action: 'saveRecord', collection: coll, record: rec }, 12000).catch(function () {});
+    } catch (e) {}
+  }
+  function dropCloud(coll, id) {
+    try {
+      if (!window.HubApi || !window.HubApi.readUrl()) return;
+      window.HubApi.post({ action: 'deleteRecord', collection: coll, id: id }, 12000).catch(function () {});
+    } catch (e) {}
+  }
+
+  function save(coll, rec) {
+    ensureSeed(coll);
+    if (!rec) return null;
+    var now = new Date().toISOString();
+    var out = {};
+    for (var k in rec) { if (Object.prototype.hasOwnProperty.call(rec, k)) out[k] = rec[k]; }
+    if (!out.id) out.id = makeId(coll.charAt(0));
+    out.updatedAt = now;
+    if (!out.createdAt) out.createdAt = now;
+    writeRaw(recKey(coll, out.id), out);
+
+    var ids = readRaw(idsKey(coll), []);
+    if (!Array.isArray(ids)) ids = [];
+    if (ids.indexOf(out.id) < 0) {
+      ids.push(out.id);
+      writeRaw(idsKey(coll), ids);
+    }
+    emit(coll);
+    pushCloud(coll, out);
+    return out;
+  }
+
+  function remove(coll, id) {
+    var ids = readRaw(idsKey(coll), []);
+    if (!Array.isArray(ids)) return false;
+    var keep = [];
+    for (var i = 0; i < ids.length; i++) if (ids[i] !== id) keep.push(ids[i]);
+    writeRaw(idsKey(coll), keep);
+    dropRaw(recKey(coll, id));
+    emit(coll);
+    dropCloud(coll, id);
+    return true;
+  }
+
+  function reset(coll) {
+    var ids = readRaw(idsKey(coll), []);
+    if (Array.isArray(ids)) for (var i = 0; i < ids.length; i++) dropRaw(recKey(coll, ids[i]));
+    dropRaw(idsKey(coll));
+    dropRaw('hub:seeded:' + coll);
+    ensureSeed(coll);
+    emit(coll);
+  }
+
+  /* 드라이브에 올린 자료를 이 브라우저로 가져온다 */
+  function pullCloud(coll) {
+    if (!window.HubApi || !window.HubApi.readUrl()) return Promise.resolve({ ok: false, reason: 'nourl' });
+    return window.HubApi.get('loadData', { collection: coll }, 14000).then(function (res) {
+      if (res && res.ok && Array.isArray(res.records) && res.records.length) {
+        replaceAll(coll, res.records);
+        emit(coll);
+        return { ok: true, count: res.records.length };
+      }
+      return { ok: false, reason: 'empty' };
+    }).catch(function (err) {
+      return { ok: false, reason: 'error', message: String((err && err.message) || err) };
+    });
+  }
+
+  /* 자료 전체를 드라이브에 올린다 (처음 연결할 때 한 번) */
+  function pushAll(coll) {
+    if (!window.HubApi || !window.HubApi.readUrl()) return Promise.resolve({ ok: false, reason: 'nourl' });
+    var items = list(coll);
+    var chain = Promise.resolve({ ok: true, count: 0 });
+    for (var i = 0; i < items.length; i++) {
+      (function (rec) {
+        chain = chain.then(function (acc) {
+          return window.HubApi.post({ action: 'saveRecord', collection: coll, record: rec }, 12000)
+            .then(function () { acc.count++; return acc; })
+            .catch(function () { acc.failed = (acc.failed || 0) + 1; return acc; });
+        });
+      })(items[i]);
+    }
+    return chain;
+  }
+
+  /* ---------- 날짜 도우미 ---------- */
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function todayStr() {
+    var d = new Date();
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  }
+  function parseDate(s) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || '').trim());
+    if (!m) return null;
+    return new Date(parseInt(m[1], 10), parseInt(m[2], 10) - 1, parseInt(m[3], 10));
+  }
+  function dday(dateStr) {
+    var d = parseDate(dateStr);
+    if (!d) return null;
+    var t = parseDate(todayStr());
+    return Math.round((d.getTime() - t.getTime()) / 86400000);
+  }
+  function ddayLabel(dateStr) {
+    var n = dday(dateStr);
+    if (n == null) return '';
+    if (n === 0) return 'D-DAY';
+    if (n > 0) return 'D-' + n;
+    return 'D+' + Math.abs(n);
+  }
+  function dateLabel(dateStr) {
+    var d = parseDate(dateStr);
+    if (!d) return String(dateStr || '');
+    var wd = ['일', '월', '화', '수', '목', '금', '토'][d.getDay()];
+    return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + wd + ')';
+  }
+
+  return {
+    COLLECTIONS: COLLECTIONS,
+    list: list,
+    get: get,
+    save: save,
+    remove: remove,
+    reset: reset,
+    replaceAll: replaceAll,
+    pullCloud: pullCloud,
+    pushAll: pushAll,
+    makeId: makeId,
+    todayStr: todayStr,
+    dday: dday,
+    ddayLabel: ddayLabel,
+    dateLabel: dateLabel
+  };
+})();

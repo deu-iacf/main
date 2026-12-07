@@ -18,6 +18,9 @@
  *   · 당첨_기록   : 당첨될 때마다 한 줄씩 쌓이는 기록    (경품 룰렛)
  *   · 회의실_예약 : 회의실 예약·차단 한 줄씩
  *   · 회의실_설정 : 호실별 운영 시간·정원·안내 문구
+ *   · 공모_목록 / 가족회사 / 맛집_목록 / 규정_서식 /
+ *     공지_일정 / FAQ / AI앱_목록 : 메뉴별 자료 한 줄씩
+ *     (ID · 표시명 · 내용(JSON) · 수정시각)
  * =========================================================
  */
 
@@ -43,6 +46,22 @@ var DEFAULT_ROOMS = [
 var OCCUPY_STATUS = { 'pending': true, 'approved': true, 'blocked': true };
 
 /* ---------------------------------------------------------
+   메뉴별 자료 시트 (허브 8개 메뉴의 목록·공지·맛집 등)
+   자료 하나를 한 줄로 저장합니다. 칸 구성이 바뀌어도
+   JSON 한 칸만 읽으면 되므로 예전 줄과 섞여도 안전합니다.
+   --------------------------------------------------------- */
+var DATA_HEADERS = ['ID', '표시명', '내용(JSON)', '수정시각'];
+var DATA_SHEETS = {
+  projects:    '공모_목록',
+  companies:   '가족회사',
+  restaurants: '맛집_목록',
+  forms:       '규정_서식',
+  notices:     '공지_일정',
+  faqs:        'FAQ',
+  apps:        'AI앱_목록'
+};
+
+/* ---------------------------------------------------------
    GET  ?action=ping                 → 연결 확인
         ?action=load&app=roulette    → 저장 내용 + 당첨 기록
         ?action=loadRooms            → 회의실 예약 + 호실 설정
@@ -60,6 +79,9 @@ function doGet(e) {
     }
     if (action === 'loadRooms') {
       return json_(loadRooms_());
+    }
+    if (action === 'loadData') {
+      return json_(loadData_(String(p.collection || '')));
     }
     return json_({ ok: false, error: '알 수 없는 요청입니다: ' + action });
   } catch (err) {
@@ -118,6 +140,14 @@ function doPost(e) {
     }
     if (action === 'saveRoomConfig') {
       return json_(saveRoomConfig_(body.room || {}));
+    }
+
+    /* ---------- 메뉴별 자료 ---------- */
+    if (action === 'saveRecord') {
+      return json_(saveRecord_(String(body.collection || ''), body.record || {}));
+    }
+    if (action === 'deleteRecord') {
+      return json_(deleteRecord_(String(body.collection || ''), String(body.id || '')));
     }
 
     return json_({ ok: false, error: '알 수 없는 요청입니다: ' + action });
@@ -645,6 +675,92 @@ function deleteBooking_(id) {
     if (!row) return { ok: false, error: '예약을 찾지 못했습니다.' };
     sh.deleteRow(row);
     return { ok: true, id: String(id) };
+  });
+}
+
+/* =========================================================
+   메뉴별 자료 (공모·가족회사·맛집·규정·공지·FAQ·앱)
+   ========================================================= */
+function dataSheet_(collection) {
+  var name = DATA_SHEETS[collection];
+  if (!name) return null;
+  return sheet_(name, DATA_HEADERS);
+}
+
+function dataLabel_(collection, rec) {
+  if (!rec) return '';
+  if (collection === 'restaurants') return String(rec.name || '');
+  if (collection === 'companies' || collection === 'apps') return String(rec.name || '');
+  if (collection === 'faqs') return String(rec.q || '');
+  return String(rec.title || rec.name || '');
+}
+
+function dataRow_(sh, id) {
+  var last = sh.getLastRow();
+  if (last < 2) return 0;
+  var vals = sh.getRange(2, 1, last - 1, 1).getValues();
+  for (var i = 0; i < vals.length; i++) {
+    if (String(vals[i][0]) === String(id)) return i + 2;
+  }
+  return 0;
+}
+
+function loadData_(collection) {
+  var sh = dataSheet_(collection);
+  if (!sh) return { ok: false, error: '알 수 없는 자료 구분입니다: ' + collection };
+  var out = [];
+  var last = sh.getLastRow();
+  if (last >= 2) {
+    var rows = sh.getRange(2, 1, last - 1, DATA_HEADERS.length).getValues();
+    for (var i = 0; i < rows.length; i++) {
+      var id = String(rows[i][0] || '');
+      var raw = rows[i][2];
+      if (!id || !raw) continue;
+      var rec = null;
+      try { rec = JSON.parse(String(raw)); } catch (err) { rec = null; }
+      if (!rec || typeof rec !== 'object') continue;
+      rec.id = id;
+      out.push(rec);
+    }
+  }
+  return { ok: true, collection: collection, records: out, updatedAt: nowIso_() };
+}
+
+function saveRecord_(collection, record) {
+  var sh = dataSheet_(collection);
+  if (!sh) return { ok: false, error: '알 수 없는 자료 구분입니다: ' + collection };
+  var id = String(record.id || '');
+  if (!id) return { ok: false, error: '자료 ID가 없습니다.' };
+
+  return withLock_(function () {
+    var stamp = nowIso_();
+    record.id = id;
+    record.updatedAt = stamp;
+    var payload = JSON.stringify(record);
+    var row = dataRow_(sh, id);
+    if (row > 0) {
+      sh.getRange(row, 2).setNumberFormat('@').setValue(dataLabel_(collection, record));
+      sh.getRange(row, 3).setNumberFormat('@').setValue(payload);
+      sh.getRange(row, 4).setValue(stamp);
+    } else {
+      var next = sh.getLastRow() + 1;
+      sh.getRange(next, 1, 1, DATA_HEADERS.length).setNumberFormat('@')
+        .setValues([[id, dataLabel_(collection, record), payload, stamp]]);
+    }
+    return { ok: true, id: id, updatedAt: stamp };
+  });
+}
+
+function deleteRecord_(collection, id) {
+  var sh = dataSheet_(collection);
+  if (!sh) return { ok: false, error: '알 수 없는 자료 구분입니다: ' + collection };
+  if (!id) return { ok: false, error: '자료 ID가 없습니다.' };
+
+  return withLock_(function () {
+    var row = dataRow_(sh, id);
+    if (!row) return { ok: false, error: '자료를 찾지 못했습니다.' };
+    sh.deleteRow(row);
+    return { ok: true, id: id };
   });
 }
 

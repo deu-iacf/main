@@ -125,6 +125,9 @@ window.HubApi = (function () {
       return post({ action: 'updateBookingStatus', id: id, status: status, by: by || '' }, 14000);
     },
     deleteBooking: function (id) { return post({ action: 'deleteBooking', id: id }, 14000); },
-    saveRoomConfig: function (room) { return post({ action: 'saveRoomConfig', room: room }, 14000); }
+    saveRoomConfig: function (room) { return post({ action: 'saveRoomConfig', room: room }, 14000); },
+    loadData: function (collection) { return get('loadData', { collection: collection }, 16000); },
+    saveRecord: function (collection, record) { return post({ action: 'saveRecord', collection: collection, record: record }, 14000); },
+    deleteRecord: function (collection, id) { return post({ action: 'deleteRecord', collection: collection, id: id }, 14000); }
   };
 })();
