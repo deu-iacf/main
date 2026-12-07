@@ -115,12 +115,17 @@ window.HubViews.survey = (function () {
 
     var values = [];
     for (var j = 0; j < lb.length; j++) values.push(val(it, j));
-    var svg = C.barChart({
-      labels: lb,
-      values: values,
-      title: it.name + ' 연도별 추이',
-      valueLabel: function (v) { return C.fmt(v); }
-    });
+    var body;
+    if (!hasData(it)) {
+      body = '<p class="empty">이 항목은 아직 공시로 확인된 수치가 없습니다. 관리자가 [수정]으로 내부 실적을 입력하면 그래프가 그려집니다.</p>';
+    } else {
+      body = C.barChart({
+        labels: lb,
+        values: values,
+        title: it.name + ' 연도별 추이',
+        valueLabel: function (v) { return C.fmt(v); }
+      });
+    }
 
     var fi = firstIdx(it), li = lastIdx(it);
     var growth = (fi >= 0 && li > fi) ? C.pct(val(it, li), val(it, fi)) : null;
@@ -134,7 +139,7 @@ window.HubViews.survey = (function () {
       '<div class="chartHead"><div><h2>연도별 추이</h2><p>항목을 눌러 그래프를 바꿔 볼 수 있습니다. 값이 확인되지 않은 해는 막대 없이 <b>미확인</b>으로 표시합니다.</p></div>' +
       '<span class="unitTag">단위 ' + U.esc(it.unit || '—') + '</span></div>' +
       '<div class="chipRow">' + chips.join('') + '</div>' +
-      '<div class="chartBody">' + svg + '</div>' +
+      '<div class="chartBody">' + body + '</div>' +
       foot +
       '</section>';
   }
@@ -161,6 +166,7 @@ window.HubViews.survey = (function () {
       labels: lb,
       series: series,
       title: '지표별 성장 추이 (첫 확인값 = 100)',
+      showSeriesTags: false,
       yFormat: function (v) { return C.fmt(v, 0); }
     });
     var legend = [];

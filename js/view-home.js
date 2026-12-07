@@ -119,8 +119,8 @@ window.HubViews.home = (function () {
     var menus = [
       { go: 'projects', icon: '🧾', name: '연구과제 도우미', sub: '공모·계산기·체크리스트' },
       { go: 'family', icon: '🤝', name: '가족회사', sub: '가입 안내·협약 기업' },
-      { go: 'survey', icon: '📈', name: '실태조사', sub: '연도별 산학협력 지표' },
-      { go: 'finance', icon: '💰', name: '재무회계', sub: '수익·비용·집행률' },
+      { go: 'survey', icon: '📈', name: '실태조사', sub: '공시 실적·기술이전·창업보육' },
+      { go: 'finance', icon: '💰', name: '재무회계', sub: '결산·본예산·재무상태표' },
       { go: 'kpi', icon: '🎯', name: '발전지표', sub: '목표 대비 달성률' },
       { go: 'rooms', icon: '🏢', name: '회의실 예약', sub: '8층·7층 빈 시간' },
       { go: 'lunch', icon: '🍚', name: '오늘 점심', sub: '동의대·가야·서면 맛집' },

@@ -183,7 +183,9 @@ window.HubCharts = (function () {
         out.push('<circle class="seriesDot" cx="' + pts[q2][0].toFixed(1) + '" cy="' + pts[q2][1].toFixed(1) + '" r="3.2" fill="' + color + '"/>');
       }
       var last = pts[pts.length - 1];
-      out.push('<text class="seriesTag" x="' + (last[0] + 8).toFixed(1) + '" y="' + (last[1] + 3.5).toFixed(1) + '" fill="' + color + '">' + esc(ser.name) + '</text>');
+      if (o.showSeriesTags !== false) {
+        out.push('<text class="seriesTag" x="' + (last[0] + 8).toFixed(1) + '" y="' + (last[1] + 3.5).toFixed(1) + '" fill="' + color + '">' + esc(ser.name) + '</text>');
+      }
     }
 
     return '<svg class="chartSvg" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid meet" role="img" aria-label="' +
