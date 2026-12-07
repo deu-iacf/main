@@ -824,6 +824,16 @@ details.help code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11
 .tag.t-일식{background:#e8f0fe;color:#17489f;border-color:#c9dcfb}
 .tag.t-양식{background:#e4f5ec;color:#0f7a4d;border-color:#bfe6d2}
 .tag.t-분식{background:#fff3dd;color:#9a5b00;border-color:#f0dcb4}
+.tag.c-과제{background:#eef2f7;color:#33445c;border-color:#d7e0ea;font-weight:800}
+.tag.c-사업{background:#e6f4f1;color:#0d6e5a;border-color:#c3e3da}
+.tag.c-채용{background:#f1ecfb;color:#5b3fa8;border-color:#dcd2f5}
+.tag.c-입찰{background:#fbf0e4;color:#8a5a1b;border-color:#eedcc2}
+@media (prefers-color-scheme: dark){
+  .tag.c-과제{background:#1a2636;color:#b9c9de;border-color:#2a3a4f}
+  .tag.c-사업{background:#102e28;color:#7fd8c4;border-color:#1c443b}
+  .tag.c-채용{background:#221b3a;color:#c0adf0;border-color:#3a2f5c}
+  .tag.c-입찰{background:#2e2314;color:#e8c48c;border-color:#483619}
+}
 @media (prefers-color-scheme: dark){
   .tag.t-정부{background:#13263f;color:#8fbcff;border-color:#1c3a5e}
   .tag.t-지자체{background:#0e2b22;color:#5cd39a;border-color:#17402f}
@@ -1128,6 +1138,10 @@ details.help code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11
 .deadMain{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
 .deadMain b{font-size:12.8px;line-height:1.4;word-break:keep-all}
 .deadMain i{font-style:normal;font-size:11px;color:var(--ink-3)}
+.deadTags{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-top:2px}
+.deadTags .tag{font-size:9.5px;padding:1px 5px}
+.deadWhere{font-size:10.8px;color:var(--ink-3)}
+.typeRow{margin-top:2px}
 .quickGrid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr))}
 .quickTile{
   font:inherit;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:2px;

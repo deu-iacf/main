@@ -9,9 +9,10 @@ window.HubViews.projects = (function () {
   var U = window.HubUI;
   var S = window.HubStore;
 
-  var state = { tab: 'list', type: 'all', soon: false, q: '' };
+  var state = { tab: 'list', cat: 'all', type: 'all', soon: false, q: '' };
 
-  var TYPES = ['정부', '지자체', '교내', '민간'];
+  var CATS = ['과제', '사업', '채용', '입찰'];          /* 무엇을 뽑는 공고인가 */
+  var TYPES = ['정부', '지자체', '교내', '민간'];       /* 누가 내는 공고인가 */
 
   var STAGES = [
     {
@@ -75,6 +76,7 @@ window.HubViews.projects = (function () {
   function filtered() {
     var q = state.q.trim().toLowerCase();
     return S.list('projects').filter(function (p) {
+      if (state.cat !== 'all' && p.cat !== state.cat) return false;
       if (state.type !== 'all' && p.type !== state.type) return false;
       if (state.soon) {
         var n = S.dday(p.deadline);
@@ -98,12 +100,21 @@ window.HubViews.projects = (function () {
 
   function listHtml(admin) {
     var list = filtered();
-    var chips = [{ key: 'all', label: '전체', count: S.list('projects').length }];
-    for (var i = 0; i < TYPES.length; i++) {
-      var t = TYPES[i];
-      var n = S.list('projects').filter(function (p) { return p.type === t; }).length;
-      chips.push({ key: t, label: t, count: n });
+    var all = S.list('projects');
+
+    var catChips = [{ key: 'all', label: '유형 전체', count: all.length }];
+    for (var c = 0; c < CATS.length; c++) {
+      (function (cat) {
+        catChips.push({ key: cat, label: cat, count: all.filter(function (p) { return p.cat === cat; }).length });
+      })(CATS[c]);
     }
+    var typeChips = [{ key: 'all', label: '기관 전체', count: all.length }];
+    for (var t = 0; t < TYPES.length; t++) {
+      (function (type) {
+        typeChips.push({ key: type, label: type, count: all.filter(function (p) { return p.type === type; }).length });
+      })(TYPES[t]);
+    }
+
     var rows = [];
     for (var j = 0; j < list.length; j++) {
       var p = list[j];
@@ -112,7 +123,9 @@ window.HubViews.projects = (function () {
       rows.push(
         '<article class="projRow' + (closed ? ' closed' : '') + '">' +
         '<div class="projMain">' +
-        '<div class="projTop"><span class="tag t-' + U.esc(p.type || '기타') + '">' + U.esc(p.type || '기타') + '</span>' +
+        '<div class="projTop">' +
+        (p.cat ? '<span class="tag t-cat c-' + U.esc(p.cat) + '">' + U.esc(p.cat) + '</span>' : '') +
+        (p.type ? '<span class="tag t-' + U.esc(p.type) + '">' + U.esc(p.type) + '</span>' : '<span class="tag">기관 미지정</span>') +
         (p.deadline ? U.ddayChip(p.deadline) : '<span class="dday far">상시</span>') +
         '<span class="projAgency">' + U.esc(p.agency || '') + '</span></div>' +
         '<h3>' + U.esc(p.title) + '</h3>' +
@@ -129,12 +142,21 @@ window.HubViews.projects = (function () {
         '</div></article>'
       );
     }
-    if (!rows.length) rows.push(U.empty('🔎', '조건에 맞는 공고가 없습니다', '필터를 풀거나 검색어를 줄여 보세요.'));
+    if (!rows.length) rows.push(U.empty('🔎', '조건에 맞는 공고가 없습니다', '유형·기관 필터를 풀거나 검색어를 줄여 보세요.'));
 
-    return U.banner('note', '표시된 공고는 <b>확인된 원문 링크</b>와 마감일만 담았습니다. 상시 공고는 원문 사이트에서 확인하고, 새 공고는 관리자 화면에서 등록하세요.') +
-      U.filterBar(chips, state.type, state.q, '공고·기관 검색',
-        '<div class="subFilters"><button type="button" class="fChip mini' + (state.soon ? ' on' : '') + '" data-soon="1">⏰ 마감 14일 이내</button>' +
-        (admin ? '<span class="spacer"></span><button class="btn sm primary" type="button" data-add="project">+ 공고 등록</button>' : '') + '</div>') +
+    var filterHtml = U.filterBar(catChips, state.cat, state.q, '공고·기관 검색',
+      '<div class="subFilters typeRow">' + typeChips.map(function (c) {
+        return '<button type="button" class="fChip mini' + (c.key === state.type ? ' on' : '') + '" data-type="' + U.esc(c.key) + '">' +
+          U.esc(c.label) + (c.count != null ? '<i>' + c.count + '</i>' : '') + '</button>';
+      }).join('') +
+      '<span class="spacer"></span>' +
+      '<button type="button" class="fChip mini' + (state.soon ? ' on' : '') + '" data-soon="1">⏰ 마감 14일 이내</button>' +
+      (admin ? '<button class="btn sm primary" type="button" data-add="project">+ 공고 등록</button>' : '') +
+      '</div>');
+
+    return U.banner('note', '공고는 <b>유형(과제·사업·채용·입찰)</b>과 <b>기관(정부·지자체·교내·민간)</b> 두 가지로 나눠 두었습니다. ' +
+      '마감일이 확인된 원문만 날짜를 넣고, 상시 공고는 원문 사이트 링크로 연결합니다.') +
+      filterHtml +
       '<div class="projList">' + rows.join('') + '</div>';
   }
 
@@ -232,8 +254,9 @@ window.HubViews.projects = (function () {
   function projectFields() {
     return [
       { key: 'title', label: '공고명', required: true },
-      { key: 'agency', label: '기관', required: true },
-      { key: 'type', label: '구분', type: 'select', options: TYPES, required: true },
+      { key: 'agency', label: '기관명', required: true },
+      { key: 'cat', label: '유형', type: 'select', options: CATS, required: true },
+      { key: 'type', label: '기관 구분', type: 'select', options: TYPES, required: true },
       { key: 'deadline', label: '마감일', type: 'date', hint: '비우면 상시 공고로 표시됩니다.' },
       { key: 'amount', label: '지원 규모', placeholder: '예: 연 64억 원' },
       { key: 'link', label: '원문 링크', type: 'url', placeholder: 'https://' },
@@ -308,7 +331,9 @@ window.HubViews.projects = (function () {
       var tab = t.closest('[data-tab]');
       if (tab) { state.tab = tab.getAttribute('data-tab'); render(root); return; }
       var f = t.closest('[data-filter]');
-      if (f) { state.type = f.getAttribute('data-filter'); render(root); return; }
+      if (f) { state.cat = f.getAttribute('data-filter'); render(root); return; }
+      var g = t.closest('[data-type]');
+      if (g) { state.type = g.getAttribute('data-type'); render(root); return; }
       if (t.closest('[data-soon]')) { state.soon = !state.soon; render(root); return; }
       if (t.closest('[data-add="project"]')) { addProject(); return; }
       var ed = t.closest('[data-edit]');

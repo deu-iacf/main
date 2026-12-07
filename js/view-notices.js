@@ -34,6 +34,8 @@ window.HubViews.notices = (function () {
       rows.push('<a class="ddayCard' + (pass ? ' past' : '') + '" href="' + U.esc(n.link || '#/notices') + '"' +
         (n.link ? ' target="_blank" rel="noopener"' : '') + '>' +
         '<span class="ddayTop">' + (pass ? '<span class="dday past">마감</span>' : U.ddayChip(n.date)) +
+        (n.cat ? '<span class="tag c-' + U.esc(n.cat) + '">' + U.esc(n.cat) + '</span>' : '') +
+        (n.type ? '<span class="tag t-' + U.esc(n.type) + '">' + U.esc(n.type) + '</span>' : '') +
         '<span class="ddayDate">' + U.esc(S.dateLabel(n.date)) + (n.time ? ' ' + U.esc(n.time) : '') + '</span></span>' +
         '<b>' + U.esc(n.title) + '</b>' +
         '<i>' + U.esc(n.team || '산학협력단') + '</i>' +
@@ -106,6 +108,8 @@ window.HubViews.notices = (function () {
       { key: 'kind', label: '구분', type: 'select', options: ['공지', '일정'], required: true },
       { key: 'date', label: '날짜', type: 'date', required: true, hint: '일정은 이 날짜로 D-Day를 계산합니다.' },
       { key: 'time', label: '시각', placeholder: '예: 10:00' },
+      { key: 'cat', label: '유형(일정)', type: 'select', options: ['', '과제', '사업', '채용', '입찰'], hint: 'D-Day 카드에 표시됩니다.' },
+      { key: 'type', label: '기관(일정)', type: 'select', options: ['', '정부', '지자체', '교내', '민간'] },
       { key: 'team', label: '담당', placeholder: '예: 산학기획팀' },
       { key: 'link', label: '원문 링크', type: 'url', placeholder: 'https://' },
       { key: 'body', label: '내용', type: 'textarea', rows: 3 },

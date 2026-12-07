@@ -68,6 +68,24 @@ window.HubStore = (function () {
     writeRaw(flag, true);
   }
 
+  /* 설정 파일에 새 칸(예: 유형·기관)이 생기면 예전 자료에도 그 칸만 채워 준다.
+     관리자가 고친 값은 건드리지 않는다. */
+  function fillSeedFields(coll, rec) {
+    var seed = null;
+    var list0 = seeds(coll);
+    for (var i = 0; i < list0.length; i++) if (list0[i] && list0[i].id === rec.id) { seed = list0[i]; break; }
+    if (!seed) return rec;
+    var changed = false;
+    for (var k in seed) {
+      if (!Object.prototype.hasOwnProperty.call(seed, k)) continue;
+      if (rec[k] == null || rec[k] === '') {
+        if (seed[k] != null && seed[k] !== '') { rec[k] = seed[k]; changed = true; }
+      }
+    }
+    if (changed) writeRaw(recKey(coll, rec.id), rec);
+    return rec;
+  }
+
   function list(coll) {
     ensureSeed(coll);
     var ids = readRaw(idsKey(coll), []);
@@ -75,7 +93,7 @@ window.HubStore = (function () {
     var out = [];
     for (var i = 0; i < ids.length; i++) {
       var rec = readRaw(recKey(coll, ids[i]), null);
-      if (rec && rec.id) out.push(rec);
+      if (rec && rec.id) out.push(fillSeedFields(coll, rec));
     }
     return out;
   }

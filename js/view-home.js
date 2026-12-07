@@ -101,7 +101,11 @@ window.HubViews.home = (function () {
       var p = list[i];
       rows.push('<a class="deadRow" href="' + U.esc(p.link || '#/projects') + '"' + (p.link ? ' target="_blank" rel="noopener"' : ' data-go="projects"') + '>' +
         '<span class="deadDday">' + U.ddayChip(p.deadline) + '</span>' +
-        '<span class="deadMain"><b>' + U.esc(p.title) + '</b><i>' + U.esc(p.agency || '') + ' · ' + U.esc(window.HubStore.dateLabel(p.deadline)) + '</i></span>' +
+        '<span class="deadMain"><b>' + U.esc(p.title) + '</b>' +
+        '<i class="deadTags">' +
+        (p.cat ? '<span class="tag c-' + U.esc(p.cat) + '">' + U.esc(p.cat) + '</span>' : '') +
+        (p.type ? '<span class="tag t-' + U.esc(p.type) + '">' + U.esc(p.type) + '</span>' : '') +
+        '<span class="deadWhere">' + U.esc(p.agency || '') + ' · ' + U.esc(window.HubStore.dateLabel(p.deadline)) + '</span></i></span>' +
         '</a>');
     }
     if (!rows.length) rows.push('<p class="empty">30일 안에 마감하는 공고가 없습니다.</p>');
