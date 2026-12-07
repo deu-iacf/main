@@ -14,12 +14,23 @@ window.HubDocs = (function () {
 
   var PREFIX = 'hub:doc:';
 
-  /* 화면 키 → 앱_설정 시트의 '앱' 이름 */
+  /* 화면 키 → 앱_설정 시트의 '앱' 이름
+     · 2026-12-07 실제 공시 수치로 바꾸면서 자료 구조 버전을 2로 올렸습니다.
+       (예시 수치가 든 옛 survey_data · finance_data 는 읽지 않고,
+        새 키 survey_data_v2 · finance_data_v2 를 씁니다) */
   var CLOUD_APP = {
-    survey: 'survey_data',
-    finance: 'finance_data',
+    survey: 'survey_data_v2',
+    finance: 'finance_data_v2',
     kpi: 'kpi_data'
   };
+
+  /* 자료 구조 버전 — config.js 의 해당 자료에 적힌 schema 와 같아야 읽습니다. */
+  var SCHEMA = { survey: 2, finance: 2, kpi: 1 };
+  function schemaOf(key) { return SCHEMA[key] || 1; }
+  function current(key, data) {
+    if (!data || typeof data !== 'object') return false;
+    return Number(data.schema == null ? 1 : data.schema) === schemaOf(key);
+  }
 
   var status = {};   /* key → { state, at, message } */
 
@@ -36,7 +47,7 @@ window.HubDocs = (function () {
       var raw = s.getItem(PREFIX + key);
       if (!raw) return null;
       var doc = JSON.parse(raw);
-      if (doc && typeof doc === 'object' && doc.data) return doc;
+      if (doc && typeof doc === 'object' && doc.data && current(key, doc.data)) return doc;
     } catch (e) {}
     return null;
   }
@@ -70,6 +81,18 @@ window.HubDocs = (function () {
   function isSample(key) {
     var doc = readLocal(key);
     return !(doc && doc.data);
+  }
+
+  /* 옛 버전(예시 수치) 자료가 브라우저에 남아 있는지 */
+  function stale(key) {
+    var s = ls();
+    if (!s) return false;
+    try {
+      var raw = s.getItem(PREFIX + key);
+      if (!raw) return false;
+      var doc = JSON.parse(raw);
+      return !!(doc && doc.data && !current(key, doc.data));
+    } catch (e) { return false; }
   }
 
   function emit(key) {
@@ -120,6 +143,11 @@ window.HubDocs = (function () {
       }
       var local = readLocal(key);
       var adopted = false;
+
+      if (remote && !current(key, remote.data)) {
+        /* 옛 구조의 시트 자료는 쓰지 않습니다. */
+        remote = null;
+      }
 
       if (remote) {
         if (!local || String(remote.updatedAt || '') > String(local.updatedAt || '')) {
@@ -175,7 +203,7 @@ window.HubDocs = (function () {
     else if (st.state === 'local') { cls += ' local'; text = '💾 이 브라우저에만 저장됨 (구글 시트 미연결)'; }
     else if (st.state === 'offline') { cls += ' local'; text = '💾 브라우저 저장본으로 표시 중 · 구글 시트 연결 안 됨'; }
     else if (st.state === 'error') { cls += ' error'; text = '⚠️ ' + (st.message || '저장 상태를 확인하지 못했습니다.'); }
-    else if (st.state === 'seed') { text = '📄 예시 자료로 표시 중 (관리자가 저장하면 시트에 기록)'; }
+    else if (st.state === 'seed') { text = '📄 기본 자료(설정값)로 표시 중'; }
     else { text = cloudOn() ? '☁️ 구글 시트 연결됨' : '💾 이 브라우저에만 저장'; }
     var when = stampLabel(st.at || updatedAt(key));
     return '<span class="' + cls + '" role="status"' + (st.message ? ' title="' + String(st.message).replace(/"/g, '&quot;') + '"' : '') + '>' + text + (when ? ' · ' + when : '') + '</span>';
@@ -189,6 +217,7 @@ window.HubDocs = (function () {
     badge: badge,
     statusOf: statusOf,
     isSample: isSample,
+    stale: stale,
     updatedAt: updatedAt,
     cloudOn: cloudOn,
     appName: appName,

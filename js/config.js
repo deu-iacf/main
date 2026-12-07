@@ -327,56 +327,125 @@ window.WEB_HUB_CONFIG = {
      ---------------------------------------------------------
      · 실태조사 · 재무회계 · 발전지표 화면의 처음 값입니다.
      · 관리자가 화면에서 저장하면 이 파일이 아니라
-       구글 시트의 '앱_설정'(survey_data · finance_data · kpi_data)에 기록되고
+       구글 시트의 '앱_설정'(survey_data_v2 · finance_data_v2 · kpi_data)에 기록되고
        그 값이 이 파일보다 우선합니다.
-     · 아래 수치는 모두 화면 확인용 '예시'입니다. 실제 산단 자료로 바꿔 쓰세요.
+     · 실태조사·재무회계 수치는 동의대 예결산공고와 대학알리미 공시에서
+       확인된 실제 값입니다(2026-12-07 기준). 지어낸 값이 없습니다.
+     · 구조를 크게 바꿀 때는 각 자료의 schema 값을 올리고
+       js/hub-docs.js 의 SCHEMA·CLOUD_APP 도 함께 올려야 옛 자료와 섞이지 않습니다.
      ========================================================= */
   DOCS: {
 
-    /* ---------- 1) 산학협력실태조사 ---------- */
+    /* ---------- 1) 산학협력실태조사 (실제 공시 수치) ---------- */
     survey: {
-      source: '교육부·한국연구재단 「대학 산학협력실태조사」 표준 항목 기준',
+      schema: 2,
+      source: '동의대 예결산공고(2023~2026) · 대학알리미 공시(2024~2025) · 사업자·4대보험 공개데이터',
       years: [2023, 2024, 2025, 2026],
+      yearLabels: ['2023', '2024', '2025', '2026'],
+      note: '2026회계연도는 2027.2.28에 끝나므로 실적이 확정되지 않았습니다. 2026 열의 연구수익·간접비수익은 본예산, 전담인력은 2026.9 기준값입니다.',
       items: [
-        { id: 'research', name: '연구비 수주 총액', unit: '억원', group: '연구비', kpi: true, values: [420, 465, 512, 568], note: '교내·교외 연구비 합계' },
-        { id: 'indirect', name: '간접비 수익', unit: '억원', group: '연구비', values: [38.5, 42.1, 47.6, 52.4], note: '연구비 간접비 수입' },
-        { id: 'patent', name: '지식재산 출원 건수', unit: '건', group: '기술사업화', values: [55, 63, 70, 78], note: '특허·실용신안 출원' },
-        { id: 'techCount', name: '기술이전 건수', unit: '건', group: '기술사업화', kpi: true, values: [18, 21, 24, 27], note: '계약 체결 기준' },
-        { id: 'techFee', name: '기술이전 수입료', unit: '백만원', group: '기술사업화', values: [320, 385, 450, 520], note: '정액·경상기술료 합계' },
-        { id: 'family', name: '가족회사 수', unit: '개사', group: '산학협력', kpi: true, values: [410, 438, 465, 492], note: '협약 유지 기업 기준' },
-        { id: 'joint', name: '산학공동연구 과제', unit: '건', group: '산학협력', values: [62, 71, 78, 85], note: '기업 위탁·공동기술개발' },
-        { id: 'startup', name: '창업기업 수', unit: '개사', group: '창업보육', values: [12, 14, 17, 19], note: '교원·학생·연구자 창업' },
-        { id: 'incub', name: '창업보육 입주기업', unit: '개사', group: '창업보육', values: [9, 10, 12, 13], note: '보육센터 입주 기준' },
-        { id: 'staff', name: '전담인력 수', unit: '명', group: '인력·조직', kpi: true, values: [18, 19, 21, 22], note: '산학협력단 전담 직원' },
-        { id: 'field', name: '현장실습 참여 학생', unit: '명', group: '인력·조직', values: [310, 342, 368, 395], note: '국내·외 현장실습 합계' }
+        { id: 'research', name: '연구수익 (연구비 수주)', unit: '억원', group: '연구비', kpi: true, budget: [2026], values: [165.6, 147.5, 143.7, 173.6], note: '산학협력 연구수익 + 지원금 연구수익 (2026은 본예산)' },
+        { id: 'indirect', name: '간접비 수익', unit: '억원', group: '연구비', kpi: true, budget: [2026], values: [28.4, 27.0, 27.7, 29.3], note: '연구비 간접비수익 (2026은 본예산)' },
+        { id: 'edu', name: '교육운영수익 (지원금·RISE)', unit: '억원', group: '지원금', values: [null, null, 110.4, null], note: '2025 결산 지원금 교육운영 11,015 + 산학협력 교육운영 28 = 11,043백만원 · RISE 1차년도 70.7 + 부산시 RISE 5.3 + 부트캠프 14.1' },
+        { id: 'patent', name: '지식재산 출원', unit: '건', group: '기술사업화', kpi: true, values: [null, 168, 162, null], note: '대학알리미 12-파 · 국내출원+해외출원 (2024 161+7, 2025 160+2)' },
+        { id: 'patentReg', name: '지식재산 등록', unit: '건', group: '기술사업화', values: [null, 119, 166, null], note: '대학알리미 12-파 · 국내등록+해외등록 (2024 119+0, 2025 165+1)' },
+        { id: 'techCount', name: '기술이전 건수', unit: '건', group: '기술사업화', kpi: true, values: [null, 44, 57, null], note: '대학알리미 12-타 · 계약 체결 기준' },
+        { id: 'techFee', name: '기술이전 수입료', unit: '백만원', group: '기술사업화', kpi: true, values: [null, 729, 709, null], note: '대학알리미 12-타(역년) · 결산 기술이전수익은 2025회계연도 763백만원, 2026 본예산 850백만원' },
+        { id: 'incub', name: '창업보육 입주기업', unit: '개사', group: '창업보육', kpi: true, values: [null, null, 19, null], note: '보육실 28실 · 입주율 84.8% (기준일 미기재)' },
+        { id: 'staff', name: '전담인력', unit: '명', group: '인력·조직', kpi: true, values: [null, null, null, 48], note: '2026.9 고용·산재 상시근로자 기준 · 국민연금 가입 기준은 38명' },
+        { id: 'family', name: '가족회사 수', unit: '개사', group: '산학협력', values: [null, null, null, null], note: '미확인 · 내부 협약 관리대장 입력 필요' },
+        { id: 'joint', name: '산학공동연구 과제', unit: '건', group: '산학협력', values: [null, null, null, null], note: '미확인 · 내부 실적표 입력 필요' },
+        { id: 'startup', name: '창업기업 수', unit: '개사', group: '창업보육', values: [null, null, null, null], note: '미확인 · 창업지원센터 실적 입력 필요' },
+        { id: 'field', name: '현장실습 참여 학생', unit: '명', group: '인력·조직', values: [null, null, null, null], note: '미확인 · 현장실습지원센터 실적 입력 필요' }
       ]
     },
 
-    /* ---------- 2) 재무회계표 (단위: 백만원) ---------- */
+    /* ---------- 2) 재무회계표 (백만원 · 실제 결산공고) ---------- */
     finance: {
-      year: 2026,
+      schema: 2,
+      fy: 2025,
+      fyLabel: '2025회계연도 결산',
+      period: '2025.3.1~2026.2.28',
+      budgetYear: 2026,
+      budgetLabel: '2026회계연도 본예산',
       unit: '백만원',
-      basis: '산학협력단 회계처리규칙(사립대학 산학협력단 회계처리 기준) 요약',
+      basis: '산학협력단 회계처리규칙 · 동의대학교 산학협력단 결산공고',
+      source: '공식 결산 공고 기준 (2025회계연도 결산 2025.3.1~2026.2.28 · 2026회계연도 본예산, 동의대 예결산공고)',
+      notes: [
+        '금액 단위는 백만원이며, 반올림 때문에 계정 합과 공시 합계가 1백만원 안쪽으로 다를 수 있습니다.',
+        '2026회계연도는 2027.2.28에 끝나므로 2026 열은 실적이 아니라 본예산(현금예산서)입니다. 현금유출 총계(투자활동 포함)는 36,555백만원, 수입−유출 현금증감은 +307백만원으로 결산의 당기운영차익과는 다른 지표입니다.',
+        '2025회계연도에 고유목적사업준비금 900백만원을 적립했고 전기 623백만원은 환입했습니다.'
+      ],
+      totals: {
+        revenue: 34339,
+        revenueBudget: 36862,
+        expense: 31154,
+        expenseBudget: 33638,
+        expenseCashOut: 36555,
+        operating: 3184,
+        researchRevenue: 14374,
+        indirectRevenue: 2773,
+        assets: 23743,
+        liabilities: 3933,
+        equity: 19809
+      },
+      trend: [
+        { year: 2023, label: '2023', revenue: 28468, expense: 27579, operating: 889 },
+        { year: 2024, label: '2024', revenue: 30114, expense: 27463, operating: 2651 },
+        { year: 2025, label: '2025 결산', revenue: 34339, expense: 31154, operating: 3184 },
+        { year: 2026, label: '2026 예산', revenue: 36862, expense: 33638, operating: null }
+      ],
+      memo: [
+        { label: '인건비 + 학생인건비', amount: 10958, note: '산학협력·지원금·교육운영·간접비 인력 포함' },
+        { label: '연구 직접비', amount: 6716, note: '연구활동비·재료비·수당·위탁·시설장비' },
+        { label: '기타 산학협력비', amount: 1870, note: '산학협력비 6,116 중' }
+      ],
+      balance: [
+        { group: '자산', label: '유동자산', values: [11841, 14796, 15636], note: '현금및현금성자산 7,576 · 단기금융상품 6,952 · 미수금 242 · 미수수익 134 · 선급금 712 등' },
+        { group: '자산', label: '비유동자산', values: [7883, 7565, 8107], note: '' },
+        { group: '자산', label: '자산총계', values: [19724, 22361, 23743], total: true, note: '' },
+        { group: '부채', label: '유동부채', values: [4025, 5113, 3933], note: '선수수익 3,718 · 미지급금 110 등' },
+        { group: '부채', label: '비유동부채', values: [1725, 623, 0], note: '2026.2.28 현재 없음' },
+        { group: '부채', label: '부채총계', values: [5750, 5736, 3933], total: true, note: '' },
+        { group: '기본금', label: '기본금총계', values: [13974, 16625, 19809], total: true, note: '출연 0 + 적립 900 + 운영차익 18,909' }
+      ],
       accounts: [
-        { id: 'rv1', code: '4110', name: '국고 연구수익', type: '수익', group: '국고', budget: 25800, amount: 24600, note: '정부 R&D·부처 사업' },
-        { id: 'rv2', code: '4120', name: '지자체 연구수익', type: '수익', group: '지자체', budget: 4100, amount: 3850, note: '부산시·구청 사업' },
-        { id: 'rv3', code: '4130', name: '산업체 연구수익', type: '수익', group: '산업체', budget: 8900, amount: 8420, note: '기업 위탁·공동연구' },
-        { id: 'rv4', code: '4140', name: '간접비 수익', type: '수익', group: '간접비', budget: 5600, amount: 5240, note: '연구비 간접비' },
-        { id: 'rv5', code: '4150', name: '기술이전 수입', type: '수익', group: '기술이전', budget: 700, amount: 640, note: '기술료·특허 수입' },
-        { id: 'rv6', code: '4160', name: '기타 수익', type: '수익', group: '기타', budget: 380, amount: 410, note: '이자·임대·교육 수입' },
-        { id: 'ex1', code: '5110', name: '인건비', type: '비용', group: '인건비', budget: 26400, amount: 25800, note: '연구원·보조원·전담인력' },
-        { id: 'ex2', code: '5120', name: '직접비(연구활동비·기자재)', type: '비용', group: '직접비', budget: 12600, amount: 11980, note: '연구활동비·기자재·장비' },
-        { id: 'ex3', code: '5130', name: '일반관리비', type: '비용', group: '일반관리비', budget: 4100, amount: 3940, note: '운영·사무·공과금' },
-        { id: 'ex4', code: '5140', name: '기타 운영비', type: '비용', group: '기타', budget: 1250, amount: 1180, note: '행사·홍보·교육' },
-        { id: 'as1', code: '1110', name: '현금 및 예금', type: '자산', group: '유동자산', budget: null, amount: 12300, note: '보통예금·정기예금' },
-        { id: 'as2', code: '1130', name: '미수금', type: '자산', group: '유동자산', budget: null, amount: 3180, note: '연구비·기술료 미수' },
-        { id: 'as3', code: '1140', name: '선급비용', type: '자산', group: '유동자산', budget: null, amount: 620, note: '보험·구독 선급분' },
-        { id: 'li1', code: '2110', name: '미지급금', type: '부채', group: '유동부채', budget: null, amount: 2420, note: '용역·구매 대금' },
-        { id: 'li2', code: '2120', name: '선수금', type: '부채', group: '유동부채', budget: null, amount: 6850, note: '차년도 연구비 선수령' },
-        { id: 'li3', code: '2210', name: '퇴직급여충당부채', type: '부채', group: '비유동부채', budget: null, amount: 3120, note: '전담인력 퇴직급여' }
+        /* ------- 수익 ------- */
+        { id: 'rv1', code: 'Ⅰ-1', name: '산학협력 연구수익', type: '수익', group: '산학협력수익', kind: 'item', amount: 3835, budget: 5390, p2023: 4030, p2024: 4209, note: '교내·기업 위탁연구' },
+        { id: 'rv2', code: 'Ⅰ-2', name: '산학협력 교육운영수익', type: '수익', group: '산학협력수익', kind: 'item', amount: 27.9, budget: 54.3, p2023: 49.3, p2024: 11.2, note: '' },
+        { id: 'rv3', code: 'Ⅰ-3', name: '기술이전수익', type: '수익', group: '산학협력수익', kind: 'item', amount: 763, budget: 850, p2023: 734, p2024: 884, note: '지식재산권 719 + 노하우 44' },
+        { id: 'rv4', code: 'Ⅰ-4', name: '설비자산사용료수익', type: '수익', group: '산학협력수익', kind: 'item', amount: 5.8, budget: 10, p2023: 1.2, p2024: 6.5, note: '' },
+        { id: 'rv5', code: 'Ⅰ-5', name: '기타 산학협력수익', type: '수익', group: '산학협력수익', kind: 'item', amount: 3107, budget: 2883, p2023: 1141, p2024: 2435, note: '' },
+        { id: 'rv6', code: 'Ⅰ', name: '산학협력수익 소계', type: '수익', group: '산학협력수익', kind: 'subtotal', amount: 7738, budget: 9187, p2023: 5955, p2024: 7545, note: '' },
+        { id: 'rv7', code: 'Ⅱ-1', name: '지원금 연구수익', type: '수익', group: '지원금수익', kind: 'item', amount: 10540, budget: 11968, p2023: 12530, p2024: 10541, note: '정부 10,528 + 산업체 12' },
+        { id: 'rv8', code: 'Ⅱ-2', name: '지원금 교육운영수익', type: '수익', group: '지원금수익', kind: 'item', amount: 11015, budget: 10983, p2023: 4985, p2024: 6605, note: 'RISE 1차년도 70.7억 포함' },
+        { id: 'rv9', code: 'Ⅱ-3', name: '기타 지원금수익', type: '수익', group: '지원금수익', kind: 'item', amount: 1421, budget: 1473, p2023: 1482, p2024: 1399, note: '' },
+        { id: 'rv10', code: 'Ⅱ', name: '지원금수익 소계', type: '수익', group: '지원금수익', kind: 'subtotal', amount: 22976, budget: 24425, p2023: 18997, p2024: 18545, note: '' },
+        { id: 'rv11', code: 'Ⅲ', name: '간접비수익', type: '수익', group: '간접비수익', kind: 'item', amount: 2773, budget: 2930, p2023: 2836, p2024: 2701, note: '연구비 간접비' },
+        { id: 'rv12', code: 'Ⅳ', name: '전입 및 기부금수익', type: '수익', group: '전입·기부금', kind: 'item', amount: 0, budget: 0, p2023: 0, p2024: 0, note: '2026 본예산 6천원' },
+        { id: 'rv13', code: 'Ⅴ', name: '운영외수익', type: '수익', group: '운영외', kind: 'item', amount: 851, budget: 320, p2023: 679, p2024: 1322, note: '이자수익 등' },
+        { id: 'rv14', code: '합계', name: '운영수익 총계', type: '수익', group: '총계', kind: 'total', amount: 34339, budget: 36862, p2023: 28468, p2024: 30114, note: '' },
+        /* ------- 비용 ------- */
+        { id: 'ex1', code: 'Ⅰ', name: '산학협력비', type: '비용', group: '산학협력비', kind: 'item', amount: 6116, budget: 7299, p2023: null, p2024: null, note: '기타 산학협력비 1,870 포함' },
+        { id: 'ex2', code: 'Ⅱ-1', name: '지원금 연구비', type: '비용', group: '지원금사업비', kind: 'item', amount: 9806, budget: null, p2023: null, p2024: null, note: '지원금사업비 중 연구비' },
+        { id: 'ex3', code: 'Ⅱ-2', name: '지원금 교육운영비', type: '비용', group: '지원금사업비', kind: 'item', amount: 9168, budget: null, p2023: null, p2024: null, note: 'RISE·부트캠프 사업비' },
+        { id: 'ex4', code: 'Ⅱ-3', name: '지원금 기타사업비', type: '비용', group: '지원금사업비', kind: 'item', amount: 1423, budget: null, p2023: null, p2024: null, note: '' },
+        { id: 'ex5', code: 'Ⅱ', name: '지원금사업비 소계', type: '비용', group: '지원금사업비', kind: 'subtotal', amount: 20397, budget: 23333, p2023: null, p2024: null, note: '' },
+        { id: 'ex6', code: 'Ⅲ', name: '간접비사업비', type: '비용', group: '간접비사업비', kind: 'item', amount: 1578, budget: 1886, p2023: null, p2024: null, note: '' },
+        { id: 'ex7', code: 'Ⅳ', name: '일반관리비', type: '비용', group: '일반관리비', kind: 'item', amount: 2857, budget: 805, p2023: null, p2024: null, note: '2026 본예산은 805백만원' },
+        { id: 'ex8', code: 'Ⅴ', name: '운영외비용', type: '비용', group: '운영외', kind: 'item', amount: 6.9, budget: 45, p2023: null, p2024: null, note: '' },
+        { id: 'ex9', code: 'Ⅵ', name: '학교회계전출금', type: '비용', group: '전출금', kind: 'item', amount: 200, budget: 270, p2023: null, p2024: null, note: '국가R&D 간접비 전출' },
+        { id: 'ex10', code: '합계', name: '운영비용 합계', type: '비용', group: '총계', kind: 'total', amount: 31154, budget: 33638, p2023: null, p2024: null, note: '' },
+        /* ------- 자산·부채·기본금 ------- */
+        { id: 'as1', code: '1', name: '유동자산', type: '자산', group: '자산', kind: 'item', amount: 15636, budget: null, p2023: 11841, p2024: 14796, note: '현금 7,576 · 단기금융상품 6,952 · 선급금 712 등' },
+        { id: 'as2', code: '2', name: '비유동자산', type: '자산', group: '자산', kind: 'item', amount: 8107, budget: null, p2023: 7883, p2024: 7565, note: '' },
+        { id: 'as3', code: '계', name: '자산총계', type: '자산', group: '자산', kind: 'total', amount: 23743, budget: null, p2023: 19724, p2024: 22361, note: '' },
+        { id: 'li1', code: '1', name: '유동부채', type: '부채', group: '부채', kind: 'item', amount: 3933, budget: null, p2023: 4025, p2024: 5113, note: '선수수익 3,718 · 미지급금 110 등' },
+        { id: 'li2', code: '2', name: '비유동부채', type: '부채', group: '부채', kind: 'item', amount: 0, budget: null, p2023: 1725, p2024: 623, note: '2026.2.28 현재 없음' },
+        { id: 'li3', code: '계', name: '부채총계', type: '부채', group: '부채', kind: 'total', amount: 3933, budget: null, p2023: 5750, p2024: 5736, note: '' },
+        { id: 'eq1', code: '계', name: '기본금총계', type: '기본금', group: '기본금', kind: 'total', amount: 19809, budget: null, p2023: 13974, p2024: 16625, note: '출연 0 + 적립 900 + 운영차익 18,909' }
       ]
     },
-
     /* ---------- 3) 중장기 발전계획 지표 ---------- */
     kpi: {
       period: '2026년 4분기 실적 기준',

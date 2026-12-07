@@ -70,7 +70,11 @@ window.HubCharts = (function () {
     var plotW = W - padL - padR, plotH = H - padT - padB;
 
     var max = 0;
-    for (var i = 0; i < n; i++) if (Number(values[i]) > max) max = Number(values[i]);
+    for (var i = 0; i < n; i++) {
+      var rv = values[i];
+      if (rv == null || rv === '' || isNaN(Number(rv))) continue;
+      if (Number(rv) > max) max = Number(rv);
+    }
     if (!(max > 0)) max = 1;
     var step = niceStep(max / 4);
     max = Math.ceil(max / step) * step;
@@ -87,16 +91,24 @@ window.HubCharts = (function () {
 
     var pts = [];
     for (var j = 0; j < n; j++) {
-      var v = Number(values[j]) || 0;
+      var raw = values[j];
+      var missing = (raw == null || raw === '' || isNaN(Number(raw)));
+      var v = missing ? 0 : Number(raw);
       var h = plotH * Math.max(0, v) / max;
       var x = padL + slot * j + (slot - bw) / 2;
       var y = padT + plotH - h;
-      var cls = 'bar' + (j === n - 1 ? ' latest' : '');
-      out.push('<rect class="' + cls + '" x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(1, h).toFixed(1) + '" rx="5"/>');
-      out.push('<text class="barLabel" x="' + (padL + slot * j + slot / 2).toFixed(1) + '" y="' + (y - 7).toFixed(1) + '" text-anchor="middle">' +
-        esc(o.valueLabel ? o.valueLabel(v, j) : fmt(v)) + '</text>');
+      if (missing) {
+        /* 값이 없는 해(미확인)는 막대를 그리지 않고 표시만 합니다. */
+        out.push('<text class="barLabel missing" x="' + (padL + slot * j + slot / 2).toFixed(1) + '"' +
+          ' y="' + (padT + plotH - 9).toFixed(1) + '" text-anchor="middle">' + esc(o.missingLabel || '미확인') + '</text>');
+      } else {
+        var cls = 'bar' + (j === n - 1 ? ' latest' : '');
+        out.push('<rect class="' + cls + '" x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(1, h).toFixed(1) + '" rx="5"/>');
+        out.push('<text class="barLabel" x="' + (padL + slot * j + slot / 2).toFixed(1) + '" y="' + (y - 7).toFixed(1) + '" text-anchor="middle">' +
+          esc(o.valueLabel ? o.valueLabel(v, j) : fmt(v)) + '</text>');
+        pts.push([padL + slot * j + slot / 2, y]);
+      }
       out.push('<text class="axis xlab" x="' + (padL + slot * j + slot / 2).toFixed(1) + '" y="' + (H - 11) + '">' + esc(labels[j] == null ? '' : labels[j]) + '</text>');
-      pts.push([padL + slot * j + slot / 2, y]);
     }
 
     if (pts.length > 1) {

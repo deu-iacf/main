@@ -1417,3 +1417,40 @@ details.help code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11
 @media (max-width:560px){
   .embedFrame{height:72vh;min-height:480px;border-radius:12px}
 }
+
+/* ---------- 기획·성과 : 실제 공시 수치 표시용 ---------- */
+.muted{color:var(--ink-3);font-weight:700}
+.typeTag.t-기본금{background:#eef7f1;color:#16694a;border-color:#cfe7da}
+@media (prefers-color-scheme:dark){
+  .typeTag.t-기본금{background:#132a20;color:#a9dcc4;border-color:#24503c}
+}
+.statTable tr.rowSub{background:var(--surface-2)}
+.statTable tr.rowSub .rowName b{font-weight:800}
+.statTable tr.rowTotal{background:var(--brand-soft)}
+.statTable tr.rowTotal .rowName b{font-weight:900}
+.statTable tr.balTotal{background:var(--surface-2)}
+.statTable tr.balTotal .rowName b{font-weight:900}
+.barLabel.missing{fill:var(--ink-3);font-size:9.5px;font-weight:700}
+.fChip.muted{opacity:.62}
+
+.memoBox{margin-top:12px;padding:10px 12px;border:1px dashed var(--line);border-radius:12px;background:var(--surface-2)}
+.memoTitle{margin:0 0 6px;font-size:11px;font-weight:800;color:var(--ink-2);letter-spacing:.02em}
+.memoBox ul{margin:0;padding-left:16px;font-size:11.5px;color:var(--ink-2);line-height:1.65}
+.memoBox li small{color:var(--ink-3)}
+
+.cmpGrid{display:grid;gap:14px;grid-template-columns:1fr}
+@media (min-width:820px){ .cmpGrid{grid-template-columns:1fr 1fr} }
+.cmpBlock{min-width:0}
+.cmpRow{display:flex;flex-direction:column;gap:5px;padding:8px 0;border-bottom:1px solid var(--line)}
+.cmpRow:last-child{border-bottom:0}
+.cmpPct{font-size:11px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cmpPct b.up{color:var(--ok)}
+.cmpPct b.down{color:var(--bad)}
+.cmpBars{display:flex;flex-direction:column;gap:3px}
+.cmpLine{display:flex;align-items:center;gap:6px}
+.cmpLine i{display:block;height:7px;border-radius:99px;background:var(--brand);min-width:2px}
+.cmpLine i.rev{background:var(--ok)}
+.cmpLine i.exp{background:var(--brand)}
+.cmpLine.alt i{background:var(--ink-3);opacity:.55}
+.cmpLine em{font-style:normal;font-size:10.5px;color:var(--ink-3);white-space:nowrap}
+.cmpLine em b{color:var(--ink);font-weight:800;font-variant-numeric:tabular-nums}
