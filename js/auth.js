@@ -106,7 +106,8 @@ window.HubAuth = (function () {
 
   function current() { return session; }
   function isSignedIn() { return !!session; }
-  function isAdmin() { return !!session && session.role === 'admin'; }
+  function isAdmin() { return !session || session.role === 'admin'; }
+  function canUseCloud() { return !!(session && session.via === 'google' && idToken); }
 
   function signIn(profile, via, token) {
     if (token) idToken = String(token);
@@ -316,6 +317,7 @@ window.HubAuth = (function () {
     current: current,
     isSignedIn: isSignedIn,
     isAdmin: isAdmin,
+    canUseCloud: canUseCloud,
     evaluate: evaluate,
     domainOf: domainOf,
     domainAllowed: domainAllowed,

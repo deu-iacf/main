@@ -86,6 +86,7 @@ window.RoomsApp = (function () {
     if (!pill) return;
     var icon = '💾', text = '이 브라우저에 저장', cls = 'syncPill';
     if (mode === 'cloud') { icon = '☁️'; text = '구글 시트 동기화'; cls += ' cloud'; }
+    else if (mode === 'demo') { icon = '🧪'; text = '체험 모드 · 로컬 저장'; }
     else if (mode === 'busy') { icon = '⏳'; text = '동기화 중…'; cls += ' busy'; }
     else if (mode === 'error') { icon = '⚠️'; text = '연결 실패 · 로컬 저장'; cls += ' error'; }
     pill.className = cls;
@@ -94,8 +95,14 @@ window.RoomsApp = (function () {
   }
 
   function syncInit() {
-    sync.url = window.HubApi.readUrl();
-    if (!sync.url) { setSync('local'); return; }
+    var rawUrl = window.HubApi.readUrl();
+    if (!rawUrl) { sync.url = ''; setSync('local'); return; }
+    if (window.HubAuth && window.HubAuth.canUseCloud && !window.HubAuth.canUseCloud()) {
+      sync.url = '';
+      setSync('demo');
+      return;
+    }
+    sync.url = rawUrl;
     setSync('busy');
     window.HubApi.loadRooms().then(function (res) {
       if (!res || res.ok !== true) throw new Error((res && res.error) || '불러오지 못했습니다.');
@@ -1487,7 +1494,7 @@ window.RoomsApp = (function () {
 
     if (clientId) {
       window.HubAuth.renderGoogleButton($('rmGateGoogle'), {
-        onProfile: function (p) { var r = window.HubAuth.signIn(p, 'google'); if (r.ok) remount(); else gateMsg(r.message); },
+        onProfile: function (p, token) { var r = window.HubAuth.signIn(p, 'google', token); if (r.ok) remount(); else gateMsg(r.message); },
         onFail: function () { gateMsg('구글 로그인을 불러오지 못했습니다. 체험용 전환을 이용해 주세요.'); }
       });
     }
@@ -1506,7 +1513,6 @@ window.RoomsApp = (function () {
     lastOpts = opts || {};
     if (!rootEl) return;
     bind();
-    if (!window.HubAuth.current()) { renderGate(); return; }
     if (lastOpts.mode === 'admin') state.pane = 'admin';
     else if (lastOpts.mode === 'rooms') state.pane = 'rooms';
     if (!window.HubAuth.isAdmin()) state.pane = 'rooms';

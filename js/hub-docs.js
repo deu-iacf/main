@@ -44,7 +44,11 @@ window.HubDocs = (function () {
   function ls() { try { return window.localStorage; } catch (e) { return null; } }
   function clone(o) { try { return JSON.parse(JSON.stringify(o)); } catch (e) { return o; } }
   function appName(key) { return CLOUD_APP[key] || key; }
-  function cloudOn() { return !!(window.HubApi && window.HubApi.readUrl()); }
+  function cloudOn() {
+    if (!window.HubApi || !window.HubApi.readUrl()) return false;
+    if (window.HubAuth && window.HubAuth.canUseCloud && !window.HubAuth.canUseCloud()) return false;
+    return true;
+  }
 
   function readLocal(key) {
     var s = ls();

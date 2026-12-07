@@ -43,7 +43,7 @@
     lunch: { view: 'apps', tab: 'meals' },
     roulette: { view: 'apps', tab: 'roulette' }
   };
-  var LOGIN_REQUIRED = { rooms: true, planning: true, apps: true, admin: true };
+  var LOGIN_REQUIRED = {};
 
   var current = 'home';
   var currentTab = '';
@@ -59,7 +59,7 @@
     var box = $('accountBox');
     var badge = $('navAdmin');
     var s = A.current();
-    if (badge) badge.classList.toggle('hide', !(s && s.role === 'admin'));
+    if (badge) badge.classList.toggle('hide', !A.isAdmin());
     if (!box) return;
 
     if (!s) {
