@@ -4,11 +4,11 @@
    · 상단 6개 메뉴(공지·일정 · 연구과제 도우미 · 기획·성과 ·
      서식·규정 · 회의실 예약 · 앱스) 전환, 로고 클릭 시 홈
    · 통합 메뉴(기획·성과 / 앱스)는 안쪽 서브 탭으로 전환하며,
-     기존 주소(#/survey · #/finance · #/kpi · #/lunch · #/apps)도
+     기존 주소(#/survey · #/finance · #/kpi · #/meals · #/lunch · #/apps)도
      그대로 해당 탭으로 열립니다.
    · 로그인 모달(구글 · 체험용 전환)
    · 로그인 전에는 회의실·기획·성과·앱스 목록·관리자 화면을 잠급니다
-     (오늘의 점심 · 행운권 추첨 탭은 예전처럼 로그인 없이 열립니다)
+     (오늘의 식사 · 행운권 추첨 탭은 예전처럼 로그인 없이 열립니다)
    ========================================================= */
 (function () {
   'use strict';
@@ -32,14 +32,15 @@
   /* 통합 메뉴 → 화면 모듈 (탭 id 는 기존 화면 키와 같게 둡니다) */
   var COMPOSITE = {
     planning: { module: 'planning', tabs: ['survey', 'finance', 'kpi'], def: 'survey' },
-    apps: { module: 'appsHub', tabs: ['lunch', 'roulette', 'apps'], def: 'apps' }
+    apps: { module: 'appsHub', tabs: ['meals', 'roulette', 'apps'], def: 'apps' }
   };
   /* 예전 주소 → 통합 메뉴의 탭 */
   var ALIAS = {
     survey: { view: 'planning', tab: 'survey' },
     finance: { view: 'planning', tab: 'finance' },
     kpi: { view: 'planning', tab: 'kpi' },
-    lunch: { view: 'apps', tab: 'lunch' },
+    meals: { view: 'apps', tab: 'meals' },
+    lunch: { view: 'apps', tab: 'meals' },
     roulette: { view: 'apps', tab: 'roulette' }
   };
   var LOGIN_REQUIRED = { rooms: true, planning: true, apps: true, admin: true };
@@ -233,12 +234,12 @@
 
   function needsLogin(view, tab) {
     if (!LOGIN_REQUIRED[view]) return false;
-    /* 앱스 안의 오늘의 점심·행운권 추첨 탭은 로그인 없이도 열어 둔다 */
-    if (view === 'apps' && (tab === 'lunch' || tab === 'roulette')) return false;
+    /* 앱스 안의 오늘의 식사·행운권 추첨 탭은 로그인 없이도 열어 둔다 */
+    if (view === 'apps' && (tab === 'meals' || tab === 'lunch' || tab === 'roulette')) return false;
     return true;
   }
 
-  /* view : 메뉴 키 또는 예전 주소 키(survey·finance·kpi·lunch·roulette) */
+  /* view : 메뉴 키 또는 예전 주소 키(survey·finance·kpi·meals·lunch·roulette) */
   function route(view, push) {
     var alias = ALIAS[view] || null;
     var canonical = alias ? alias.view : view;
@@ -369,7 +370,7 @@
     window.addEventListener('hub:data-changed', function (e) {
       var coll = e && e.detail ? e.detail.collection : '';
       if (current === 'home' && (coll === 'projects' || coll === 'apps')) mountView('home');
-      if (current === 'apps' && (coll === 'apps' || coll === 'restaurants')) mountView('apps');
+      if (current === 'apps' && coll === 'apps') mountView('apps');
     });
     /* 실태조사·재무회계·발전지표 문서(구글 시트 앱_설정)가 바뀌면 그 화면만 다시 그린다 */
     window.addEventListener('hubdoc:changed', function (e) {

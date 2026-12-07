@@ -1033,6 +1033,7 @@ details.help code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11
 .foodCat.c-일식{background:#e8f0fe;color:#17489f;border-color:#c9dcfb}
 .foodCat.c-양식{background:#e4f5ec;color:#0f7a4d;border-color:#bfe6d2}
 .foodCat.c-분식{background:#fff3dd;color:#9a5b00;border-color:#f0dcb4}
+.foodCat.c-기타{background:#efeafb;color:#5b3fa8;border-color:#dcd2f5}
 .foodMain{flex:1;min-width:0}
 .foodMain h3{margin:0;font-size:14px;font-weight:800}
 .foodMenu{margin:3px 0 0;font-size:12.3px;color:var(--ink-2)}
@@ -1046,6 +1047,94 @@ details.help code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11
 @media (prefers-color-scheme: dark){
   .sponsorTag{color:#f0d089;background:rgba(233,196,106,.14);border-color:rgba(233,196,106,.4)}
   .coGrade.g-Gold{color:#f0d089;background:rgba(233,196,106,.14);border-color:rgba(233,196,106,.4)}
+}
+
+/* ---------- 🍽️ 오늘의 식사 ---------- */
+.mealsApp{display:block;min-width:0}
+.mealSync{margin:6px 0 0}
+.mealPane{min-width:0}
+.mealTabs{margin-top:4px}
+.mealTop{display:grid;gap:14px;grid-template-columns:minmax(0,1fr) minmax(0,.72fr);align-items:start}
+@media (max-width:840px){.mealTop{grid-template-columns:minmax(0,1fr)}}
+.mealTips{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px}
+.mealTips li{display:flex;flex-direction:column;gap:2px;padding-bottom:8px;border-bottom:1px dashed var(--line)}
+.mealTips li:last-child{border-bottom:0;padding-bottom:0}
+.mealTips b{font-size:12.5px;color:var(--ink)}
+.mealTips span{font-size:11.5px;color:var(--ink-3);line-height:1.5}
+.reqRow{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 14px}
+.reqChip{
+  font:inherit;font-size:12px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:5px;
+  padding:6px 11px;border-radius:999px;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink-2);
+}
+.reqChip i{font-style:normal;font-size:10.5px;font-weight:800;color:var(--ink-3);background:var(--surface-2);border-radius:999px;padding:1px 6px}
+.reqChip.on{border-color:var(--brand);background:var(--brand-soft);color:var(--brand-strong)}
+.reqChip.on i{background:rgba(var(--brand-rgb),.16);color:var(--brand-strong)}
+.reqChip.clear{border-style:dashed;color:var(--ink-3)}
+.mealList{display:flex;flex-direction:column;gap:10px}
+.mealCard{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:var(--shadow-sm)}
+.mealHead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mealHead h3{margin:0;font-size:14.8px;font-weight:800;letter-spacing:-.01em}
+.mealMenu{margin:6px 0 0;font-size:12.6px;color:var(--ink-2);line-height:1.5}
+.mealMenu b{color:var(--ink)}
+.mealMeta{margin:3px 0 0;font-size:11.4px;color:var(--ink-3);line-height:1.55}
+.mealBadges{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0 0}
+.mealBadges.small{margin-top:4px}
+.mBadge{font-size:10.5px;font-weight:800;border-radius:6px;padding:2px 7px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink-2);white-space:nowrap}
+.mBadge.ok{color:#0f7a4d;background:#e4f5ec;border-color:#bfe6d2}
+.mBadge.no{color:#8a8f98;background:#f2f4f7;border-color:#e3e7ee}
+.mBadge.q{color:#9a6b00;background:#fff8e6;border-color:#f0dcb4}
+.mBadge.way{color:#17489f;background:#e8f0fe;border-color:#c9dcfb}
+.mBadge.amt{color:#7a3e00;background:#fff1e6;border-color:#f6dcc6}
+.mealMemo{margin:7px 0 0;font-size:11.4px;color:var(--ink-2);line-height:1.5}
+.mealActs{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:11px}
+.mealForm{padding:16px}
+.mealFormGrid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr))}
+.mealFormGrid .fld.wide{grid-column:1/-1}
+.mealFormGrid label{font-size:11.5px;font-weight:800;color:var(--ink-2)}
+.mealFormGrid input,.mealFormGrid select,.mealFormGrid textarea{
+  width:100%;font:inherit;font-size:12.5px;padding:8px 10px;border-radius:9px;
+  border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);
+}
+.mealFormFoot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+.manageList{display:flex;flex-direction:column;gap:8px}
+.manageRow{display:flex;gap:12px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:11px 14px}
+.manageMain{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.manageMain b{font-size:13.5px}
+.manageMeta{font-size:11.7px;color:var(--ink-2)}
+.manageMeta2{font-size:10.8px;color:var(--ink-3);line-height:1.5}
+.manageActs{display:flex;gap:5px;flex:0 0 auto}
+.mealSummary{display:grid;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr));margin:0 0 14px}
+@media (max-width:640px){.mealSummary{grid-template-columns:repeat(2,minmax(0,1fr))}.sumCard.wide{grid-column:1/-1}}
+.sumCard{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.sumCard span{font-size:10.5px;color:var(--ink-3);font-weight:800}
+.sumCard b{font-size:14.5px;font-weight:800;line-height:1.35;word-break:keep-all}
+.sumCard b i{font-style:normal;font-size:10.5px;color:var(--ink-3);font-weight:700}
+.sumCard i{font-style:normal;font-size:10.5px;color:var(--ink-3);font-weight:700}
+.logList{display:flex;flex-direction:column;gap:14px}
+.logDate{margin:0 0 6px;font-size:12px;font-weight:800;color:var(--ink-2);display:flex;justify-content:space-between;align-items:center}
+.logDate span{color:var(--ink-3);font-weight:700;font-size:10.5px}
+.logRow{display:flex;gap:10px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:6px}
+.logKind{width:58px;flex:0 0 auto;text-align:center;border-radius:8px;padding:5px 3px;font-size:10.5px;font-weight:800;background:var(--surface-2);color:var(--ink-2)}
+.logKind.lunch{background:#fff3dd;color:#9a5b00}
+.logKind.dinner{background:#e8f0fe;color:#17489f}
+.logKind.etc{background:#efeafb;color:#5b3fa8}
+.logMain{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.logMain b{font-size:12.8px;font-weight:800;line-height:1.45;word-break:keep-all}
+.logMeta{display:flex;gap:4px;flex-wrap:wrap}
+.logMemo{font-size:11px;color:var(--ink-3)}
+.logActs{display:flex;gap:4px;flex:0 0 auto}
+.selWrap{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:800;color:var(--ink-2)}
+.selWrap select{font:inherit;font-size:12px;font-weight:700;padding:5px 8px;border-radius:8px;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink)}
+.hlCard.meals{border-top-color:#c2410c}
+@media (prefers-color-scheme: dark){
+  .mBadge.ok{color:#7fe0b0;background:rgba(15,122,77,.18);border-color:rgba(15,122,77,.45)}
+  .mBadge.q{color:#f0c86a;background:rgba(233,196,106,.14);border-color:rgba(233,196,106,.4)}
+  .mBadge.no{color:#9aa2b1;background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.12)}
+  .mBadge.way{color:#9dc0ff;background:rgba(31,95,208,.18);border-color:rgba(31,95,208,.45)}
+  .mBadge.amt{color:#ffc09a;background:rgba(178,73,17,.18);border-color:rgba(178,73,17,.45)}
+  .logKind.lunch{background:rgba(154,91,0,.18);color:#f0c86a}
+  .logKind.dinner{background:rgba(31,95,208,.18);color:#9dc0ff}
+  .logKind.etc{background:rgba(91,63,168,.2);color:#c3b1f5}
 }
 
 /* ---------- 서식·규정 ---------- */

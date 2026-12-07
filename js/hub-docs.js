@@ -22,11 +22,14 @@ window.HubDocs = (function () {
   var CLOUD_APP = {
     survey: 'survey_data_v3',
     finance: 'finance_data_v2',
-    kpi: 'kpi_data'
+    kpi: 'kpi_data',
+    /* 오늘의 식사 — Code.gs 재배포 없이 앱_설정 시트의 키-값으로 저장합니다. */
+    mealsPlaces: 'meals_places_v1',
+    mealsLogs: 'meals_logs_v1'
   };
 
   /* 자료 구조 버전 — config.js 의 해당 자료에 적힌 schema 와 같아야 읽습니다. */
-  var SCHEMA = { survey: 3, finance: 2, kpi: 1 };
+  var SCHEMA = { survey: 3, finance: 2, kpi: 1, mealsPlaces: 1, mealsLogs: 1 };
   function schemaOf(key) { return SCHEMA[key] || 1; }
   function current(key, data) {
     if (!data || typeof data !== 'object') return false;

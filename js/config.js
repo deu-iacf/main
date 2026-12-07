@@ -260,29 +260,10 @@ window.WEB_HUB_CONFIG = {
       { id: 'c6', name: '(주)서면푸드', sector: '식품·가공', grade: 'Silver', since: '2024', contact: '품질관리팀', phone: '', email: '', tags: ['현장실습', '상품화지원'], sample: true, note: '예시 자료입니다.' }
     ],
 
-    /* ---------- 오늘 점심 : 동의대역·가야동·서면 맛집 ---------- */
-    restaurants: [
-      { id: 'l1', name: '가야정', category: '한식', area: '가야동', menu: '한정식·제육·갈비', price: '2만 이상', address: '부산진구 엄광로 134번길 35', phone: '051-892-3311', hours: '10:30~21:00', note: '동의대 후원의 집 · 단체 식사 가능', sponsor: true },
-      { id: 'l2', name: '금천곰탕', category: '한식', area: '가야동', menu: '곰탕·수육', price: '1만~2만', address: '부산진구 가야대로 572번길 24', phone: '051-895-0245', hours: '09:00~20:00', note: '동의대 후원의 집', sponsor: true },
-      { id: 'l3', name: '가야포차선지국밥', category: '한식', area: '가야동', menu: '선지국밥 8,000원·수구레국밥', price: '~1만', address: '부산진구 가야공원로 58', phone: '051-894-6921', hours: '24시간', note: '착한가격업소 · 동의대역 680m', sponsor: false },
-      { id: 'l4', name: '장터돼지국밥', category: '한식', area: '동의대역', menu: '돼지국밥·수육', price: '~1만', address: '동의대역 도보 5분(352m)', phone: '', hours: '06:00~21:00', note: '1980년부터 · 동의대역 5분', sponsor: false },
-      { id: 'l5', name: '냉수탕가든', category: '한식', area: '가야동', menu: '오리불고기·오리백숙', price: '2만 이상', address: '부산진구 가야공원로 107', phone: '051-897-5252', hours: '11:00~21:30', note: '동의대 후원의 집 · 단체·주차 가능', sponsor: true },
-      { id: 'l6', name: '유영곤드레식당', category: '한식', area: '가야동', menu: '곤드레밥·청국장', price: '1만~2만', address: '부산진구 엄광로 134번길 6', phone: '051-891-2346', hours: '11:00~20:00', note: '동의대 후원의 집', sponsor: true },
-      { id: 'l7', name: '손영숙아구찜복집', category: '한식', area: '가야동', menu: '아구찜·복지리', price: '2만 이상', address: '부산진구 가야공원로 53-1', phone: '051-891-2929', hours: '11:00~21:00', note: '동의대 후원의 집', sponsor: true },
-      { id: 'l8', name: '원조가야밀면', category: '한식', area: '가야동', menu: '물밀면·비빔밀면·만두', price: '~1만', address: '부산진구 가야대로 572번길 105', phone: '0507-1344-9288', hours: '11:00~19:50', note: '동의대 대표 밀면집', sponsor: false },
-      { id: 'l9', name: '가야골 추어탕', category: '한식', area: '가야동', menu: '추어탕 13,000원(고등어구이 포함)', price: '1만~2만', address: '부산진구 가야공원로 55-1', phone: '051-892-1333', hours: '11:00~15:00', note: '점심에만 영업 · 라스트오더 14:30', sponsor: false },
-      { id: 'l10', name: '만리장성', category: '중식', area: '개금동', menu: '짜장·짬뽕·탕수육', price: '1만~2만', address: '부산진구 가야대로 482번길 106', phone: '051-897-4411', hours: '11:00~20:00', note: '동의대 후원의 집', sponsor: true },
-      { id: 'l11', name: '수라반점 가야점', category: '중식', area: '가야동', menu: '짜장면 7,000원·수라짬뽕', price: '1만~2만', address: '부산진구 엄광로 143', phone: '0507-1370-5854', hours: '11:00~21:00 (월 휴무)', note: '짬뽕 전문 · 가야공원 인근', sponsor: false },
-      { id: 'l12', name: '가야반점', category: '중식', area: '동의대역', menu: '짜장·짬뽕', price: '~1만', address: '동의대역 도보 5분(345m)', phone: '', hours: '11:00~20:00', note: '1988년부터', sponsor: false },
-      { id: 'l13', name: '부산초밥', category: '일식', area: '서면', menu: '초밥·사시미', price: '2만 이상', address: '부산진구 부전로 66번길 16', phone: '051-819-1688', hours: '11:30~22:00', note: '동의대 후원의 집 · 서면', sponsor: true },
-      { id: 'l14', name: '남보현국수 가야', category: '일식', area: '가야동', menu: '우동·국수', price: '~1만', address: '가야대로 613 유림아파트 상가 201호', phone: '', hours: '11:00~20:00', note: '평점 4.8 · 깔끔한 국수', sponsor: false },
-      { id: 'l15', name: '서면수제왕돈까스', category: '양식', area: '가야동', menu: '수제왕돈까스', price: '~1만', address: '가야동 460-25', phone: '051-894-1133', hours: '11:30~21:00', note: '가성비 돈까스', sponsor: false },
-      { id: 'l16', name: '가야수제돈까스', category: '양식', area: '동의대역', menu: '수제왕돈까스 9,500원', price: '~1만', address: '동의대역 도보 5분(334m)', phone: '', hours: '11:00~20:00', note: '착한가격업소', sponsor: false },
-      { id: 'l17', name: '이가월남쌀국수', category: '양식', area: '동의대역', menu: '쌀국수·반미', price: '~1만', address: '가야대로 556번길 5', phone: '051-231-7970', hours: '11:00~21:00 (일 15:00까지)', note: '12시간 우린 육수 · 평점 4.5', sponsor: false },
-      { id: 'l18', name: '고미맛집', category: '분식', area: '동의대역', menu: '김밥·라면·떡볶이', price: '~1만', address: '동의대역 도보 7분(497m)', phone: '', hours: '09:00~19:00', note: '1997년부터 · 동의대 앞 분식', sponsor: false },
-      { id: 'l19', name: '울타리없는만두집', category: '분식', area: '동의대역', menu: '만두·칼국수', price: '~1만', address: '동의대역 도보 6분(417m)', phone: '', hours: '10:00~19:00', note: '2001년부터', sponsor: false },
-      { id: 'l20', name: '봉구스밥버거 동의대점', category: '분식', area: '동의대역', menu: '밥버거', price: '~1만', address: '부산진구 엄광로 176-5', phone: '051-898-5094', hours: '09:30~20:00', note: '빠른 한 끼', sponsor: false }
-    ],
+    /* ---------- 오늘의 식사 : 맛집 목록은 DOCS.mealsPlaces 로 옮겼습니다 ----------
+       (2026-12-07 개편 — 예전 '오늘 점심' 목록은 아래 DOCS.mealsPlaces 가 대신합니다.
+        목록을 고치거나 추가하려면 화면의 [앱스 → 오늘의 식사 → ➕ 추가·관리]를 쓰세요.) */
+    restaurants: [],
 
     /* ---------- 서식·규정 : 산단 자료실 ---------- */
     forms: [
@@ -470,6 +451,66 @@ window.WEB_HUB_CONFIG = {
         { id: 'k11', strategy: 's4', name: '전담인력 수', unit: '명', target: 24, current: 22, owner: '운영지원팀', due: '2026-12', note: '정원 24명 중 22명 재직' },
         { id: 'k12', strategy: 's4', name: '워크스페이스 월 이용', unit: '건', target: 400, current: 310, owner: '산학기획팀', due: '2026-12', note: '월평균 접속·신청 건수' }
       ]
-    }
+    },
+
+    /* =========================================================
+       4) 오늘의 식사 — 동의대 주변 맛집 · 식사 기록
+       ---------------------------------------------------------
+       · 구글맵·카카오맵 표시, 동의대 '후원의 집' 명단(2025.3.1),
+         업체 공개 메뉴판에서 확인된 값만 적었습니다.
+       · 확인하지 못한 항목은 지어내지 않고 '미확인'으로 두었습니다.
+       · 배달/예약/룸 표시는 2026-12-07 조사 시점의 지도·업체 표시이며
+         바뀔 수 있으니 방문 전 전화 확인을 권합니다.
+       · 저장 위치: 구글 시트 '앱_설정' 의 meals_places_v1 / meals_logs_v1
+       ========================================================= */
+    mealsPlaces: {
+      schema: 1,
+      surveyedAt: '2026-12-07',
+      places: [
+        /* ---------------- 한식 ---------------- */
+        { id: 'mp01', name: '가야정', category: '한식', area: '가야공원 입구', walk: '도보 12분', menu: '한정식·제육·갈비', price: '2만원 이상', delivery: '미확인', reservation: '가능', room: '단체석', phone: '051-892-3311', address: '부산진구 엄광로 134번길 35 (가야동)', hours: '10:30~21:00', memo: '동의대 후원의 집(2025.3.1 명단) · 단체 식사', sponsor: true },
+        { id: 'mp02', name: '금천곰탕', category: '한식', area: '가야동', walk: '도보 10분', menu: '곰탕·수육', price: '1만~2만원', delivery: '미확인', reservation: '가능', room: '미확인', phone: '051-895-0245', address: '부산진구 가야대로 572번길 24 (가야동)', hours: '09:00~21:00', memo: '동의대 후원의 집', sponsor: true },
+        { id: 'mp03', name: '냉수탕가든', category: '한식', area: '가야공원로', walk: '차 3분', menu: '오리불고기 45,000원·오리백숙 50,000원', price: '2만원 이상', delivery: '미확인', reservation: '가능', room: '단체석', phone: '051-897-5252', address: '부산진구 가야공원로 107 (가야동)', hours: '11:00~21:30 (일 21:00)', memo: '후원의 집 · 주차·포장 가능 · 단체 회식용', sponsor: true },
+        { id: 'mp04', name: '가야포차선지국밥', category: '한식', area: '가야공원로', walk: '도보 9분', menu: '선지국밥 8,000원·수구레국밥 9,000원', price: '1만원 이하', delivery: '미확인', reservation: '가능', room: '미확인', phone: '051-894-6921', address: '부산진구 가야공원로 58 (가야동)', hours: '24시간', memo: '착한가격업소 · 포장 가능 · 동의대역 680m', sponsor: false },
+        { id: 'mp05', name: '가야원조국밥', category: '한식', area: '가야동', walk: '도보 8분', menu: '돼지국밥·순대국밥', price: '1만원 이하', delivery: '미확인', reservation: '미확인', room: '미확인', phone: '051-892-2772', address: '부산진구 엄광로 136-1', hours: '10:00~22:00 (일 08:00~)', memo: '', sponsor: false },
+        { id: 'mp06', name: '영진돼지국밥', category: '한식', area: '가야공원로', walk: '도보 10분', menu: '돼지국밥·수육', price: '1만원 이하', delivery: '미확인', reservation: '미확인', room: '미확인', phone: '051-897-2487', address: '부산진구 가야공원로 67', hours: '09:00~21:00', memo: '구글 평점 4.4', sponsor: false },
+        { id: 'mp07', name: '장터돼지국밥', category: '한식', area: '동의대역', walk: '도보 5분', menu: '돼지국밥·수육', price: '1만원 이하', delivery: '미확인', reservation: '미확인', room: '미확인', phone: '', address: '동의대역 도보 5분(352m) · 상세 주소 미확인', hours: '06:00~21:00', memo: '오래된 동네 국밥집', sponsor: false },
+        { id: 'mp08', name: '유영곤드레식당', category: '한식', area: '가야공원 입구', walk: '도보 12분', menu: '곤드레나물밥 10,000원·닭도리탕 18,000원', price: '1만~2만원', delivery: '미확인', reservation: '가능', room: '미확인', phone: '051-891-2346', address: '부산진구 엄광로 134번길 6 (가야동)', hours: '10:00~21:00 (금 15:00까지)', memo: '후원의 집 · 무료 주차 · 전화 예약 가능', sponsor: true },
+        { id: 'mp09', name: '손영숙아구찜복집', category: '한식', area: '가야공원로', walk: '도보 9분', menu: '아구찜·복지리·아구탕', price: '2만원 이상', delivery: '미확인', reservation: '가능', room: '미확인', phone: '051-891-2929', address: '부산진구 가야공원로 53-1 (가야동)', hours: '11:00~22:00', memo: '동의대 후원의 집', sponsor: true },
+        { id: 'mp10', name: '만우고깃집', category: '한식', area: '가야공원로', walk: '도보 12분', menu: '소·돼지고기 구이', price: '2만원 이상', delivery: '미확인', reservation: '가능', room: '미확인', phone: '051-896-4497', address: '부산진구 가야공원로 48-3 (가야동)', hours: '미확인', memo: '동의대 후원의 집 · 회식용 고깃집', sponsor: true },
+        { id: 'mp11', name: '원조가야밀면', category: '한식', area: '가야동', walk: '도보 10분', menu: '물밀면·비빔밀면·만두', price: '1만원 이하', delivery: '미확인', reservation: '미확인', room: '미확인', phone: '0507-1344-9288', address: '부산진구 가야대로 572번길 105', hours: '11:00~19:50', memo: '동의대 앞 대표 밀면집', sponsor: false },
+        { id: 'mp12', name: '가야골추어탕', category: '한식', area: '가야공원로', walk: '도보 9분', menu: '추어탕 13,000원 (고등어구이 포함)', price: '1만~2만원', delivery: '미확인', reservation: '미확인', room: '미확인', phone: '051-892-1333', address: '부산진구 가야공원로 55-1', hours: '11:00~15:00 (라스트오더 14:30)', memo: '점심에만 영업', sponsor: false },
+        /* ---------------- 중식 ---------------- */
+        { id: 'mp13', name: '수라반점 가야점', category: '중식', area: '개금백병원 인근', walk: '도보 9분', menu: '짜장면 7,000원·수라짬뽕 9,000원·찹쌀탕수육 14,000원', price: '1만~2만원', delivery: '가능', reservation: '가능', room: '단체석', phone: '051-892-5854', address: '부산진구 엄광로 143 (가야동)', hours: '11:00~21:00 (월 휴무)', memo: '쿠팡이츠 배달 · 포장·예약·단체주문 표시 · 15,000원 이상 주차 1시간', sponsor: false },
+        { id: 'mp14', name: '만리장성', category: '중식', area: '개금동', walk: '차 3분', menu: '탕수육·쟁반짜장·세트', price: '1만~2만원', delivery: '미확인', reservation: '가능', room: '미확인', phone: '051-897-4411', address: '부산진구 가야대로 482번길 106 (개금동)', hours: '미확인', memo: '동의대 후원의 집 · 세트 메뉴로 단체 주문 편함', sponsor: true },
+        { id: 'mp15', name: '가야반점', category: '중식', area: '동의대역', walk: '도보 5분', menu: '짜장·짬뽕', price: '1만원 이하', delivery: '미확인', reservation: '미확인', room: '미확인', phone: '051-891-3121', address: '동의대역 도보 5분(345m)', hours: '11:00~20:00', memo: '1988년부터', sponsor: false },
+        { id: 'mp16', name: '중화요리 가미', category: '중식', area: '가야동', walk: '도보 6분', menu: '짜장·짬뽕·탕수육', price: '1만원 이하', delivery: '미확인', reservation: '미확인', room: '미확인', phone: '051-892-0092', address: '부산진구 가야대로 482번길 9-3', hours: '11:00~21:00', memo: '구글 평점 4.2', sponsor: false },
+        { id: 'mp17', name: '마라홀릭 마라탕 가야점', category: '중식', area: '동의대역', walk: '도보 5분', menu: '마라탕 8,000원부터·꿔바로우 10,000원', price: '1만~2만원', delivery: '가능', reservation: '미확인', room: '단체석', phone: '051-893-7942', address: '부산진구 가야대로 572번길 36', hours: '11:00~22:00', memo: '배달·포장 · 단체 이용 가능 · 셀프바', sponsor: false },
+        { id: 'mp18', name: '가야성', category: '중식', area: '가야동', walk: '도보 10분', menu: '짜장면 7,000원·짬뽕', price: '1만원 이하', delivery: '가능', reservation: '미확인', room: '미확인', phone: '051-892-4545', address: '부산진구 가야대로 668번가길 4', hours: '10:00~20:00', memo: '배달 주문 가능', sponsor: false },
+        /* ---------------- 일식 ---------------- */
+        { id: 'mp19', name: '부산초밥', category: '일식', area: '서면', walk: '차 10분', menu: '초밥·사시미', price: '2만원 이상', delivery: '미확인', reservation: '가능', room: '미확인', phone: '051-819-1688', address: '부산진구 부전로 66번길 16 (서면)', hours: '11:30~22:00', memo: '동의대 후원의 집 · 서면', sponsor: true },
+        { id: 'mp20', name: '남보현국수 가야', category: '일식', area: '가야대로', walk: '도보 8분', menu: '우동·국수', price: '1만원 이하', delivery: '미확인', reservation: '미확인', room: '미확인', phone: '', address: '부산진구 가야대로 613 유림아파트 상가 201호', hours: '11:00~20:00', memo: '구글 평점 4.8', sponsor: false },
+        { id: 'mp21', name: '바로바로도매횟집', category: '일식', area: '가야공원로', walk: '도보 10분', menu: '모듬회 25,000~35,000원·생우럭매운탕 18,000원', price: '2만원 이상', delivery: '미확인', reservation: '미확인', room: '미확인', phone: '051-892-5788', address: '부산진구 가야공원로38번길 5', hours: '15:00~24:00 (일 휴무)', memo: '1층 테이블·2층 좌식 · 저녁 웨이팅', sponsor: false },
+        /* ---------------- 양식 ---------------- */
+        { id: 'mp22', name: '서면수제왕돈까스', category: '양식', area: '가야동', walk: '도보 8분', menu: '수제왕돈까스', price: '1만원 이하', delivery: '미확인', reservation: '미확인', room: '미확인', phone: '051-894-1133', address: '부산진구 가야동 460-25', hours: '11:30~21:00', memo: '가성비 돈까스', sponsor: false },
+        { id: 'mp23', name: '가야수제돈까스', category: '양식', area: '동의대역', walk: '도보 4분', menu: '수제왕돈까스 9,500원', price: '1만원 이하', delivery: '미확인', reservation: '미확인', room: '미확인', phone: '051-895-5783', address: '부산진구 대학로36번길 7 (가야동)', hours: '11:00~20:00', memo: '착한가격업소 · 1990년 개업', sponsor: false },
+        { id: 'mp24', name: '이가월남쌀국수', category: '양식', area: '동의대역', walk: '도보 5분', menu: '쌀국수 5,000원~·짜조', price: '1만원 이하', delivery: '가능', reservation: '가능', room: '없음', phone: '051-231-7970', address: '부산진구 가야대로 556번길 5', hours: '11:00~21:00 (일 11:30~15:00)', memo: '배달 주문 가능 · 예약 가능(AutoReserve)', sponsor: false },
+        { id: 'mp25', name: '돈갓 가야점', category: '양식', area: '가야동', walk: '도보 8분', menu: '돈까스·덮밥', price: '1만원 이하', delivery: '미확인', reservation: '미확인', room: '미확인', phone: '051-898-2679', address: '부산진구 가야동 167-6', hours: '미확인', memo: '', sponsor: false },
+        /* ---------------- 분식 ---------------- */
+        { id: 'mp26', name: '고미맛집', category: '분식', area: '가야동', walk: '도보 7분', menu: '김밥·라면·떡볶이', price: '1만원 이하', delivery: '미확인', reservation: '미확인', room: '미확인', phone: '051-891-4998', address: '부산진구 냉정로253번길 15 (가야동)', hours: '09:00~19:00', memo: '1997년 개업 · 동의대 앞 분식', sponsor: false },
+        { id: 'mp27', name: '울타리없는만두', category: '분식', area: '가야동', walk: '도보 9분', menu: '만두·칼국수', price: '1만원 이하', delivery: '미확인', reservation: '미확인', room: '미확인', phone: '051-897-9576', address: '부산진구 가야3동 271-55', hours: '10:00~19:00', memo: '', sponsor: false },
+        { id: 'mp28', name: '봉구스밥버거 동의대점', category: '분식', area: '동의대 정문', walk: '도보 3분', menu: '밥버거 3,000~5,000원', price: '1만원 이하', delivery: '미확인', reservation: '미확인', room: '없음', phone: '051-898-5094', address: '부산진구 엄광로 176-5', hours: '09:30~20:00 (토·일 10:30~)', memo: '빠른 한 끼', sponsor: false },
+        /* ---------------- 기타 · 카페 ---------------- */
+        { id: 'mp29', name: '지지고 부산동의대점', category: '기타', area: '동의대 캠퍼스', walk: '도보 3분', menu: '나이스라이스·덮밥 5,000원', price: '1만원 이하', delivery: '미확인', reservation: '가능', room: '단체석', phone: '051-892-1017', address: '엄광로 176 동의대 8번건물 수덕전 2층', hours: '11:00~18:30', memo: '교내 식당 · 단체테이블', sponsor: false },
+        { id: 'mp30', name: '꼬꼬아찌숯불치킨 가야동의대점', category: '기타', area: '가야대로572번길', walk: '도보 7분', menu: '숯불양념구이 18,000원·세트 33,000원', price: '1만~2만원', delivery: '가능', reservation: '미확인', room: '미확인', phone: '051-891-7292', address: '부산진구 가야대로572번길 105', hours: '11:00~01:00', memo: '포장·배달 · 연중무휴', sponsor: false },
+        { id: 'mp31', name: '또레세치킨 꾸븐두마리본점', category: '기타', area: '가야대로552번길', walk: '도보 6분', menu: '참숯양념구이 18,000원', price: '1만~2만원', delivery: '가능', reservation: '미확인', room: '미확인', phone: '051-891-7977', address: '부산진구 가야대로552번길 137 2층', hours: '17:00~02:00', memo: '동의대 학생 단골 치킨집 · 배달', sponsor: false },
+        { id: 'mp32', name: '순살의달인', category: '기타', area: '대학로', walk: '도보 6분', menu: '순살후라이드 7,000원·순살양념 8,000원', price: '1만원 이하', delivery: '가능', reservation: '미확인', room: '미확인', phone: '', address: '부산진구 대학로 32-1 1층', hours: '15:30~ (마감 미확인)', memo: '테이크아웃·배달 가능', sponsor: false },
+        { id: 'mp33', name: '푸라닭 부산가야점', category: '기타', area: '가야대로', walk: '도보 9분', menu: '고추마요 23,900원·홍고추마요 24,900원', price: '2만원 이상', delivery: '가능', reservation: '미확인', room: '미확인', phone: '051-891-9206', address: '부산진구 가야대로 613', hours: '11:00~24:00 (금·토 01:00)', memo: '배달 전문 치킨', sponsor: false },
+        { id: 'mp34', name: '투썸플레이스 동의대역점', category: '기타', area: '동의대역', walk: '도보 2분', menu: '커피·디저트', price: '1만원 이하', delivery: '미확인', reservation: '미확인', room: '미확인', phone: '051-893-2333', address: '부산진구 가야대로 538 가야롯데캐슬골드아너 2동 105호', hours: '08:00~22:00', memo: '카페 · 미팅용', sponsor: false }
+      ]
+    },
+
+    /* 식사·주문 기록 (처음에는 비어 있습니다) */
+    mealsLogs: { schema: 1, logs: [] }
   }
 };

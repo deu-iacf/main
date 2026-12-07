@@ -1,12 +1,12 @@
 /* =========================================================
-   앱스 — 오늘의 점심 · 행운권 추첨 · AI 앱스 목록 통합 화면
+   앱스 — 오늘의 식사 · 행운권 추첨 · AI 앱스 목록 통합 화면
    ---------------------------------------------------------
    · 상단 서브 탭 3개로 전환합니다.
-   · 탭 1 오늘의 점심 : 기존 #/lunch 화면(맛집 목록 + 랜덤 룰렛)
+   · 탭 1 오늘의 식사 : 맛집·배달/예약/룸 필터 + 룰렛 + 식사 기록(#/meals)
    · 탭 2 행운권 추첨 : 송년회 경품 룰렛(apps/roulette)을 화면 안에 띄우고,
                         새 창에서 크게 열 수도 있습니다.
    · 탭 3 AI 앱스 목록 : 기존 #/apps 앱 카드 관리 화면
-   · 주소(#/lunch, #/roulette, #/apps)로 바로 들어와도 해당 탭이 열립니다.
+   · 주소(#/meals, #/lunch, #/roulette, #/apps)로 바로 들어와도 해당 탭이 열립니다.
    ========================================================= */
 window.HubViews = window.HubViews || {};
 
@@ -14,7 +14,7 @@ window.HubViews.appsHub = (function () {
   'use strict';
 
   var TABS = [
-    { id: 'lunch', go: 'lunch', label: '오늘의 점심', icon: '🍚' },
+    { id: 'meals', go: 'meals', label: '오늘의 식사', icon: '🍽️' },
     { id: 'roulette', go: 'roulette', label: '행운권 추첨', icon: '🎡' },
     { id: 'apps', go: 'apps', label: 'AI 앱스 목록', icon: '🧰' }
   ];
@@ -40,7 +40,7 @@ window.HubViews.appsHub = (function () {
     return '<div data-apps-shell="1">' +
       '<div class="hubViewHead">' +
       '<p class="eyebrow">APPS · 앱스</p>' +
-      '<p class="hubViewNote">오늘의 점심, 행운권 추첨(경품 룰렛), AI 앱스 목록을 탭으로 전환합니다.</p>' +
+      '<p class="hubViewNote">오늘의 식사(맛집·식사 기록), 행운권 추첨(경품 룰렛), AI 앱스 목록을 탭으로 전환합니다.</p>' +
       '</div>' +
       '<div class="segTabs2 hubTabs" role="tablist" aria-label="앱스 탭">' + tabs.join('') + '</div>' +
       panes.join('') +
@@ -67,7 +67,7 @@ window.HubViews.appsHub = (function () {
       }
       return;
     }
-    var mod = id === 'lunch' ? window.HubViews.lunch : window.HubViews.apps;
+    var mod = id === 'meals' ? window.HubViews.meals : window.HubViews.apps;
     if (!mod) return;
     mod.render(pane);
     if (!bound[id] && typeof mod.bind === 'function') {

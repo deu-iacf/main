@@ -316,8 +316,13 @@ window.HubViews.home = (function () {
     var techFee = surveyValue(sv, 'techFee');
     var patent = surveyValue(sv, 'patent');
     var ks = kpiStats(kp);
-    var lunchCount = 0;
-    try { lunchCount = S().list('restaurants').length; } catch (e) {}
+    /* 오늘의 식사 — 맛집 수·기록 수 (DOCS.mealsPlaces / mealsLogs) */
+    var mealPlaces = [];
+    var mealLogs = [];
+    try { mealPlaces = (doc('mealsPlaces').places || []); } catch (e) { mealPlaces = []; }
+    try { mealLogs = (doc('mealsLogs').logs || []); } catch (e) { mealLogs = []; }
+    var lunchCount = mealPlaces.length;
+    var deliveryCount = mealPlaces.filter(function (p) { return p && p.delivery === '가능'; }).length;
 
     var cards = [
       {
@@ -343,11 +348,11 @@ window.HubViews.home = (function () {
         foot: '발전지표 →'
       },
       {
-        go: 'lunch', cls: 'lunch',
-        label: '오늘의 점심 · 행운권 추첨',
+        go: 'meals', cls: 'meals',
+        label: '오늘의 식사 · 식사 기록',
         value: (lunchCount || '—') + '<i>곳</i>',
-        meta: '맛집 룰렛 · 경품 추첨',
-        foot: '점심 룰렛 →'
+        meta: '배달 <b>' + deliveryCount + '곳</b> · 기록 <b>' + mealLogs.length + '건</b>',
+        foot: '식사 앱 →'
       }
     ];
 
@@ -383,7 +388,7 @@ window.HubViews.home = (function () {
       { go: 'planning', icon: '📈', name: '기획·성과', sub: '실태조사 · 재무 · 발전지표' },
       { go: 'forms', icon: '📁', name: '서식·규정', sub: '연구비 · 정산 · 입찰' },
       { go: 'rooms', icon: '🏢', name: '회의실 예약', sub: '8층 · 7층 빈 시간' },
-      { go: 'apps', icon: '🧩', name: '앱스', sub: '오늘 점심 · 경품 룰렛' }
+      { go: 'apps', icon: '🧩', name: '앱스', sub: '오늘의 식사 · 경품 룰렛' }
     ];
     var out = [];
     for (var i = 0; i < menus.length; i++) out.push(shortcutTile(menus[i]));
