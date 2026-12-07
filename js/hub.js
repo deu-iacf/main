@@ -254,7 +254,7 @@
       if (push) return;                  /* 지금 보던 화면을 유지하고 로그인만 안내 */
       canonical = 'home'; tab = ''; hashKey = 'home';   /* 주소로 바로 들어온 경우 홈으로 */
     }
-    if (canonical === 'admin' && !(s && s.role === 'admin')) {
+    if (canonical === 'admin' && !A.isAdmin()) {
       if (s) U.toast('관리자만 열 수 있는 화면입니다.');
       canonical = 'home'; tab = ''; hashKey = 'home';
     }
