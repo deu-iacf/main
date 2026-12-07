@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>hub-excel 자체 점검</title></head>
+<body>
+<h1>hub-excel 자체 점검 — SheetJS 없이(내장 해석·내장 writer)</h1>
+<p>미니앱처럼 외부 스크립트가 막힌 환경을 흉내 냅니다.</p>
+<button id="dl" type="button">양식 생성(내장 writer)</button>
+<input type="file" id="f" accept=".xlsx,.csv">
+<pre id="out" style="white-space:pre-wrap"></pre>
+<script src="../js/config.js"></script>
+<script src="../js/ui.js"></script>
+<script src="../js/hub-docs.js"></script>
+<script src="../js/hub-excel.js"></script>
+<script>
+document.getElementById('dl').addEventListener('click', function () {
+  var blob = window.HubExcel._buildXlsx(window.HubExcel._templateSheets(window.WEB_HUB_CONFIG.DOCS.survey));
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'selftest-mini-writer.xlsx';
+  document.body.appendChild(a);
+  a.click();
+});
+document.getElementById('f').addEventListener('change', function () {
+  var file = this.files && this.files[0];
+  if (!file) return;
+  window.HubExcel._readTable(file).then(function (t) {
+    document.getElementById('out').textContent = JSON.stringify({
+      format: t.format, sheet: t.sheetName, engine: t.engine,
+      header: (t.rows[0] || []), rows: t.rows.length
+    }, null, 1);
+  }).catch(function (e) {
+    document.getElementById('out').textContent = 'ERR: ' + e.message;
+  });
+});
+</script>
+</body></html>
