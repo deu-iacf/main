@@ -103,7 +103,7 @@ window.HubViews.finance = (function () {
       C.fmt(indRatio, 1), '%',
       '<span class="kpiDelta flat">간접비수익 ' + eok(t.indirectRevenue) + '억 ÷ 연구수익 ' + eok(t.researchRevenue) + '억</span>',
       '2025회계연도 결산 기준'));
-    return '<div class="kpiGrid">' + out.join('') + '</div>';
+    return '<div class="kpiGrid kpi6">' + out.join('') + '</div>';
   }
 
   /* ---------------- 연도별 추이 ---------------- */
@@ -139,10 +139,8 @@ window.HubViews.finance = (function () {
       '<div class="chartHead"><div><h2>연도별 추이</h2><p>2023 → 2024 → 2025 결산 → 2026 본예산입니다. 2026 열은 결산 전 본예산이라 당기운영차익을 산출하지 않았습니다.</p></div>' +
       '<span class="unitTag">단위 백만원</span></div>' +
       '<div class="chartBody">' + line + '</div>' +
-      '<div class="finSplit" style="margin-top:14px">' +
-      '<div class="rateBlock"><h3 class="rateBlockTitle">당기운영차익</h3><div class="chartBody">' + bar + '</div></div>' +
-      '<div class="rateBlock"><h3 class="rateBlockTitle">연도별 합계</h3>' +
-      table3(tr) + '</div></div>' +
+      '<div class="rateBlock" style="margin-top:14px"><h3 class="rateBlockTitle">당기운영차익</h3><div class="chartBody">' + bar + '</div></div>' +
+      '<div class="rateBlock" style="margin-top:14px"><h3 class="rateBlockTitle">연도별 합계</h3>' + table3(tr) + '</div>' +
       '<p class="chartFoot">2026은 현금예산서 기준으로 수입 ' + C.fmt(totals().revenueBudget) + ' · 지출 ' + C.fmt(totals().expenseBudget) +
       '백만원이고, 현금유출 총계(투자활동 포함) ' + C.fmt(totals().expenseCashOut) + '백만원과는 다릅니다.</p>' +
       '</section>';
