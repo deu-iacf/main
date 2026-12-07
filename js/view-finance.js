@@ -293,7 +293,6 @@ window.HubViews.finance = (function () {
   /* ---------------- 화면 ---------------- */
   function render(root) {
     if (!root) return;
-    rootEl = root;
     var d = doc();
     var adm = admin();
     root.innerHTML =
@@ -333,14 +332,23 @@ window.HubViews.finance = (function () {
     });
     root.addEventListener('input', function (e) {
       var el = e.target;
-      if (el && el.getAttribute && el.getAttribute('data-search') === '1') {
-        state.q = el.value;
-        var pos = el.selectionStart;
-        render(root);
-        var again = root.querySelector('[data-search="1"]');
-        if (again) { again.focus(); try { again.setSelectionRange(pos, pos); } catch (err) {} }
-      }
+      if (!el || !el.getAttribute || el.getAttribute('data-search') !== '1') return;
+      /* 한글·한자 조합 중에는 다시 그리지 않는다 (조합이 끊기지 않게) */
+      if (e.isComposing) { state.q = el.value; return; }
+      applySearch(root, el);
     });
+    root.addEventListener('compositionend', function (e) {
+      var el = e.target;
+      if (el && el.getAttribute && el.getAttribute('data-search') === '1') applySearch(root, el);
+    });
+  }
+
+  function applySearch(root, el) {
+    state.q = el.value;
+    var pos = el.selectionStart;
+    render(root);
+    var again = root.querySelector('[data-search="1"]');
+    if (again) { again.focus(); try { again.setSelectionRange(pos, pos); } catch (err) {} }
   }
 
   return { render: render, bind: bind };
