@@ -558,9 +558,23 @@ window.HubExcel = (function () {
         for (var i = 0; i < sheets.length; i++) {
           var ws = X.utils.aoa_to_sheet(sheets[i].rows);
           if (sheets[i].widths) ws['!cols'] = sheets[i].widths.map(function (w) { return { wch: w }; });
+          if (ws['!ref']) {
+            var range = X.utils.decode_range(ws['!ref']);
+            if (sheets[i].freeze !== false) {
+              for (var c = range.s.c; c <= range.e.c; c++) {
+                var head = ws[X.utils.encode_cell({ r: 0, c: c })];
+                if (head) head.s = {
+                  font: { bold: true, sz: 11, color: { rgb: 'FFFFFFFF' } },
+                  fill: { patternType: 'solid', fgColor: { rgb: 'FF0B2447' } },
+                  alignment: { vertical: 'center' }
+                };
+              }
+              ws['!autofilter'] = { ref: X.utils.encode_range({ s: range.s, e: { r: range.e.r, c: range.e.c } }) };
+            }
+          }
           X.utils.book_append_sheet(wb, ws, sheets[i].name);
         }
-        var arr = X.write(wb, { bookType: 'xlsx', type: 'array' });
+        var arr = X.write(wb, { bookType: 'xlsx', type: 'array', cellStyles: true });
         return new Blob([arr], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
       } catch (e) { /* 아래 직접 작성으로 넘어간다 */ }
     }
@@ -726,6 +740,7 @@ window.HubExcel = (function () {
       headerRow: table.headerRow || 0, years: lb.length, byKey: map.byKey
     };
     var seen = {};
+    var seenHit = {};
 
     for (var r = 0; r < table.rows.length; r++) {
       var row = table.rows[r] || [];
@@ -751,6 +766,11 @@ window.HubExcel = (function () {
       if (!hit && name) { var key = norm(name); if (byName[key]) hit = byName[key]; }
 
       if (hit) {
+        if (seenHit[hit.id]) {
+          plan.errors.push({ row: rowNo, label: name || hit.name, message: '같은 파일에 같은 항목이 두 번 있어 뒷줄은 건너렜습니다.' });
+          continue;
+        }
+        seenHit[hit.id] = true;
         var changes = [];
         var merged = D.clone(hit);
         merged.values = (hit.values || []).slice();
