@@ -183,8 +183,7 @@ window.HubViews.meals = (function () {
       '<h3>' + U.esc(p.name) + '</h3>' +
       '</div>' +
       '<p class="mealMenu"><b>' + U.esc(p.menu || '대표 메뉴 미확인') + '</b>' + (p.price ? ' · ' + U.esc(p.price) : '') + '</p>' +
-      '<p class="mealMeta">' + U.esc([p.area, p.walk].filter(Boolean).join(' · ')) +
-      (p.address ? ' · ' + U.esc(p.address) : '') + '</p>' +
+      '<p class="mealMeta">' + U.esc([p.area, p.walk, p.address].filter(Boolean).join(' · ')) + '</p>' +
       (p.hours ? '<p class="mealMeta">🕒 ' + U.esc(p.hours) + '</p>' : '') +
       badgesHtml(p) +
       (p.memo ? '<p class="mealMemo">' + U.esc(p.memo) + '</p>' : '') +

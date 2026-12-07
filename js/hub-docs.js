@@ -26,10 +26,12 @@ window.HubDocs = (function () {
     /* 오늘의 식사 — Code.gs 재배포 없이 앱_설정 시트의 키-값으로 저장합니다. */
     mealsPlaces: 'meals_places_v1',
     mealsLogs: 'meals_logs_v1'
+    /* mealsPlaces schema 2 : 2026-12-07 주소 표기 중복 정리판. 시트의 schema 1(첫 배포분)은 버리고
+       화면 기본값을 보여준 뒤, 다음 저장 때 시트를 schema 2 로 덮어씁니다. */
   };
 
   /* 자료 구조 버전 — config.js 의 해당 자료에 적힌 schema 와 같아야 읽습니다. */
-  var SCHEMA = { survey: 3, finance: 2, kpi: 1, mealsPlaces: 1, mealsLogs: 1 };
+  var SCHEMA = { survey: 3, finance: 2, kpi: 1, mealsPlaces: 2, mealsLogs: 1 };
   function schemaOf(key) { return SCHEMA[key] || 1; }
   function current(key, data) {
     if (!data || typeof data !== 'object') return false;
