@@ -209,8 +209,8 @@ window.RoomsApp = (function () {
       '    </div>',
       '  </div>',
       '  <div class="segTabs" id="rmSeg" role="tablist" aria-label="회의실 메뉴">',
-      '    <button type="button" data-pane="rooms" role="tab" aria-selected="' + (s.pane === 'rooms') + '">예약 현황</button>',
-      '    <button type="button" data-pane="admin" role="tab"' + adminHidden + ' aria-selected="' + (s.pane === 'admin') + '">관리자 콘솔 <span class="tabCount hide" id="rmPendingDot"></span></button>',
+      '    <button type="button" data-act="pane" data-pane="rooms" role="tab" aria-selected="' + (s.pane === 'rooms') + '">예약 현황</button>',
+      '    <button type="button" data-act="pane" data-pane="admin" role="tab"' + adminHidden + ' aria-selected="' + (s.pane === 'admin') + '">관리자 콘솔 <span class="tabCount hide" id="rmPendingDot"></span></button>',
       '  </div>',
 
       '  <div id="rmPaneRooms"' + (s.pane === 'rooms' ? '' : ' hidden') + '>',
