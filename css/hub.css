@@ -1699,3 +1699,7 @@ details.help code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11
   .wbSide{grid-template-columns:1fr}
   .scGrid,.scSubRow{grid-template-columns:minmax(0,1fr)}
 }
+@media (max-width:480px){
+  .roomTiles{grid-template-columns:minmax(0,1fr)}
+  .wbPill b{font-size:15.5px}
+}
