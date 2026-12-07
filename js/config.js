@@ -302,9 +302,9 @@ window.WEB_HUB_CONFIG = {
 
     /* ---------- 공지·일정 ---------- */
     notices: [
-      { id: 'n1', kind: '일정', title: '2027학년도 산학협력중점교원 채용 접수 마감', date: '2026-12-09', time: '', team: '정보보호특성화대학사업단', pinned: true, body: '이메일 접수(15565@deu.ac.kr). 1차 합격자 발표 12-10, 면접 12-11, 최종 발표 12-14.', link: 'https://www.deu.ac.kr/www/deu-job.do?mode=view&articleNo=514292' },
-      { id: 'n2', kind: '일정', title: 'BioHealth-X 실습기자재(노트북) 입찰 마감', date: '2026-12-17', time: '10:00', team: '산학협력단', pinned: true, body: '산학협력단 제2026-47호 제한경쟁입찰. 나라장터(g2b.go.kr)에서 참가 신청.', link: 'https://www.deu.ac.kr/www/deu-bids.do?mode=view&articleNo=514228' },
-      { id: 'n3', kind: '일정', title: '2027년 창업중심대학 사업 신청 마감', date: '2026-12-23', time: '16:00', team: '산학기획팀', pinned: true, body: '중기부 공고 제2026-646호. 동남권 1개교, 연 64억 원 내외. 재원 확약·외부 협력 공문 준비.', link: 'https://www.mss.go.kr' },
+      { id: 'n1', kind: '일정', title: '2027학년도 산학협력중점교원 채용 접수 마감', date: '2026-12-09', time: '', team: '정보보호특성화대학사업단', cat: '채용', type: '교내', pinned: true, body: '이메일 접수(15565@deu.ac.kr). 1차 합격자 발표 12-10, 면접 12-11, 최종 발표 12-14.', link: 'https://www.deu.ac.kr/www/deu-job.do?mode=view&articleNo=514292' },
+      { id: 'n2', kind: '일정', title: 'BioHealth-X 실습기자재(노트북) 입찰 마감', date: '2026-12-17', time: '10:00', team: '산학협력단', cat: '입찰', type: '교내', pinned: true, body: '산학협력단 제2026-47호 제한경쟁입찰. 나라장터(g2b.go.kr)에서 참가 신청.', link: 'https://www.deu.ac.kr/www/deu-bids.do?mode=view&articleNo=514228' },
+      { id: 'n3', kind: '일정', title: '2027년 창업중심대학 사업 신청 마감', date: '2026-12-23', time: '16:00', team: '산학기획팀', cat: '사업', type: '정부', pinned: true, body: '중기부 공고 제2026-646호. 동남권 1개교, 연 64억 원 내외. 재원 확약·외부 협력 공문 준비.', link: 'https://www.mss.go.kr' },
       { id: 'n4', kind: '공지', title: '국가연구개발혁신법 매뉴얼(2026.07. 개정) 공유', date: '2026-07-15', time: '', team: '연구지원', pinned: false, body: '개정 매뉴얼을 자료실에 올렸습니다. 연구비 집행·정산 시 최신본을 확인해 주세요.', link: 'https://www.deu.ac.kr/rnd/sub04_04.do?mode=view&articleNo=87802' },
       { id: 'n5', kind: '공지', title: '교외연구비관리지침 개정 알림(2025.08.01)', date: '2025-09-01', time: '', team: '연구지원', pinned: false, body: '교외연구비관리지침이 개정되었습니다. 첨부 개정본을 확인해 주세요.', link: 'https://www.deu.ac.kr/rnd/sub04_04.do?mode=view&articleNo=74378' },
       { id: 'n6', kind: '공지', title: '2026년 산업·연구보안 공모전 공고', date: '2026-09-11', time: '', team: '산학기획팀', pinned: false, body: '산업·연구보안 우수사례 공모. 산학협력단 공지사항 원문을 확인해 주세요.', link: 'https://www.deu.ac.kr/rnd/sub04_01.do' }
