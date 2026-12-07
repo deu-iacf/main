@@ -48,7 +48,7 @@ window.WEB_HUB_CONFIG = {
      Apps Script 웹 앱 주소(https://script.google.com/macros/s/..../exec).
      비워 두면 이 브라우저(localStorage)에만 저장됩니다.
      화면의 [드라이브 연결]에서 넣은 주소가 이 값보다 우선합니다. */
-  API_URL: '',
+  API_URL: 'https://script.google.com/macros/s/AKfycbzVrShHqTYh9LnP1Me0hN2owNSlLfychkpiub1O6uDNBBtvg6D3Q_96hiZGEmadSlB2SA/exec',
 
   /* ---------- 7) 호실 기본값 ----------
      운영 시간·안내 문구는 관리자 콘솔에서 바꾸면 그 값이 우선합니다.
