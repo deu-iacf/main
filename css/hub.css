@@ -1530,7 +1530,7 @@ details.help code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11
 .wbDate{margin:0 0 5px;font-size:11px;font-weight:800;letter-spacing:.05em;color:#9dc3ff}
 .wbTitle{margin:0;font-size:clamp(19px,2.2vw,24px);font-weight:800;letter-spacing:-.025em;line-height:1.2;color:#fff}
 .wbTitle span{color:#8bbcff;font-weight:700}
-.wbSub{margin:6px 0 0;font-size:12.6px;line-height:1.6;color:#c6d8f0;word-break:keep-all;max-width:64ch}
+.wbSub{margin:6px 0 0;font-size:12.6px;line-height:1.6;color:#c6d8f0;word-break:keep-all;max-width:84ch}
 .wbSub b{color:#fff}
 .wbActions{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:11px}
 .wb .btn.primary{background:#fff;border-color:#fff;color:#0b2447;box-shadow:0 8px 20px rgba(0,0,0,.18)}
