@@ -14,6 +14,7 @@ window.HubAuth = (function () {
 
   var session = null;
   var listeners = [];
+  var idToken = '';      /* 구글 로그인 때 받은 ID 토큰 — 저장하지 않고 이번 방문 동안만 씁니다 */
   var google = { state: 'idle', error: '' };   /* idle | loading | ready | failed */
 
   function cfg() {
@@ -107,7 +108,8 @@ window.HubAuth = (function () {
   function isSignedIn() { return !!session; }
   function isAdmin() { return !!session && session.role === 'admin'; }
 
-  function signIn(profile, via) {
+  function signIn(profile, via, token) {
+    if (token) idToken = String(token);
     var s = makeSession(profile, via);
     if (!s) {
       var ev = evaluate(profile && profile.email);
@@ -142,8 +144,11 @@ window.HubAuth = (function () {
 
   function signOut() {
     save(null);
+    idToken = '';
     notify();
   }
+
+  function googleIdToken() { return idToken; }
 
   function onChange(fn) {
     if (typeof fn === 'function') listeners.push(fn);
@@ -277,7 +282,7 @@ window.HubAuth = (function () {
             var t = resp && (resp.credential || (resp.clientId && resp.credential));
             var p = decodeJwt(t);
             if (!p || !p.email) { if (h.onFail) h.onFail(new Error('구글 계정 정보를 읽지 못했습니다.')); return; }
-            if (h.onProfile) h.onProfile({ email: p.email, name: p.name, picture: p.picture });
+            if (h.onProfile) h.onProfile({ email: p.email, name: p.name, picture: p.picture }, t);
           }
         });
         box.innerHTML = '';
@@ -320,6 +325,7 @@ window.HubAuth = (function () {
     signInWithPin: signInWithPin,
     signOut: signOut,
     onChange: onChange,
+    googleIdToken: googleIdToken,
     decodeJwt: decodeJwt,
     googleClientId: googleClientId,
     googleState: googleState,

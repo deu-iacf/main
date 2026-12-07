@@ -347,7 +347,7 @@ window.HubViews.projects = (function () {
         for (var i = 0; i < PROMPTS.length; i++) if (PROMPTS[i].id === id) item = PROMPTS[i];
         if (item) {
           U.copy(item.text).then(function (ok) {
-            U.toast(ok ? '프롬프트를 복사했습니다.' : '복사하지 못했습니다. 직접 선택해 주세요.');
+            U.toast(ok ? '프롬프트를 복사했습니다.' : '복사가 막혀 있습니다. 글자를 길게 눌러 선택해 복사해 주세요.');
           });
         }
       }

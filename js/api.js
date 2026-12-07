@@ -40,12 +40,15 @@ window.HubApi = (function () {
       if (!base) { reject(new Error('연결 주소가 없습니다.')); return; }
       if (!looksLikeUrl(base)) { reject(new Error('주소 형식이 올바르지 않습니다.')); return; }
 
+      var idToken = '';
+      try { idToken = (window.HubAuth && window.HubAuth.googleIdToken) ? window.HubAuth.googleIdToken() : ''; } catch (e) { idToken = ''; }
+
       var url = base, opt;
       if (payload) {
         opt = {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload),
+          body: JSON.stringify(idToken ? (function () { var o = {}; for (var k in payload) if (Object.prototype.hasOwnProperty.call(payload, k)) o[k] = payload[k]; o.idToken = idToken; return o; })() : payload),
           redirect: 'follow',
           cache: 'no-store'
         };
@@ -58,6 +61,7 @@ window.HubApi = (function () {
             parts.push(encodeURIComponent(k) + '=' + encodeURIComponent(params[k]));
           }
         }
+        if (idToken) parts.push('id_token=' + encodeURIComponent(idToken));
         url = url + sep + parts.join('&');
         opt = { method: 'GET', cache: 'no-store' };
       }

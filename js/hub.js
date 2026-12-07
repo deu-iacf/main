@@ -107,8 +107,8 @@
       if (note) note.textContent = '';
       if (box && !box.getAttribute('data-ready')) {
         var ok = A.renderGoogleButton(box, {
-          onProfile: function (p) {
-            var r = A.signIn(p, 'google');
+          onProfile: function (p, token) {
+            var r = A.signIn(p, 'google', token);
             if (r.ok) { closeLogin(); U.toast(r.session.name + '님, 환영합니다.'); }
             else loginError(r.message);
           },

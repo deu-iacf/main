@@ -50,6 +50,72 @@ var OCCUPY_STATUS = { 'pending': true, 'approved': true, 'blocked': true };
    자료 하나를 한 줄로 저장합니다. 칸 구성이 바뀌어도
    JSON 한 칸만 읽으면 되므로 예전 줄과 섞여도 안전합니다.
    --------------------------------------------------------- */
+/* ---------------------------------------------------------
+   로그인 확인 — 구글 ID 토큰 2단계 검증
+   ---------------------------------------------------------
+   브라우저가 로그인 때 받은 ID 토큰을 요청에 함께 보내면,
+   여기서 구글 tokeninfo 로 한 번 더 확인합니다.
+     · 토큰이 우리 클라이언트(aud)가 발급한 것인지
+     · 유효기간(exp)이 남았는지
+     · 메일이 허용 도메인(@g.deu.ac.kr 등)인지
+   설정 방법
+     1) 아래 GOOGLE_CLIENT_ID 에 허브 js/config.js 와 같은 값을 넣습니다.
+     2) REQUIRE_AUTH 를 true 로 바꿉니다. (기본 false = 기존처럼 동작)
+   --------------------------------------------------------- */
+var REQUIRE_AUTH = false;                         /* true 로 바꾸면 아래 검증을 강제합니다 */
+var GOOGLE_CLIENT_ID = '';                        /* 예: '1234567890-abc.apps.googleusercontent.com' */
+var ALLOWED_DOMAINS = ['g.deu.ac.kr', 'deu.ac.kr'];
+var ADMIN_EMAILS = ['jhwon@g.deu.ac.kr', 'jhwon@deu.ac.kr'];
+
+function verifyIdToken_(token) {
+  if (!token) return null;
+  var cache = null;
+  try { cache = CacheService.getScriptCache(); } catch (e) { cache = null; }
+  var ck = 'tok_' + token.slice(-40);
+  if (cache) {
+    var hit = cache.get(ck);
+    if (hit) { try { return JSON.parse(hit); } catch (e) {} }
+  }
+
+  var info = null;
+  try {
+    var res = UrlFetchApp.fetch(
+      'https://oauth2.googleapis.com/tokeninfo?id_token=' + encodeURIComponent(token),
+      { muteHttpExceptions: true }
+    );
+    if (res.getResponseCode() === 200) info = JSON.parse(res.getContentText());
+  } catch (e) { info = null; }
+  if (!info || !info.email) return null;
+  if (info.exp && Number(info.exp) * 1000 < new Date().getTime()) return null;
+  if (GOOGLE_CLIENT_ID && String(info.aud) !== String(GOOGLE_CLIENT_ID)) return null;
+
+  var email = String(info.email).toLowerCase();
+  var domain = email.indexOf('@') >= 0 ? email.split('@')[1] : '';
+  var allowed = false;
+  for (var i = 0; i < ALLOWED_DOMAINS.length; i++) {
+    if (domain === String(ALLOWED_DOMAINS[i]).toLowerCase()) allowed = true;
+  }
+  var admin = false;
+  for (var j = 0; j < ADMIN_EMAILS.length; j++) {
+    if (email === String(ADMIN_EMAILS[j]).toLowerCase()) { admin = true; allowed = true; }
+  }
+  if (!allowed) return null;
+
+  var out = { email: email, admin: admin };
+  if (cache) cache.put(ck, JSON.stringify(out), 300);
+  return out;
+}
+
+/* 요청에서 로그인 정보를 꺼내 확인한다. 필요하면 오류 응답을 돌려준다. */
+function checkAuth_(p, body, needAdmin) {
+  if (!REQUIRE_AUTH) return { ok: true, email: '', admin: false };
+  var token = (body && body.idToken) || (p && p.id_token) || '';
+  var who = verifyIdToken_(String(token));
+  if (!who) return { ok: false, error: '로그인이 필요합니다. 허브에서 구글 계정으로 다시 로그인해 주세요.' };
+  if (needAdmin && !who.admin) return { ok: false, error: '관리자만 할 수 있는 작업입니다.' };
+  return { ok: true, email: who.email, admin: who.admin };
+}
+
 var DATA_HEADERS = ['ID', '표시명', '내용(JSON)', '수정시각'];
 var DATA_SHEETS = {
   projects:    '공모_목록',
@@ -74,6 +140,8 @@ function doGet(e) {
     if (action === 'ping') {
       return json_({ ok: true, message: '연결 성공', time: nowIso_() });
     }
+    var auth0 = checkAuth_(p, null, false);
+    if (!auth0.ok) return json_({ ok: false, error: auth0.error });
     if (action === 'load') {
       return json_(loadApp_(p.app || 'roulette'));
     }
@@ -107,6 +175,11 @@ function doPost(e) {
   var app = String(body.app || 'roulette');
 
   try {
+    /* 관리자만 할 수 있는 작업 (예약 취소는 본인도 하므로 넣지 않습니다) */
+    var adminOnly = { deleteBooking: true, saveRoomConfig: true,
+                      deleteRecord: true, resetAll: true, clearWinners: true };
+    var auth = checkAuth_(null, body, adminOnly[action] === true);
+    if (!auth.ok) return json_({ ok: false, error: auth.error });
     /* ---------- 경품 룰렛 ---------- */
     if (action === 'saveState') {
       var stamp = saveState_(app, body.state);
