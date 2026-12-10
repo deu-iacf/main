@@ -9,7 +9,44 @@ window.HubViews.notices = (function () {
   var U = window.HubUI;
   var S = window.HubStore;
 
-  var state = { q: '' };
+  /* q : 검색어(화면 조건) — 새로고침해도 그대로 유지합니다.
+     busy : 조회 중, syncAt : 마지막 조회 시각, mode : cloud | local | offline */
+  var state = { q: '', busy: false, syncAt: '', mode: '' };
+
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function clock() {
+    var d = new Date();
+    return pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds());
+  }
+  /* 구글 시트(Apps Script)를 실제로 조회할 수 있는 상태인지 */
+  function cloudOn() {
+    try {
+      if (!window.HubApi || !window.HubApi.readUrl()) return false;
+      if (window.HubAuth && window.HubAuth.canUseCloud && !window.HubAuth.canUseCloud()) return false;
+      return true;
+    } catch (e) { return false; }
+  }
+  function spinner() { return '<span class="ntSpin" aria-hidden="true"></span>'; }
+
+  function syncLabel() {
+    if (state.busy) return '<span class="noticeSync busy" role="status">' + spinner() + '불러오는 중…</span>';
+    if (!state.syncAt) return '<span class="noticeSync local" role="status">기본 조회 전</span>';
+    if (state.mode === 'cloud') return '<span class="noticeSync cloud" role="status">☁️ 구글 시트에서 조회 · ' + U.esc(state.syncAt) + '</span>';
+    if (state.mode === 'offline') return '<span class="noticeSync error" role="status">⚠️ 시트에 연결하지 못해 브라우저 자료로 표시 · ' + U.esc(state.syncAt) + '</span>';
+    return '<span class="noticeSync local" role="status">💾 이 브라우저 자료로 조회 · ' + U.esc(state.syncAt) + '</span>';
+  }
+
+  function headHtml() {
+    return '<div class="pageHead noticeHead">' +
+      '<div class="noticeHeadMain">' +
+      '<p class="eyebrow">NOTICE</p><h1 class="pageTitle">공지·일정</h1>' +
+      '<p class="pageSub">산단 공통 공지, 마감 일정, 자주 묻는 질문을 모았습니다.</p></div>' +
+      '<div class="noticeHeadTools">' +
+      '<button class="btn sm ghost refreshBtn" type="button" data-refresh="1" title="지금 화면의 검색 조건 그대로 다시 조회합니다"' +
+      (state.busy ? ' disabled aria-busy="true"' : '') + '>' +
+      (state.busy ? spinner() + '불러오는 중…' : '<span class="ntIco" aria-hidden="true">🔄</span> 새로고침') +
+      '</button>' + syncLabel() + '</div></div>';
+  }
 
   function schedules() {
     return S.list('notices').filter(function (n) { return n.kind === '일정' && n.date; })
@@ -185,21 +222,74 @@ window.HubViews.notices = (function () {
   }
 
   var rootEl = null;
-  function rerender() { if (rootEl) render(rootEl); }
+  function rerender() { if (rootEl) paint(rootEl); }
 
-  function render(root) {
+  function paint(root) {
     rootEl = root;
     var admin = window.HubAuth.isAdmin();
-    root.innerHTML =
-      '<div class="pageHead"><p class="eyebrow">NOTICE</p><h1 class="pageTitle">공지·일정</h1>' +
-      '<p class="pageSub">산단 공통 공지, 마감 일정, 자주 묻는 질문을 모았습니다.</p></div>' +
-      scheduleHtml() + noticeHtml(admin) + faqHtml(admin);
+    root.innerHTML = headHtml() + scheduleHtml() + noticeHtml(admin) + faqHtml(admin);
+  }
+
+  /* 같은 조건(state.q 그대로)으로 자료를 다시 읽어 목록을 다시 그립니다.
+     구글 시트에 연결돼 있으면 최신 자료를 받아 오고,
+     연결이 없으면(체험 모드·비로그인) 이 브라우저 자료로 다시 조회합니다. */
+  function refresh(root, opts) {
+    opts = opts || {};
+    if (state.busy) return;
+    state.busy = true;
+    paint(root);
+    var started = Date.now();
+    var jobs = [];
+    if (cloudOn()) {
+      jobs.push(S.pullCloud('notices'));
+      jobs.push(S.pullCloud('faqs'));
+    }
+    Promise.all(jobs).then(function (res) {
+      var ok = false, failed = false;
+      for (var i = 0; i < res.length; i++) {
+        if (res[i] && res[i].ok) ok = true;
+        else if (res[i] && res[i].reason === 'error') failed = true;
+      }
+      state.mode = ok ? 'cloud' : (jobs.length && failed ? 'offline' : 'local');
+    }).catch(function () {
+      state.mode = jobs.length ? 'offline' : 'local';
+    }).then(function () {
+      var wait = 320 - (Date.now() - started);
+      setTimeout(function () {
+        state.busy = false;
+        state.syncAt = clock();
+        paint(root);
+        if (!opts.auto) {
+          var all = S.list('notices'), noti = 0, sch = 0;
+          for (var i = 0; i < all.length; i++) {
+            if (all[i].kind === '일정' && all[i].date) sch++; else noti++;
+          }
+          U.toast('같은 조건으로 다시 조회했습니다 · 공지 ' + noti + '건 · 일정 ' + sch + '건');
+        }
+      }, wait > 0 ? wait : 0);
+    });
+  }
+
+  /* 화면에 들어올 때 한 번 기본 조회 — 들어올 때마다 최신 상태로 맞춥니다. */
+  var syncTimer = null;
+  function autoQuery(root) {
+    if (syncTimer) clearTimeout(syncTimer);
+    syncTimer = setTimeout(function () {
+      syncTimer = null;
+      refresh(root, { auto: true });
+    }, 40);
+  }
+
+  function render(root) {
+    paint(root);
+    autoQuery(root);
   }
 
   function bind(root) {
     root.addEventListener('click', function (e) {
       var t = e.target;
       if (!t || !t.closest) return;
+      if (t.closest('[data-refresh]')) { refresh(root); return; }
       if (t.closest('[data-add="notice"]')) { addNotice(); return; }
       if (t.closest('[data-add="faq"]')) { addFaq(); return; }
       var ed = t.closest('[data-edit]');
@@ -216,7 +306,7 @@ window.HubViews.notices = (function () {
       if (el && el.getAttribute && el.getAttribute('data-search') === '1') {
         state.q = el.value;
         var pos = el.selectionStart;
-        render(root);
+        paint(root);
         var again = root.querySelector('[data-search="1"]');
         if (again) { again.focus(); try { again.setSelectionRange(pos, pos); } catch (err) {} }
       }

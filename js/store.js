@@ -190,14 +190,36 @@ window.HubStore = (function () {
     emit(coll);
   }
 
+  /* 시트 자료와 이 브라우저 자료를 id 로 맞춰 합칩니다.
+     같은 id 는 더 최근에 고친 쪽(updatedAt)을 쓰고,
+     시트에 아직 없는 브라우저 자료는 지우지 않고 남깁니다. */
+  function mergeCloud(coll, remote) {
+    var local = list(coll);
+    var byId = {}, out = [], seen = {}, i;
+    for (i = 0; i < local.length; i++) byId[local[i].id] = local[i];
+    for (i = 0; i < remote.length; i++) {
+      var rec = remote[i];
+      if (!rec || !rec.id || seen[rec.id]) continue;
+      seen[rec.id] = true;
+      var l = byId[rec.id];
+      if (l && String(l.updatedAt || '') > String(rec.updatedAt || '')) out.push(l);
+      else out.push(rec);
+    }
+    for (i = 0; i < local.length; i++) {
+      if (!seen[local[i].id]) out.push(local[i]);
+    }
+    return out;
+  }
+
   /* 드라이브에 올린 자료를 이 브라우저로 가져온다 */
   function pullCloud(coll) {
     if (!window.HubApi || !window.HubApi.readUrl()) return Promise.resolve({ ok: false, reason: 'nourl' });
     return window.HubApi.get('loadData', { collection: coll }, 14000).then(function (res) {
       if (res && res.ok && Array.isArray(res.records) && res.records.length) {
-        replaceAll(coll, res.records);
+        var merged = mergeCloud(coll, res.records);
+        replaceAll(coll, merged);
         emit(coll);
-        return { ok: true, count: res.records.length };
+        return { ok: true, count: res.records.length, total: merged.length };
       }
       return { ok: false, reason: 'empty' };
     }).catch(function (err) {
