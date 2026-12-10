@@ -1972,6 +1972,8 @@ details.help code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11
   display:inline-block;font-size:10px;font-weight:800;color:var(--brand-strong);
   background:var(--brand-soft);border-radius:6px;padding:1px 5px;margin-left:3px;white-space:nowrap;
 }
+/* .stepList span 규칙(display:block)보다 우선시켜 근거 칩이 글자 폭만 차지하게 한다 */
+.stepList .srcInline{display:inline-block;font-size:10px;width:auto;margin-left:4px}
 .flow{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
 .flowChip{
   display:inline-flex;flex-direction:column;gap:1px;padding:5px 9px;border-radius:9px;
