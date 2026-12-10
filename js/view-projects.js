@@ -117,7 +117,7 @@ window.HubViews.projects = (function () {
         '<div class="projTop">' +
         (p.cat ? '<span class="tag t-cat c-' + U.esc(p.cat) + '">' + U.esc(p.cat) + '</span>' : '') +
         (p.type ? '<span class="tag t-' + U.esc(p.type) + '">' + U.esc(p.type) + '</span>' : '<span class="tag">기관 미지정</span>') +
-        (p.deadline ? U.ddayChip(p.deadline) : '<span class="dday far">상시</span>') +
+        (p.deadline ? U.ddayChip(p.deadline) : (p.always ? '<span class="dday far">상시</span>' : '<span class="dday soon">마감 미확인</span>')) +
         '<span class="projAgency">' + U.esc(p.agency || '') + '</span></div>' +
         '<h3>' + U.esc(p.title) + '</h3>' +
         (p.note ? '<p class="projNote">' + U.esc(p.note) + '</p>' : '') +

@@ -410,6 +410,7 @@ window.WEB_HUB_CONFIG = {
         cat: '과제',
         type: '정부',
         deadline: '',
+        always: true,
         amount: '',
         link: 'https://www.iris.go.kr',
         note: '부처별 신규 공고가 매일 올라옵니다. 접수·기관 승인은 IRIS에서 처리합니다.'
@@ -421,6 +422,7 @@ window.WEB_HUB_CONFIG = {
         cat: '사업',
         type: '정부',
         deadline: '',
+        always: true,
         amount: '',
         link: 'https://www.bizinfo.go.kr',
         note: '산학협력·기업지원 공고를 지역·분야로 걸러 볼 수 있습니다. 아래 공고 상당수가 기업마당 원문 링크입니다.'
@@ -432,6 +434,7 @@ window.WEB_HUB_CONFIG = {
         cat: '과제',
         type: '교내',
         deadline: '',
+        always: true,
         amount: '',
         link: 'https://www.deu.ac.kr/rnd/sub04_02.do',
         note: '산학기획팀이 접수·공유하는 교외과제 공모 원문. 교내 공지가 가장 먼저 올라오는 곳입니다.'
