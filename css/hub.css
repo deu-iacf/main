@@ -1842,3 +1842,151 @@ details.help code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11
   .noticeHeadTools{width:100%;flex-direction:row;align-items:center;justify-content:space-between}
   .noticeSync{white-space:normal;justify-content:flex-end;text-align:right;line-height:1.4}
 }
+
+/* =========================================================
+   연구과제 도우미 (2026-12-10 개편) — 공모 갱신 바 · 기준표 · 비목 카드 · 단계 안내
+   ========================================================= */
+
+/* ---------- 공모 목록 : 갱신 기준 바 ---------- */
+.projBar{
+  background:linear-gradient(135deg, rgba(var(--brand-rgb),.10), transparent 70%), var(--surface);
+  border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm);
+  padding:14px 16px;margin:0 0 14px;
+}
+.projBarTop{display:flex;align-items:flex-start;gap:10px}
+.projBarIcon{
+  flex:0 0 auto;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;
+  background:var(--brand-soft);border:1px solid rgba(var(--brand-rgb),.22);font-size:16px;
+}
+.projBarTop b{display:block;font-size:14px;font-weight:800;letter-spacing:-.01em}
+.projBarTop i{display:block;font-style:normal;font-size:11.3px;color:var(--ink-3);font-weight:600;margin-top:2px;line-height:1.5}
+.projStats{display:flex;gap:6px;flex-wrap:wrap;margin:11px 0 0}
+.projStats span{
+  display:inline-flex;align-items:baseline;gap:4px;font-size:11px;font-weight:700;color:var(--ink-3);
+  background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:4px 10px;
+}
+.projStats b{font-size:13px;font-weight:800;color:var(--ink);letter-spacing:-.01em}
+.projStats .hot{background:var(--bad-soft);border-color:rgba(179,38,30,.22);color:var(--bad)}
+.projStats .hot b{color:var(--bad)}
+.projStats .soon{background:var(--warn-soft);border-color:rgba(154,91,0,.2);color:var(--warn)}
+.projStats .soon b{color:var(--warn)}
+.projBarNote{margin:10px 0 0;font-size:11.3px;line-height:1.6;color:var(--ink-3);word-break:keep-all}
+
+/* ---------- 공통 : 근거 칩 ---------- */
+.srcChip{
+  flex:0 0 auto;font-size:10.5px;font-weight:800;letter-spacing:.01em;
+  color:var(--brand-strong);background:var(--brand-soft);
+  border:1px solid rgba(var(--brand-rgb),.2);border-radius:999px;padding:3px 8px;white-space:nowrap;
+}
+
+/* ---------- 계산기 아래 : 참여율·단가 기준표 ---------- */
+.rateSection{margin:22px 0 14px}
+.rateSectionHead{margin:0 0 12px}
+.rateSectionHead h2{margin:0;font-size:16px;font-weight:800;letter-spacing:-.01em}
+.rateSectionHead p{margin:5px 0 0;font-size:12px;line-height:1.6;color:var(--ink-3);word-break:keep-all}
+.rateGrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr))}
+.rateCard{padding:14px 15px;display:flex;flex-direction:column;gap:9px}
+.rateHead{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.rateHead h4{margin:0;font-size:13.5px;font-weight:800;letter-spacing:-.01em}
+.rateTable{width:100%;border-collapse:collapse;font-size:11.8px;line-height:1.5}
+.rateTable th,.rateTable td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.rateTable thead th{
+  font-size:10.5px;font-weight:800;color:var(--ink-3);letter-spacing:.02em;text-transform:uppercase;
+  background:var(--surface-2);border-bottom:1px solid var(--line-strong);
+}
+.rateTable tbody th{font-weight:700;color:var(--ink-2);width:38%;word-break:keep-all}
+.rateTable tbody td{color:var(--ink);word-break:keep-all}
+.rateTable tr:last-child th,.rateTable tr:last-child td{border-bottom:0}
+.rateNote{margin:0;font-size:11px;line-height:1.6;color:var(--ink-3);word-break:keep-all}
+
+/* ---------- 집행·정산 기준 ---------- */
+.stdBar{
+  background:linear-gradient(135deg, rgba(var(--brand-rgb),.09), transparent 68%), var(--surface);
+  border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm);
+  padding:14px 16px;margin:0 0 14px;
+}
+.stdBarTop{display:flex;align-items:flex-start;gap:10px}
+.stdBarTop > span{
+  flex:0 0 auto;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;
+  background:var(--brand-soft);border:1px solid rgba(var(--brand-rgb),.22);font-size:16px;
+}
+.stdBarTop b{display:block;font-size:14px;font-weight:800;letter-spacing:-.01em}
+.stdBarTop i{display:block;font-style:normal;font-size:11.3px;color:var(--ink-3);font-weight:600;margin-top:2px;line-height:1.5}
+.stdBarNote{margin:10px 0 0;font-size:11.3px;line-height:1.6;color:var(--ink-2);word-break:keep-all}
+.stdGrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr))}
+.stdCard{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow-sm);padding:15px 16px;display:flex;flex-direction:column;gap:9px;
+}
+.stdHead{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.stdHead h3{margin:0;font-size:13.8px;font-weight:800;letter-spacing:-.01em;flex:1 1 140px;min-width:0;word-break:keep-all}
+.stdGrp{
+  font-size:10.3px;font-weight:800;letter-spacing:.01em;color:var(--ink-2);
+  background:var(--surface-2);border:1px solid var(--line-strong);border-radius:999px;padding:3px 8px;white-space:nowrap;
+}
+.stdPurpose{margin:0;font-size:11.8px;line-height:1.6;color:var(--ink-2);word-break:keep-all}
+.stdList{margin:0;padding:0 0 0 16px;font-size:11.8px;line-height:1.65;color:var(--ink);word-break:keep-all}
+.stdList li{margin:0 0 4px}
+.stdList li:last-child{margin-bottom:0}
+.stdList b{color:var(--brand-strong)}
+.stdFoot{display:flex;flex-direction:column;gap:8px;margin-top:2px}
+.stdDocs{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:9px 11px}
+.stdDocs b{display:block;font-size:10.8px;font-weight:800;color:var(--ink-3);letter-spacing:.02em;margin-bottom:3px}
+.stdDocs p{margin:0;font-size:11.3px;line-height:1.6;color:var(--ink-2);word-break:keep-all}
+.stdDeny{background:var(--bad-soft);border:1px solid rgba(179,38,30,.22);border-radius:12px;padding:9px 11px}
+.stdDeny b{display:block;font-size:10.8px;font-weight:800;color:var(--bad);letter-spacing:.02em;margin-bottom:4px}
+.stdDeny ul{margin:0;padding:0 0 0 15px;font-size:11.3px;line-height:1.6;color:var(--ink-2);word-break:keep-all}
+.stdDeny li{margin:0 0 3px}
+.stdDeny li:last-child{margin-bottom:0}
+
+/* ---------- 협약·변경·정산 : 단계 안내 ---------- */
+.stepStrip{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+.stepStrip span{
+  font-size:11.2px;font-weight:700;color:var(--ink-2);background:var(--surface);
+  border:1px solid var(--line);border-radius:999px;padding:5px 11px;
+}
+.stepStrip b{color:var(--brand-strong);font-weight:800;margin-right:2px}
+.stepWrap{display:flex;flex-direction:column;gap:12px}
+.stepCard{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm);overflow:hidden}
+.stepTop{display:flex;align-items:flex-start;gap:11px;padding:14px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.stepNo{
+  flex:0 0 auto;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;
+  background:var(--navy);color:#fff;font-size:13px;font-weight:800;
+}
+.stepTitle{flex:1 1 200px;min-width:0}
+.stepTitle h3{margin:0;font-size:14.5px;font-weight:800;letter-spacing:-.01em}
+.stepTitle p{margin:2px 0 0;font-size:11.5px;color:var(--ink-3);font-weight:600;line-height:1.5}
+.stepTags{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-left:auto}
+.stepDday{
+  font-size:10.8px;font-weight:800;color:var(--warn);background:var(--warn-soft);
+  border:1px solid rgba(154,91,0,.22);border-radius:999px;padding:3px 9px;white-space:nowrap;
+}
+.stepBody{display:grid;gap:14px;grid-template-columns:1.05fr 1fr 1.15fr;padding:14px 16px 16px}
+.stepCol{min-width:0}
+.stepCol > b{display:block;font-size:10.8px;font-weight:800;color:var(--ink-3);letter-spacing:.02em;margin-bottom:6px}
+.stepList{margin:0;padding:0 0 0 15px;font-size:11.6px;line-height:1.6;color:var(--ink);word-break:keep-all}
+.stepList li{margin:0 0 4px}
+.stepList li:last-child{margin-bottom:0}
+.stepList.caution li{color:var(--ink-2)}
+.srcInline{
+  display:inline-block;font-size:10px;font-weight:800;color:var(--brand-strong);
+  background:var(--brand-soft);border-radius:6px;padding:1px 5px;margin-left:3px;white-space:nowrap;
+}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+.flowChip{
+  display:inline-flex;flex-direction:column;gap:1px;padding:5px 9px;border-radius:9px;
+  background:var(--surface-2);border:1px solid var(--line-strong);min-width:0;
+}
+.flowChip b{font-size:11.3px;font-weight:800;color:var(--ink)}
+.flowChip i{font-style:normal;font-size:10px;color:var(--ink-3);font-weight:600}
+.flowArrow{color:var(--ink-3);font-size:11px;font-weight:800}
+@media (max-width:900px){
+  .stepBody{grid-template-columns:1fr 1fr}
+  .stepBody .stepCol:last-child{grid-column:1/-1}
+}
+@media (max-width:620px){
+  .stepBody{grid-template-columns:1fr}
+  .stepBody .stepCol:last-child{grid-column:auto}
+  .stepTags{margin-left:0;width:100%}
+  .projStats span{font-size:10.6px}
+}

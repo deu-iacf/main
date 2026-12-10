@@ -1,5 +1,10 @@
 /* =========================================================
-   연구과제 도우미 — 공모 목록 · 간이 계산기 · 체크리스트 · AI 프롬프트
+   연구과제 도우미 — 공모 목록 · 간이 계산기 · 집행·정산 기준 · 협약·변경·정산
+   ---------------------------------------------------------
+   · 공모 목록 : config.js SEED.projects (아침 스캔에서 확인된 실제 공고)
+   · 간이 계산기 : 간접비(「연구비관리규정」 별표1) + 인건비 + 참여율·단가 기준표
+   · 집행·정산 기준 : 「연구비관리세부지침」 별표1~5 + 「연구비관리규정」 비목별 기준
+   · 협약·변경·정산 : 규정 제7~26조 단계별 서류·결재선·기한
    ========================================================= */
 window.HubViews = window.HubViews || {};
 
@@ -9,70 +14,20 @@ window.HubViews.projects = (function () {
   var U = window.HubUI;
   var S = window.HubStore;
 
-  var state = { tab: 'list', cat: 'all', type: 'all', soon: false, q: '' };
+  var state = {
+    tab: 'list',
+    cat: 'all', type: 'all', soon: false, q: '',
+    stdCat: 'all', stdQ: '', stdDeny: false
+  };
 
   var CATS = ['과제', '사업', '채용', '입찰'];          /* 무엇을 뽑는 공고인가 */
   var TYPES = ['정부', '지자체', '교내', '민간'];       /* 누가 내는 공고인가 */
 
-  var STAGES = [
-    {
-      id: 'st1', name: '1단계 · 공고 확인', desc: '공고문·FAQ 원문을 읽고 자격·평가 기준을 정리합니다.',
-      items: ['공고문·FAQ 원문 저장', '신청 자격(기관·연구자) 확인', '평가 지표·배점 확인', '접수 마감·발표 일정 캘린더 등록']
-    },
-    {
-      id: 'st2', name: '2단계 · 연구계획서', desc: '연구목표·추진체계·성과지표를 공고 평가 기준에 맞춥니다.',
-      items: ['연구목표·필요성 1장 요약', '추진체계·역할 분담표', '정량 성과지표 초안', '기존 수행과제와 중복 검토']
-    },
-    {
-      id: 'st3', name: '3단계 · 산단 사전검토', desc: '산학기획팀과 예산·간접비·참여율을 먼저 맞춥니다.',
-      items: ['예산표(직접비·간접비) 작성', '참여연구자 참여율 확인', '기관 부담금·대응자금 확보 확인', '산학기획팀 사전검토 요청']
-    },
-    {
-      id: 'st4', name: '4단계 · 온라인 접수', desc: 'IRIS 등 접수 시스템에서 제출하고 접수증을 보관합니다.',
-      items: ['기관 인증서로 접수', '첨부파일 용량·형식 점검', '접수증·제출본 PDF 보관', '마감 전 최종 제출 확인']
-    },
-    {
-      id: 'st5', name: '5단계 · 선정 후', desc: '협약·연구비 카드·계좌 설정까지 마무리합니다.',
-      items: ['협약서 검토·날인', '연구비 계좌·카드 개설', '과제 착수보고 준비', '연구노트·증빙 보관 체계 정리']
-    }
-  ];
+  function info() { return (window.WEB_HUB_CONFIG || {}).PROJECT_INFO || {}; }
 
-  var PROMPTS = [
-    {
-      id: 'pr1', name: '공고문 3줄 요약 + 체크포인트',
-      text: '다음 공고문을 읽고 (1) 사업 목적, (2) 신청 자격과 지원 규모, (3) 평가 기준과 마감 일정을 표로 정리해 줘. ' +
-        '그리고 우리 산학협력단이 준비해야 할 서류를 체크리스트로 뽑아 줘. 확인되지 않은 내용은 "공고문에 없음"이라고 표시해 줘.\n\n[공고문 붙여넣기]'
-    },
-    {
-      id: 'pr2', name: '연구계획서 초안 뼈대',
-      text: '아래 과제 개요로 평가위원이 보는 순서대로 연구계획서 뼈대를 만들어 줘. ' +
-        '① 필요성·목표 ② 추진 내용·방법 ③ 추진체계와 역할 ④ 성과지표(정량) ⑤ 일정 ⑥ 예산 개요 순서로, 각 항목 5줄 이내로 써 줘. ' +
-        '근거 없는 수치는 넣지 말고 [확인 필요]로 표시해 줘.\n\n[과제 개요]'
-    },
-    {
-      id: 'pr3', name: '예산·참여율 검토',
-      text: '아래 예산표를 검토해 줘. 인건비(참여율×기간), 직접비 합계, 간접비(직접비×간접비율), 총액을 다시 계산하고, ' +
-        '참여율 상한·간접비율·기관부담금이 공고문 기준에 맞는지 점검해 줘. 틀린 칸과 이유를 표로 알려 줘.\n\n[예산표]'
-    },
-    {
-      id: 'pr4', name: '정산 점검 체크리스트',
-      text: '이번 과제의 연구비 집행 내역을 정산 관점에서 점검해 줘. 증빙 누락, 기준 초과, 기간 외 집행, 목적 외 사용 가능성이 있는 항목을 ' +
-        '표로 뽑고, 각 항목에 보완 서류를 적어 줘. 규정 근거가 불확실하면 "규정 확인 필요"로 표시해 줘.\n\n[집행 내역]'
-    }
-  ];
-
-  function chkKey(stageId, idx) { return 'hub:chk:' + stageId + ':' + idx; }
-  function chkGet(stageId, idx) {
-    try { return localStorage.getItem(chkKey(stageId, idx)) === '1'; } catch (e) { return false; }
-  }
-  function chkSet(stageId, idx, on) {
-    try {
-      if (on) localStorage.setItem(chkKey(stageId, idx), '1');
-      else localStorage.removeItem(chkKey(stageId, idx));
-    } catch (e) {}
-  }
-
-  /* ---------------- 공모 목록 ---------------- */
+  /* =========================================================
+     1) 공모 목록
+     ========================================================= */
   function filtered() {
     var q = state.q.trim().toLowerCase();
     return S.list('projects').filter(function (p) {
@@ -83,7 +38,7 @@ window.HubViews.projects = (function () {
         if (!(n != null && n >= 0 && n <= 14)) return false;
       }
       if (q) {
-        var hay = (p.title + ' ' + p.agency + ' ' + (p.note || '')).toLowerCase();
+        var hay = (p.title + ' ' + p.agency + ' ' + (p.note || '') + ' ' + (p.amount || '')).toLowerCase();
         if (hay.indexOf(q) < 0) return false;
       }
       return true;
@@ -98,22 +53,58 @@ window.HubViews.projects = (function () {
     });
   }
 
+  function chipsHtml(items, active, attr) {
+    return items.map(function (c) {
+      return '<button type="button" class="fChip mini' + (c.key === active ? ' on' : '') + '" data-' +
+        attr + '="' + U.esc(c.key) + '">' + U.esc(c.label) +
+        (c.count != null ? '<i>' + c.count + '</i>' : '') + '</button>';
+    }).join('');
+  }
+
+  function projectBar(all) {
+    var i = info();
+    var urgent = all.filter(function (p) {
+      var n = S.dday(p.deadline);
+      return n != null && n >= 0 && n <= 1;
+    }).length;
+    var week = all.filter(function (p) {
+      var n = S.dday(p.deadline);
+      return n != null && n >= 0 && n <= 7;
+    }).length;
+    var open = all.filter(function (p) {
+      var n = S.dday(p.deadline);
+      return n == null || n >= 0;
+    }).length;
+    return '<section class="projBar">' +
+      '<div class="projBarTop">' +
+      '<span class="projBarIcon" aria-hidden="true">📡</span>' +
+      '<div><b>마지막 갱신 ' + U.esc(i.label || i.updated || '—') + '</b>' +
+      '<i>' + U.esc(i.updated || '') + ' 수집 · ' + U.esc(i.source || '') + '</i></div>' +
+      '</div>' +
+      '<div class="projStats">' +
+      '<span><b>' + all.length + '</b>건 전체</span>' +
+      '<span class="hot"><b>' + urgent + '</b>건 D-0~D-1</span>' +
+      '<span class="soon"><b>' + week + '</b>건 7일 내</span>' +
+      '<span><b>' + open + '</b>건 접수 중</span>' +
+      '</div>' +
+      (i.note ? '<p class="projBarNote">' + U.esc(i.note) + ' D-day는 오늘 날짜로 자동 계산됩니다.</p>' : '') +
+      '</section>';
+  }
+
   function listHtml(admin) {
     var list = filtered();
     var all = S.list('projects');
 
     var catChips = [{ key: 'all', label: '유형 전체', count: all.length }];
-    for (var c = 0; c < CATS.length; c++) {
-      (function (cat) {
-        catChips.push({ key: cat, label: cat, count: all.filter(function (p) { return p.cat === cat; }).length });
-      })(CATS[c]);
-    }
+    CATS.forEach(function (cat) {
+      var n = all.filter(function (p) { return p.cat === cat; }).length;
+      if (n) catChips.push({ key: cat, label: cat, count: n });
+    });
     var typeChips = [{ key: 'all', label: '기관 전체', count: all.length }];
-    for (var t = 0; t < TYPES.length; t++) {
-      (function (type) {
-        typeChips.push({ key: type, label: type, count: all.filter(function (p) { return p.type === type; }).length });
-      })(TYPES[t]);
-    }
+    TYPES.forEach(function (type) {
+      var n = all.filter(function (p) { return p.type === type; }).length;
+      if (n) typeChips.push({ key: type, label: type, count: n });
+    });
 
     var rows = [];
     for (var j = 0; j < list.length; j++) {
@@ -144,25 +135,20 @@ window.HubViews.projects = (function () {
     }
     if (!rows.length) rows.push(U.empty('🔎', '조건에 맞는 공고가 없습니다', '유형·기관 필터를 풀거나 검색어를 줄여 보세요.'));
 
-    var filterHtml = U.filterBar(catChips, state.cat, state.q, '공고·기관 검색',
-      '<div class="subFilters typeRow">' + typeChips.map(function (c) {
-        return '<button type="button" class="fChip mini' + (c.key === state.type ? ' on' : '') + '" data-type="' + U.esc(c.key) + '">' +
-          U.esc(c.label) + (c.count != null ? '<i>' + c.count + '</i>' : '') + '</button>';
-      }).join('') +
+    var filterHtml = U.filterBar(catChips, state.cat, state.q, '공고명·기관·규모 검색',
+      '<div class="subFilters typeRow">' + chipsHtml(typeChips, state.type, 'type') +
       '<span class="spacer"></span>' +
       '<button type="button" class="fChip mini' + (state.soon ? ' on' : '') + '" data-soon="1">⏰ 마감 14일 이내</button>' +
       (admin ? '<button class="btn sm primary" type="button" data-add="project">+ 공고 등록</button>' : '') +
       '</div>');
 
-    return U.banner('note', '공고는 <b>유형(과제·사업·채용·입찰)</b>과 <b>기관(정부·지자체·교내·민간)</b> 두 가지로 나눠 두었습니다. ' +
-      '마감일이 확인된 원문만 날짜를 넣고, 상시 공고는 원문 사이트 링크로 연결합니다.') +
-      filterHtml +
+    return projectBar(all) + filterHtml +
       '<div class="projList">' + rows.join('') + '</div>';
   }
 
-  /* ---------------- 계산기 ----------------
-     간접비는 동의대학교 「연구비관리규정」 제19조 [별표 1] 간접비 계상 기준의
-     네 가지 경우를 그대로 따릅니다. (downloads/deu-6-0-3-연구비관리규정.hwp)
+  /* =========================================================
+     2) 간이 계산기 — 간접비 + 인건비
+     간접비는 동의대학교 「연구비관리규정」 제19조 [별표 1] 네 가지 경우를 그대로 따릅니다.
      ① 국가연구개발사업·중앙정부기관 지원 : 고시 비율
      ② 별도 규정(지침)이 있는 과제 : 해당 규정 적용
      ③ 그 외 국가(지자체) 계약 : 일반관리비(직접비의 6%) + 이윤(일반관리비 포함 10%)
@@ -236,7 +222,7 @@ window.HubViews.projects = (function () {
       '    <div class="fld"><label for="calcRate">참여율(%)</label><input id="calcRate" type="number" min="0" max="100" step="1" value="30" inputmode="numeric"></div>',
       '    <div class="fld"><label for="calcMonths">기간(개월)</label><input id="calcMonths" type="number" min="1" max="60" step="1" value="12" inputmode="numeric"></div>',
       '    <div class="calcOut"><span>인건비 합계</span><b id="outLabor">—</b></div>',
-      '    <p class="calcHint">경비(연구활동비·재료·시설비)는 간접비 카드에서 입력합니다. 참여율 상한과 단가는 공고문·규정을 확인하세요.</p>',
+      '    <p class="calcHint">경비(연구활동비·재료·시설비)는 간접비 카드에서 입력합니다. 참여율 상한과 학생인건비 단가는 아래 기준표를 보세요.</p>',
       '  </section>',
       '</div>',
       '<section class="card calcTotal">',
@@ -244,8 +230,91 @@ window.HubViews.projects = (function () {
       '  <div><span>간접비</span><b id="outIndirect2">—</b><i class="calcSub" id="outIndirectSub">—</i></div>',
       '  <div class="grand"><span>총 연구개발비</span><b id="outTotal">—</b></div>',
       '</section>',
+      rateHtml(),
       U.banner('warn', '이 계산기는 <b>견적용 간이 계산</b>입니다. 실제 인건비 단가·참여율 상한·간접비율·기관부담금은 공고문과 「연구비관리규정」 [별표 1]에 따르므로, 접수 전 산학기획팀 사전검토를 받으세요.')
     ].join('\n');
+  }
+
+  /* ---------- 참여율·단가 기준표 (「연구비관리세부지침」 별표 1~3) ---------- */
+  function rateTable(head, rows, note) {
+    var th = head.map(function (h) { return '<th>' + U.esc(h) + '</th>'; }).join('');
+    var tr = rows.map(function (r) {
+      return '<tr>' + r.map(function (c, i) {
+        return (i === 0 ? '<th scope="row">' : '<td>') + c + (i === 0 ? '</th>' : '</td>');
+      }).join('') + '</tr>';
+    }).join('');
+    return '<table class="rateTable"><thead><tr>' + th + '</tr></thead><tbody>' + tr + '</tbody></table>' +
+      (note ? '<p class="rateNote">' + note + '</p>' : '');
+  }
+
+  function rateCard(title, src, body) {
+    return '<article class="card rateCard">' +
+      '<div class="rateHead"><h4>' + U.esc(title) + '</h4><span class="srcChip">' + U.esc(src) + '</span></div>' +
+      body + '</article>';
+  }
+
+  function rateHtml() {
+    var student = rateTable(['구분', '월 단가'], [
+      ['대학원 박사과정', '<b>월 300만원</b>'],
+      ['대학원 석사과정', '<b>월 220만원</b>'],
+      ['학부생', '<b>월 130만원</b>']
+    ], '학생인건비 현금 = 월 단가 × 참여개월수 × 인건비계상률. 정규 수업에 지장을 주지 않는 범위에서 계상합니다.');
+
+    var labor = rateTable(['항목', '기준'], [
+      ['인건비계상률 상한', '<b>월 단위 100% 이하</b> (4대보험 기관부담금·퇴직급여충당금은 제외)'],
+      ['내부인건비', '전년도 연말정산 급여총액 ÷ 12 × 참여기간 × 참여율'],
+      ['외부인건비', '원 소속기관장 확인서 제출 시 인정 · 소속기관 급여기준 산정 · <b>중복 지급 불가</b>'],
+      ['총 인건비 구성', '급여액 + 4대보험 기관부담금 + 퇴직급여충당금'],
+      ['학술연구용역 단가', '매년 중앙부처 고시 학술연구용역 인건비 지급단가']
+    ], '인건비계상률 = 해당월 연구과제 인건비 ÷ 해당 인력 월급여.');
+
+    var caps = rateTable(['항목', '한도'], [
+      ['연구수당', '참여연구자 2명 이상이면 <b>1인당 70% 초과 지급 불가</b> (연구책임자 1인만 참여 시 100%)'],
+      ['연구수당 기여도', '참여연구원 기여도 합계 100 · 지급액 = 연구수당 총액 × 기여도'],
+      ['위탁연구개발비', '직접비에서 위탁비를 뺀 금액의 <b>40% 초과 불가</b> (지원기관장 사전 승인 시 예외)'],
+      ['회의비', '사전 내부(전자)결재 + 외부인 1인 이상 포함 + <b>1인 5만원 이내</b> · 소속만 참여하는 회의는 식대 불가'],
+      ['초과근무 식대', '부득이한 사유 시 <b>1인 2만원 이내</b>'],
+      ['회의수당', '기본 20만원/일 · 초과 5만원 (3시간 이상 시 1일 1회)']
+    ], '지원기관 별도 규정이 있으면 그 규정이 우선합니다(인문사회연구소 지원사업은 외부인 없이 회의비 집행 가능).');
+
+    var travel = rateTable(['구분', '기준'], [
+      ['국내 출장여비', '우리 대학 출장여비 지급기준 · <b>학생연구원은 연구원 기준</b>'],
+      ['관내 출장', '연구출장복명서 필요 (교통증빙 생략)'],
+      ['관외 출장', '연구출장복명서 + 왕복 교통증빙 필요'],
+      ['공통', '출장 종료 즉시 연구출장보고서·복명서 제출 (시내출장 포함)'],
+      ['국외 출장', '심의신청서 + 부실학회 체크리스트(국가R&D) · 탑승권·왕복 운임 카드전표·숙박 인보이스']
+    ], '세부 단가(km당·일당)는 지침에 없어 대학 출장여비 지급기준과 공고를 따릅니다 — <b>공고·지침 확인</b>.');
+
+    var lecture = rateTable(['등급', '1시간 상한', '일 최대'], [
+      ['1등급 (기관장·저명인사)', '50만원', '100만원'],
+      ['2등급 (책임급)', '40만원', '80만원'],
+      ['3등급 (선임급)', '30만원', '60만원'],
+      ['4등급 (원급 이하·내부강사·기타)', '20만원', '40만원'],
+      ['국외 1등급', '$1,000', '$2,000'],
+      ['국외 2등급', '$700', '$1,400'],
+      ['국외 3등급', '$500', '$1,000']
+    ], '강의·자문·심사료 공통. 부정청탁금지법 적용 대상자는 1시간을 넘겨도 1시간 상한의 150%를 넘을 수 없습니다.');
+
+    var writings = rateTable(['세목', '기준'], [
+      ['원고료 (국문·외국어)', 'A4 1장 5만원 이하 (200자 원고지 4매)'],
+      ['원고료 (PPT)', '1매 2만 5,000원 이하 (슬라이드 2장)'],
+      ['번역료', '외국어→한국어 A4 1장 3만원 · 한국어→외국어 5만원 이하'],
+      ['교정료', '한국어 A4 1장 3,000원 · 외국어 6,000원 이하'],
+      ['통역료', '수행통역 1인 1일 1시간 10만원 (초과 시간당 10만원 가산) · 국제회의 통역 10만원'],
+      ['속기료', '기본 시간당 30만원 · 녹음재생 35만원 · 전문분야·외국어 40만원']
+    ], '표지·목차·참고문헌은 원고료 매수에서 제외합니다.');
+
+    return '<section class="rateSection">' +
+      '<div class="rateSectionHead"><h2>참여율 · 인건비 · 여비 단가 기준표</h2>' +
+      '<p>「연구비관리세부지침」(2025.08.01 시행) 별표 1~3의 동의대학교 기준입니다. 지침에 없는 수치는 <b>공고·지침 확인</b>으로 표시했습니다.</p></div>' +
+      '<div class="rateGrid">' +
+      rateCard('학생인건비 월 단가', '별표 1', student) +
+      rateCard('인건비 계상 기준', '별표 1', labor) +
+      rateCard('수당 · 위탁 · 회의 한도', '별표 1', caps) +
+      rateCard('국내외 여비', '별표 1 · 별표 5', travel) +
+      rateCard('강의 · 자문 · 심사료 상한', '별표 2 · 별표 3', lecture) +
+      rateCard('원고 · 번역 · 통역 · 속기 단가', '별표 3', writings) +
+      '</div></section>';
   }
 
   function readCalc(root) {
@@ -341,46 +410,467 @@ window.HubViews.projects = (function () {
     if (ne) { ne.hidden = !note; ne.textContent = note; }
   }
 
-  /* ---------------- 체크리스트 ---------------- */
-  function checkHtml() {
-    var total = 0, done = 0;
-    var sections = [];
-    for (var i = 0; i < STAGES.length; i++) {
-      var st = STAGES[i];
-      var rows = [];
-      for (var j = 0; j < st.items.length; j++) {
-        var on = chkGet(st.id, j);
-        total++;
-        if (on) done++;
-        rows.push('<label class="checkItem' + (on ? ' on' : '') + '">' +
-          '<input type="checkbox" data-chk="' + st.id + ':' + j + '"' + (on ? ' checked' : '') + '>' +
-          '<span>' + U.esc(st.items[j]) + '</span></label>');
-      }
-      sections.push('<section class="card checkCard">' +
-        '<div class="checkHead"><h3>' + U.esc(st.name) + '</h3><p>' + U.esc(st.desc) + '</p></div>' +
-        '<div class="checkList">' + rows.join('') + '</div></section>');
+  /* =========================================================
+     3) 집행·정산 기준 — 「연구비관리세부지침」 별표 1~5 + 「연구비관리규정」
+     ---------------------------------------------------------
+     · rules = 사용기준, docs = 지출요구서 증빙(별표 5),
+       deny = 규정·지침에 명시된 제한·회수 사유에서 확인되는 불인정·주의 사례
+     ========================================================= */
+  var BUDGET = [
+    {
+      id: 'b-labor', grp: '인건비', title: '인건비 (내부·외부)',
+      src: '지침 별표1 · 규정 제12조',
+      purpose: '연구에 직접 참여하는 연구원에게 지급하는 인건비. 내부인건비(우리 대학 재직)와 외부인건비(타기관 재직)로 나눕니다.',
+      rules: [
+        '총 인건비 = 급여액 + 4대보험 기관부담금 + 퇴직급여충당금',
+        '인건비계상률 = 해당월 연구과제 인건비 ÷ 해당 인력 월급여 · <b>월 단위 100% 이하</b> (4대보험·퇴직충당금 제외)',
+        '우리 대학 재직자 = 전년도 연말정산 급여총액 ÷ 12 × 참여기간 × 참여율',
+        '타기관 재직자 = 원 소속기관장 확인서를 제출한 경우만 인정, 소속기관 급여기준으로 산정(중복 지급 불가)',
+        '학술연구용역 기준단가 적용 시 매년 중앙부처 고시 인건비 지급단가를 따름'
+      ],
+      docs: '지출요구서 · 인건비 계상서식(엑셀 출력물) · 인사발령공문(신규임용·면직) · 인건비 재원 관련 공문(해당 시)',
+      deny: [
+        '참여율을 월 100%를 넘겨 계상 (별표 1)',
+        '타기관 연구원을 기관장 확인서·소속기관 급여기준 없이 계상하거나 중복 지급 (별표 1)',
+        '인사발령공문 없이 신규·면직 인건비를 청구 (별표 5)',
+        '허위·부당 청구는 지급 중지·회수 대상 (규정 제15조)'
+      ]
+    },
+    {
+      id: 'b-student', grp: '학생인건비', title: '학생인건비',
+      src: '지침 별표1',
+      purpose: '연구에 직접 참여하는 학생연구원(박사후연구원·리서치펠로우 포함)에게 지급하는 인건비.',
+      rules: [
+        '박사과정 <b>월 300만원</b> × 참여개월수 × 인건비계상률',
+        '석사과정 <b>월 220만원</b> × 참여개월수 × 인건비계상률',
+        '학부생 <b>월 130만원</b> × 참여개월수 × 인건비계상률',
+        '정규 수업에 지장을 주지 않는 범위에서 계상',
+        '박사 수료 후 연구등록제: 2023학년도까지 입학생은 등록 유효일로부터 2년, 2024학년도 이후 입학생은 등록 유효학기'
+      ],
+      docs: '지출요구서 · 내부 결재공문(해당 시) · 박사 수료 후 연구등록 신청서(해당 시)',
+      deny: [
+        '월 단가 상한(박사 300·석사 220·학부 130만원) 초과 청구',
+        '수업 시간과 겹치는 참여율 계상',
+        '박사 수료 후 연구등록 유효기간이 지난 학생 계상'
+      ]
+    },
+    {
+      id: 'b-facility', grp: '시설·장비', title: '연구시설·장비비',
+      src: '지침 별표1 · 규정 제25조',
+      purpose: '연구시설·장비 구입·설치·임차·운영유지비, 연구인프라 조성비.',
+      rules: [
+        '최종연도(단계협약은 단계 최종연도) 협약기간 <b>종료 2개월 전까지 납품·검수 완료</b>',
+        '해당 연구과제에 <b>최소 1개월 이상 사용</b>할 수 있어야 함',
+        '자산으로 등재되는 연구물품은 구입과 동시에 산학협력단 재산으로 귀속',
+        '연구인프라 조성비는 부지·시설 매입·임차·조성, 설계·건축·감리, 종합사업관리비 포함'
+      ],
+      docs: '지출요구서 · 연구비카드 매출전표(세금계산서·계좌이체증명) · 연구물품 귀속신고서 · 거래명세서 · 검사·검수조서 · 사진 · 구매요구서 · 견적서(필수)/비교견적서·계약서(해당) · 사업자등록증·통장사본',
+      deny: [
+        '협약 종료 2개월 전까지 납품·검수를 마치지 못한 장비',
+        '검수조서·사진·견적서 등 증빙 누락',
+        '1개월도 사용하지 못하는 시점의 구입',
+        '자산 등재 대상인데 귀속신고를 빠뜨린 물품 (규정 제25조)'
+      ]
+    },
+    {
+      id: 'b-meeting', grp: '연구활동비', title: '연구활동비 — 회의비',
+      src: '지침 별표1 · 별표5',
+      purpose: '회의식대·다과비와 회의·학회·세미나 개최비.',
+      rules: [
+        '모든 회의비는 <b>사전 내부(전자)결재</b> 후 집행',
+        '<b>외부인 1인 이상 포함</b>, <b>1인 5만원 이내</b>',
+        '해당 기관 소속만 참여하는 회의는 <b>회의비 중 식대 계상 불가</b> (지원기관 별도 규정·인문사회연구소 지원사업 예외)',
+        '부득이한 초과근무 시 식대는 1인 2만원 이내',
+        '개최비는 계획서·결과보고서·회의록·방명록·사진·장소임차계약서로 증빙'
+      ],
+      docs: '지출요구서 · 카드 매출전표 · 거래명세서·사진(다과) · 회의록 · 회의 참석자 서명날인부 · 회의사전신청서 또는 사전품의 공문 · (개최비) 계획서·결과보고서·견적서',
+      deny: [
+        '사전 결재 없이 집행한 회의비',
+        '외부인 없이 내부 직원만 참여한 회의의 식대',
+        '1인 5만원 초과 집행',
+        '회의록·참석자 서명부가 없는 회의비'
+      ]
+    },
+    {
+      id: 'b-travel', grp: '연구활동비', title: '연구활동비 — 국내외 여비',
+      src: '지침 별표1 · 별표5',
+      purpose: '연구과제 수행을 위한 국내·국외 출장 여비.',
+      rules: [
+        '국내 여비는 <b>우리 대학 출장여비 지급기준</b>에 따라 계상, <b>학생연구원은 연구원 기준</b>',
+        '관내 출장은 복명서(교통증빙 생략), 관외 출장은 복명서 + 왕복 교통증빙',
+        '<b>시내출장도</b> 종료 즉시 연구출장보고서·복명서 제출',
+        '국외 출장은 심의신청서 + 부실학회 체크리스트(국가R&D), 탑승권·왕복 운임 카드전표·숙박 인보이스',
+        '세부 단가는 지침에 없어 대학 기준·공고를 따름 — 공고·지침 확인'
+      ],
+      docs: '국내 — 지출요구서 · 국내여비 산출내역서 · 연구출장신청서 · 연구출장보고서 · 연구출장복명서 / 국외 — 국외여비 산출내역서 · 국외연구출장신청서 · 국외출장 일정표(별지10) · 탑승권 · 왕복 운임 카드전표 · 숙박 인보이스·카드전표 · 심의신청서·부실학회 체크리스트 · 학회 증빙 · 국외연구출장보고서 · 복명서',
+      deny: [
+        '출장보고서·복명서를 내지 않은 출장',
+        '관외 출장인데 왕복 교통증빙이 없는 경우',
+        '심의·부실학회 체크리스트 없이 국외 학회 참가',
+        '대학 출장여비 기준을 넘는 여비 계상'
+      ]
+    },
+    {
+      id: 'b-expert', grp: '연구활동비', title: '연구활동비 — 전문가활용비',
+      src: '지침 별표1~3 · 별표5',
+      purpose: '외부 전문기술 활용비, 강의료·자문료·심사료·원고료·번역·통역·속기료.',
+      rules: [
+        '강의·자문·심사료 상한: 1등급 50만원/시간(일 100만원) · 2등급 40만원(80만원) · 3등급 30만원(60만원) · 4등급 20만원(40만원)',
+        '국외: 1등급 $1,000($2,000) · 2등급 $700($1,400) · 3등급 $500($1,000)',
+        '부정청탁금지법 대상자는 1시간을 넘겨도 1시간 상한의 150% 초과 불가',
+        '원고료 A4 1장 5만원(PPT 1매 2만 5,000원) · 번역 3만/5만원 · 교정 3,000/6,000원 · 속기 30~40만원/시간',
+        '계상 대상은 참여연구자 신규신청서에 없는 자로서, 연구책임자·참여연구원과 <b>같은 학부 소속이 아닌</b> 전문가가 원칙'
+      ],
+      docs: '지출요구서 · 전문가 활용보고서 · 활용 근거 서류 · 이력서·재직(학)증명서 · 내부품의 결재문(해당) · 개인정보 수집·이용 동의서 · 통장사본 · 신분증사본 · (원고료) 원고료 상세내역서·페이지 표시 증빙·문서통계 캡처',
+      deny: [
+        '1시간·1일 상한을 넘는 강의·자문·심사료',
+        '부정청탁금지법 150% 상한 초과',
+        '활용보고서·이력서·동의서 등 증빙 누락',
+        '같은 학부 소속이나 참여연구자로 등록된 사람을 전문가로 계상'
+      ]
+    },
+    {
+      id: 'b-paper', grp: '연구활동비', title: '연구활동비 — 논문게재료·문헌구입비',
+      src: '지침 별표1 · 별표5',
+      purpose: '논문 게재료, 도서 등 문헌 구입비, 인쇄·복사·인화·슬라이드 제작비 등 과제와 직접 관련된 비용.',
+      rules: [
+        '논문 사본에 <b>시작·끝 페이지와 사사·저자표기</b>가 보여야 함',
+        '게재예정증명서(해당 시)와 영수증철 첨부',
+        '국외 논문·국외 학술발표 실적 등록 시 <b>부실학술지 체크리스트</b> 필수',
+        '도서는 표지·판권·ISBN 사본과 도서귀속신고서로 증빙'
+      ],
+      docs: '논문게재료 — 지출요구서 · 영수증철 · 카드 매출전표 · 게재예정증명서(해당) · 논문 사본(사사·저자표기) · 부실학술지 체크리스트 · 사업자등록증·통장사본 / 도서 — 지출요구서 · 카드전표 · 도서귀속신고서 · 거래명세서 · 검수조서 · 표지·판권·ISBN 사본 · 구매요구서',
+      deny: [
+        '부실학술지 체크리스트 없이 국제 논문 실적 등록',
+        '게재 확정 전이거나 증빙 없는 게재료 청구',
+        '도서 귀속신고 누락',
+        '과제와 무관한 도서·구독료'
+      ]
+    },
+    {
+      id: 'b-hr', grp: '연구활동비', title: '연구활동비 — 연구인력지원비',
+      src: '지침 별표1 · 별표5',
+      purpose: '국내외 교육훈련비, 학회·세미나 참가비, 초과근무 식대.',
+      rules: [
+        '교육훈련비는 교육기관 발급 수료증·수납영수증과 교육 안내문으로 증빙',
+        '학회·세미나 참가비는 등록비 영수증과 참가증 등으로 증빙',
+        '초과근무 식대는 <b>1인 2만원 이내</b>, 초과근무일지(별지19)와 활용내역서 필요'
+      ],
+      docs: '교육 — 지출요구서 · 카드전표 · 수료증·교육비 수납영수증 · 교육 안내문 / 학회 — 등록비 영수증 · 학회 참가증 / 초과근무 — 카드전표 · 초과근무식대 활용내역서 · 연구 수행 초과근무일지(별지19)',
+      deny: [
+        '교육·학회 참가 증빙 없는 청구',
+        '초과근무일지 없이 식대만 청구',
+        '1인 2만원을 넘는 초과근무 식대'
+      ]
+    },
+    {
+      id: 'b-lab', grp: '연구활동비', title: '연구활동비 — 연구실운영비·SW',
+      src: '지침 별표1 · 별표5',
+      purpose: '사무용품비·연구환경유지비, 소프트웨어·클라우드컴퓨팅서비스 활용비.',
+      rules: [
+        '소모품과 번들SW는 거래명세서·검수조서·사진으로 증빙',
+        '<b>비소모품·반영구 SW</b>는 연구물품 귀속신고서와 비교견적서까지 필요',
+        '연구과제와 직접 관련 있는 것만 계상'
+      ],
+      docs: '소모품 — 지출요구서 · 카드전표 · 거래명세서 · 검수조서 · 사진 · 구매요구서 · 견적서 · 비교견적서(해당) / 비소모품 — 위 항목 + 연구물품 귀속신고서',
+      deny: [
+        '귀속신고 대상(비소모품) 미신고',
+        '과제와 무관한 사무용품·구독료',
+        '검수조서·사진 누락'
+      ]
+    },
+    {
+      id: 'b-material', grp: '연구재료비', title: '연구재료비',
+      src: '지침 별표1 · 별표5',
+      purpose: '시약·재료 구입비와 부대비용, 연구과제 관리시스템 운영비, 시험제품·시험설비 제작비(자체·외부).',
+      rules: [
+        '자산으로 등록하는 시험제품·설비는 세금·운송비 등 부대비용까지 포함해 계상',
+        '연구재료비는 <b>연구과제 종료일까지 구매(검수) 완료</b>',
+        '견적서는 필수, 계약 시 비교견적서·계약서 추가'
+      ],
+      docs: '지출요구서 · 카드전표 · 연구물품 귀속신고서(해당) · 거래명세서 · 검사·검수조서 · 사진 · 구매요구서(해당) · 견적서(필수)/비교견적서·계약서 · 사업자등록증·통장사본',
+      deny: [
+        '과제 종료 후에 구매·검수한 재료',
+        '검수조서·사진이 없는 재료비',
+        '자산 등록 대상 미신고',
+        '견적서 없는 구매'
+      ]
+    },
+    {
+      id: 'b-incentive', grp: '연구수당', title: '연구수당',
+      src: '지침 별표1 · 별표5',
+      purpose: '연구 수행에 참여하는 연구책임자·연구자(학생연구자 포함)에게 지급하는 장려금.',
+      rules: [
+        '참여연구자가 2명 이상이면 <b>한 사람에게 70%를 넘겨 지급 불가</b> (총 기간 중 연구책임자 1인만 참여하면 100% 가능)',
+        '객관적 평가항목에 따른 <b>기여도 평가</b>로 집행',
+        '참여연구원 기여도 합계는 100, 지급액 = 연구수당 총액 × 기여도'
+      ],
+      docs: '지출요구서 · 연구수당(인센티브) 지급 신청서(별지21) · 연구책임자의 기여도 평가서류(평가기준·방법·결과)',
+      deny: [
+        '1인 70% 초과 지급',
+        '기여도 평가 없이 지급',
+        '평가서류 없이 신청서만 제출'
+      ]
+    },
+    {
+      id: 'b-sub', grp: '위탁·간접비', title: '위탁연구개발비',
+      src: '지침 별표1 · 별표5',
+      purpose: '연구과제의 일부를 위탁할 때 위탁연구개발기관에 지급하는 비용.',
+      rules: [
+        '직접비에서 위탁연구개발비를 뺀 금액의 <b>40% 초과 계상 불가</b>',
+        '지원기관장 사전 승인을 받으면 40%를 넘길 수 있음',
+        '위탁기관과 계약서를 체결하고 지급청구서(별지22)로 청구'
+      ],
+      docs: '지출요구서 · (세금)계산서 또는 계좌이체증명 · 위탁연구개발비 지급청구서(별지22) · 계약서',
+      deny: [
+        '사전 승인 없이 40% 초과 계상',
+        '계약서·지급청구서 없는 지급'
+      ]
+    },
+    {
+      id: 'b-indirect', grp: '위탁·간접비', title: '간접비',
+      src: '규정 제18~21조 · 별표1',
+      purpose: '산학협력단 회계에 편입해 산학연협력 활동 지원과 기반 조성에 쓰는 비용.',
+      rules: [
+        '징수는 [별표 1] 계상 기준에 따름: 고시 비율 / 별도 지침 / 일반관리비+이윤 / 민간용역 10%',
+        '국가연구개발사업과 기타 사업을 <b>별도 계정</b>으로 관리',
+        '집행은 산학협력단이 원칙 (지원기관 지침에 따라 연구책임자 배정분은 예외)',
+        '당해연도 미집행 간접비는 다음 회계연도로 이월 가능',
+        '연구개발능률성과급은 연구책임자별 간접비 총액의 10% 이내에서 평가 후 차등 지급'
+      ],
+      docs: '별도 지출요구서 없음 — 산학협력단이 징수·집행합니다. 연구책임자 배정분은 지원기관 지침과 산단 집행 절차를 따릅니다.',
+      deny: [
+        '간접비를 직접비처럼 연구책임자가 임의 집행 (규정 제21조)',
+        '계상 기준을 적용하지 않은 과다·과소 징수',
+        '간접비 계상 기준에 없는 과제를 임의 비율로 징수'
+      ]
+    },
+    {
+      id: 'b-common', grp: '공통', title: '공통 — 증빙·기한·보관',
+      src: '규정 제12~15조·제26조 · 지침 제3조',
+      purpose: '모든 비목에 함께 적용되는 청구 절차와 지출 제한, 보관 의무.',
+      rules: [
+        '별표 5의 지출요구서와 부속서류를 갖추어 <b>기한 내</b> 지급 청구',
+        '연구비는 <b>연구기간 내 집행</b>이 원칙, 연구비카드·계좌로 집행',
+        '잔액과 이자는 지원기관에 반납이 원칙 (반납 요청이 없으면 간접비 귀속)',
+        '연구비 관리 서류는 <b>과제 종료 후 5년간</b> 보관 (지원기관 기간이 있으면 그 기간)'
+      ],
+      docs: '지출요구서와 비목별 부속서류(별표 5) · 카드 매출전표·세금계산서·계좌이체증명 · 산출내역서·보고서·복명서 등',
+      deny: [
+        '지출요구서를 기한 내 제출하지 않은 건 (지침 제3조④)',
+        '절차를 따르지 않았거나 부속서류가 빠진 청구',
+        '허위·부당한 방법의 지출 요구',
+        '목적 외 사용·부당 집행·기간 경과 사용 (규정 제15조 — 지급 중지·회수)',
+        '지원기관 환수 처분 시 연구책임자 책임, 미회수금은 구상권 행사'
+      ]
     }
-    var pct = total ? Math.round(done / total * 100) : 0;
-    return '<section class="progressCard"><div class="progressTop"><b>전체 진행률</b><span id="chkCount">' + done + ' / ' + total + '</span></div>' +
-      '<div class="progressBar"><i id="chkBar" style="width:' + pct + '%"></i></div></section>' +
-      '<div class="checkGrid">' + sections.join('') + '</div>';
+  ];
+
+  var STD_GROUPS = ['인건비', '학생인건비', '시설·장비', '연구활동비', '연구재료비', '연구수당', '위탁·간접비', '공통'];
+
+  function stdFiltered() {
+    var q = state.stdQ.trim().toLowerCase();
+    return BUDGET.filter(function (b) {
+      if (state.stdCat !== 'all' && b.grp !== state.stdCat) return false;
+      if (state.stdDeny && !(b.deny && b.deny.length)) return false;
+      if (!q) return true;
+      var hay = [b.title, b.purpose, b.src, (b.rules || []).join(' '), b.docs || '', (b.deny || []).join(' ')].join(' ').toLowerCase();
+      return hay.indexOf(q) >= 0;
+    });
   }
 
-  /* ---------------- AI 프롬프트 ---------------- */
-  function promptHtml() {
-    var cards = [];
-    for (var i = 0; i < PROMPTS.length; i++) {
-      var p = PROMPTS[i];
-      cards.push('<section class="card promptCard">' +
-        '<div class="promptHead"><h3>' + U.esc(p.name) + '</h3>' +
-        '<button class="btn sm ghost" type="button" data-copy="' + p.id + '">복사</button></div>' +
-        '<pre class="promptText">' + U.esc(p.text) + '</pre></section>');
-    }
-    return U.banner('note', '복사한 뒤 Claude·ChatGPT 등에 붙여 넣고 <b>[ ]</b> 부분만 바꾸세요. 결과의 숫자는 반드시 원문으로 다시 확인하세요.') +
-      '<div class="promptGrid">' + cards.join('') + '</div>';
+  function stdCard(b) {
+    var rules = (b.rules || []).map(function (r) { return '<li>' + r + '</li>'; }).join('');
+    var deny = (b.deny || []).length
+      ? '<div class="stdDeny"><b>⚠️ 불인정 · 주의</b><ul>' +
+        b.deny.map(function (d) { return '<li>' + d + '</li>'; }).join('') + '</ul></div>'
+      : '';
+    return '<article class="stdCard" data-grp="' + U.esc(b.grp) + '">' +
+      '<div class="stdHead"><span class="stdGrp">' + U.esc(b.grp) + '</span><h3>' + U.esc(b.title) + '</h3>' +
+      '<span class="srcChip">' + U.esc(b.src) + '</span></div>' +
+      '<p class="stdPurpose">' + U.esc(b.purpose) + '</p>' +
+      '<ul class="stdList">' + rules + '</ul>' +
+      '<div class="stdFoot">' +
+      '<div class="stdDocs"><b>📎 증빙 서류</b><p>' + U.esc(b.docs) + '</p></div>' +
+      deny +
+      '</div></article>';
   }
 
-  /* ---------------- 관리자 입력 ---------------- */
+  function stdHtml() {
+    var list = stdFiltered();
+    var all = BUDGET;
+    var chips = [{ key: 'all', label: '비목 전체', count: all.length }];
+    STD_GROUPS.forEach(function (g) {
+      var n = all.filter(function (b) { return b.grp === g; }).length;
+      if (n) chips.push({ key: g, label: g, count: n });
+    });
+    var cards = list.map(stdCard).join('');
+    if (!cards) cards = U.empty('🔎', '조건에 맞는 비목이 없습니다', '비목 필터를 풀거나 검색어를 줄여 보세요.');
+
+    return '<section class="stdBar">' +
+      '<div class="stdBarTop"><span aria-hidden="true">🧾</span><div>' +
+      '<b>비목별 집행·정산 기준</b>' +
+      '<i>「연구비관리세부지침」(2025.08.01 시행) 별표 1~5 · 「연구비관리규정」(6-0-3) 근거</i></div></div>' +
+      '<p class="stdBarNote">불인정·주의 항목은 규정·지침에 <b>명시된 제한·회수 사유</b>에서 확인되는 사례입니다. 실제 환수 판단은 지원기관(국가R&D는 국가연구개발혁신법) 기준을 따릅니다.</p>' +
+      '</section>' +
+      '<div class="filterBar" role="group" aria-label="비목 필터">' +
+      chipsHtml(chips, state.stdCat, 'stdcat') +
+      '<span class="spacer"></span>' +
+      '<button type="button" class="fChip mini' + (state.stdDeny ? ' on' : '') + '" data-stddeny="1">⚠️ 불인정 사례만</button>' +
+      '<label class="searchBox"><span aria-hidden="true">🔎</span>' +
+      '<input type="search" data-stdsearch="1" value="' + U.esc(state.stdQ) + '" placeholder="비목·기준·증빙 검색" aria-label="비목 검색"></label>' +
+      '</div>' +
+      '<div class="stdGrid">' + cards + '</div>';
+  }
+
+  /* =========================================================
+     4) 협약·변경·정산 — 단계별 필수 서류·결재선·기한
+     ========================================================= */
+  var STEPS = [
+    {
+      no: 1, name: '과제 신청 · 사전검토',
+      goal: '공고 확인 → 연구계획서 → 기관 승인',
+      src: '규정 제7조·제8조',
+      deadline: '공고 마감 전 (기관 승인은 마감 1~2일 전 완료)',
+      docs: [
+        '공고문·FAQ 원문과 신청 자격·평가기준 정리',
+        '연구계획서 (지원기관 양식)',
+        '예산표(직접비·간접비)·참여연구자 참여율',
+        '대응투자(시설·인력·공간·자금) 확보 내역 — 필요 시',
+        'IRIS 등 접수시스템 기관 승인 (주관연구기관)'
+      ],
+      flow: [
+        { who: '연구책임자', what: '계획서·예산 작성' },
+        { who: '산학기획팀', what: '사전검토·공문' },
+        { who: '산학협력단장', what: '기관 승인' }
+      ],
+      cautions: [
+        { t: '산학협력단은 지원기관 지침에 따라 연구계획을 검토하고 수정·보완을 통보할 수 있습니다.', src: '제7조②' },
+        { t: '대응투자가 필요한 과제는 본 대학교·산학협력단과 <b>사전 협의</b> 후 계획서를 제출해야 합니다.', src: '제7조③' },
+        { t: '연구책임자가 개인 명의로 협약을 체결한 경우 즉시 산학협력단에 알리고 관리를 위임해야 합니다.', src: '제8조②' },
+        { t: '접수 마감 후에는 변경·구제가 없으므로 기관 승인은 마감 당일 오전까지 끝내야 합니다.', src: '공고 기준' }
+      ]
+    },
+    {
+      no: 2, name: '협약 체결 · 연구등록',
+      goal: '협약 → 별표 4 서류 → 연구비관리시스템 등록',
+      src: '규정 제8조·제11조 · 지침 별표4',
+      deadline: '협약일로부터 1개월 이내 연구등록',
+      docs: [
+        '협약서 (산학협력단장 명의 체결)',
+        '실행예산 승인 신청서 (연구비관리시스템 출력)',
+        '연구계획서 PDF (예산 확인용, 메일 제출)',
+        '참여연구자 신규 신청서 · 연구참여확약서',
+        '개인정보 수집·이용 및 제공 동의서',
+        '연구 보안·윤리 준수 서약서',
+        '건강보험 자격득실확인서 · 재직(학)증명서',
+        '통장사본',
+        '교외 연구참여자 인적사항 · 외부참여연구원 기관장확인서 (타대학·외부인)',
+        '연구비 카드 매핑 요청서 (해당 시)'
+      ],
+      flow: [
+        { who: '연구책임자', what: '서류 준비·제출' },
+        { who: '연구지원팀', what: '서류 확인·시스템 등록' },
+        { who: '산학협력단장', what: '연구등록 승인' }
+      ],
+      cautions: [
+        { t: '모든 연구협약은 <b>산학협력단장</b>이 체결하는 것이 원칙입니다 (지원기관 요청 시 총장).', src: '제8조①' },
+        { t: '협약정보·실행예산·참여인력은 <b>협약일로부터 1개월 이내</b> 연구비관리시스템에 등록하고 단장 승인을 받아야 합니다.', src: '제11조①' },
+        { t: '연구비는 다른 용도와 분리해 산학협력단장 명의 계좌에 예치합니다.', src: '제12조①' },
+        { t: '입금 전 선집행은 단장 승인 후 실행예산 범위에서 가능하며, 지원이 불가능해지면 전액 반환해야 합니다.', src: '제12조⑤' }
+      ]
+    },
+    {
+      no: 3, name: '실행예산 · 협약 변경',
+      goal: '연구계획·예산·협약 변경 승인',
+      src: '규정 제9조·제11조②·제12조',
+      deadline: '변경 사유 발생 즉시 · 집행 전 승인',
+      docs: [
+        '협약 변경 신청서 (변경 내용·사유)',
+        '연구계획 변경 승인 요청서',
+        '실행예산 변경 신청 (연구비관리시스템)',
+        '지원기관 승인 공문',
+        '위임 사항은 내부 변경·통보로 처리 (관리기관 자체 승인분)'
+      ],
+      flow: [
+        { who: '연구책임자', what: '변경 사유·내용 작성' },
+        { who: '산학기획팀', what: '변경 검토·공문' },
+        { who: '산학협력단장', what: '내부 승인·지원기관 제출' },
+        { who: '지원기관', what: '최종 승인' }
+      ],
+      cautions: [
+        { t: '협약 변경은 산학협력단을 경유해 <b>지원기관의 승인</b>을 받아야 합니다.', src: '제9조①' },
+        { t: '지원기관장이 관리기관에 위임한 사항은 내부 변경·통보로 처리할 수 있습니다.', src: '제9조②' },
+        { t: '연구비는 <b>실행예산 범위 안</b>에서 청구·지급됩니다 — 예산 변경 전 집행은 반려될 수 있습니다.', src: '제12조②' },
+        { t: '연구기간을 넘긴 집행은 특별한 사유(지원기관 승인)가 없으면 인정되지 않습니다.', src: '제12조③' }
+      ]
+    },
+    {
+      no: 4, name: '중간 · 최종 정산',
+      goal: '보고서 → 정산 → 잔액·이자 반납 → 5년 보관',
+      src: '규정 제13~16조·제25조·제26조',
+      deadline: '지원기관 기한 (보고서) · 종료 후 정산',
+      docs: [
+        '중간보고서 · 결과보고서 (산학협력단 경유)',
+        '정산 내역과 지출요구서·증빙 일체 (별표 5)',
+        '잔액·이자 반납 내역',
+        '연구물품 귀속·자산 등재 확인',
+        '연구노트·증빙 서류 5년 보관'
+      ],
+      flow: [
+        { who: '연구책임자', what: '보고서·정산서 제출' },
+        { who: '연구지원팀', what: '정산 검토·소명' },
+        { who: '산학협력단장', what: '확인·지원기관 제출' },
+        { who: '지원기관', what: '정산 확정' }
+      ],
+      cautions: [
+        { t: '중간·결과보고서는 산학협력단을 경유해 지원기관이 정한 기한 내 제출합니다 (중간보고 생략 가능).', src: '제16조' },
+        { t: '정산 소명 요청에는 연구책임자가 응해야 하며, 산학협력단·지원기관이 사용내역을 확인합니다.', src: '제14조' },
+        { t: '미집행 잔액과 이자는 지원기관 반납이 원칙입니다 (반납 요청이 없으면 간접비 귀속).', src: '제13조' },
+        { t: '자산 등재 연구물품은 산학협력단 재산으로 귀속됩니다.', src: '제25조' },
+        { t: '연구비 관리·운영 서류는 <b>과제 종료 후 5년</b> 보관합니다 (지원기관 기간이 있으면 그 기간).', src: '제26조' }
+      ]
+    }
+  ];
+
+  function stepHtml() {
+    var strip = '<div class="stepStrip">' +
+      '<span><b>①</b> 공고 마감 전 기관 승인</span>' +
+      '<span><b>②</b> 협약일 +1개월 내 연구등록</span>' +
+      '<span><b>③</b> 변경은 집행 전 승인</span>' +
+      '<span><b>④</b> 보고서 기한 · 5년 보관</span>' +
+      '</div>';
+
+    var cards = STEPS.map(function (s) {
+      var docs = s.docs.map(function (d) { return '<li>' + d + '</li>'; }).join('');
+      var flow = [];
+      s.flow.forEach(function (f, i) {
+        if (i) flow.push('<span class="flowArrow" aria-hidden="true">→</span>');
+        flow.push('<span class="flowChip"><b>' + U.esc(f.who) + '</b><i>' + U.esc(f.what) + '</i></span>');
+      });
+      var cautions = s.cautions.map(function (c) {
+        return '<li>' + c.t + ' <span class="srcInline">' + U.esc(c.src) + '</span></li>';
+      }).join('');
+      return '<article class="stepCard">' +
+        '<div class="stepTop"><span class="stepNo">' + s.no + '</span>' +
+        '<div class="stepTitle"><h3>' + U.esc(s.name) + '</h3><p>' + U.esc(s.goal) + '</p></div>' +
+        '<div class="stepTags"><span class="srcChip">' + U.esc(s.src) + '</span>' +
+        '<span class="stepDday">' + U.esc(s.deadline) + '</span></div></div>' +
+        '<div class="stepBody">' +
+        '<div class="stepCol"><b>📎 필수 서류</b><ul class="stepList">' + docs + '</ul></div>' +
+        '<div class="stepCol"><b>🧭 결재선 · 처리 부서</b><div class="flow">' + flow.join('') + '</div></div>' +
+        '<div class="stepCol"><b>⏱ 기한 · 주의</b><ul class="stepList caution">' + cautions + '</ul></div>' +
+        '</div></article>';
+    }).join('');
+
+    return U.banner('note', '<b>「연구비관리규정」(6-0-3)과 「연구비관리세부지침」(2025.08.01 시행)</b>의 조항을 단계별로 묶었습니다. ' +
+      '부서명(산학기획팀·연구지원팀)과 세부 결재 단계는 산단 조직·전자결재 기준이며, 규정에 명시된 승인 주체는 <b>산학협력단장</b>입니다.') +
+      strip + '<div class="stepWrap">' + cards + '</div>';
+  }
+
+  /* =========================================================
+     관리자 입력 (공모 등록·수정)
+     ========================================================= */
   function projectFields() {
     return [
       { key: 'title', label: '공고명', required: true },
@@ -423,7 +913,9 @@ window.HubViews.projects = (function () {
     });
   }
 
-  /* ---------------- 화면 ---------------- */
+  /* =========================================================
+     화면
+     ========================================================= */
   var rootEl = null;
   function rerender() { if (rootEl) render(rootEl); }
 
@@ -433,23 +925,23 @@ window.HubViews.projects = (function () {
     var tabs = [
       { key: 'list', label: '공모 목록' },
       { key: 'calc', label: '간이 계산기' },
-      { key: 'check', label: '신청 체크리스트' },
-      { key: 'prompt', label: 'AI 프롬프트' }
+      { key: 'std', label: '집행·정산 기준' },
+      { key: 'step', label: '협약·변경·정산' }
     ];
-    var tabHtml = [];
-    for (var i = 0; i < tabs.length; i++) {
-      tabHtml.push('<button type="button" class="seg' + (state.tab === tabs[i].key ? ' on' : '') + '" data-tab="' + tabs[i].key + '">' + tabs[i].label + '</button>');
-    }
+    var tabHtml = tabs.map(function (t) {
+      return '<button type="button" class="seg' + (state.tab === t.key ? ' on' : '') + '" data-tab="' + t.key + '">' + t.label + '</button>';
+    }).join('');
+
     var body = '';
     if (state.tab === 'list') body = listHtml(admin);
     else if (state.tab === 'calc') body = calcHtml();
-    else if (state.tab === 'check') body = checkHtml();
-    else body = promptHtml();
+    else if (state.tab === 'std') body = stdHtml();
+    else body = stepHtml();
 
     root.innerHTML =
       '<div class="pageHead"><p class="eyebrow">PROJECTS</p><h1 class="pageTitle">연구과제 도우미</h1>' +
-      '<p class="pageSub">공모 확인부터 접수·정산까지 한 흐름으로 정리했습니다.</p></div>' +
-      '<div class="segTabs2">' + tabHtml.join('') + '</div>' + body;
+      '<p class="pageSub">공모 확인부터 접수·집행·정산까지 실무 기준으로 정리했습니다.</p></div>' +
+      '<div class="segTabs2">' + tabHtml + '</div>' + body;
 
     if (state.tab === 'calc') readCalc(root);
   }
@@ -465,32 +957,26 @@ window.HubViews.projects = (function () {
       var g = t.closest('[data-type]');
       if (g) { state.type = g.getAttribute('data-type'); render(root); return; }
       if (t.closest('[data-soon]')) { state.soon = !state.soon; render(root); return; }
+      var sc = t.closest('[data-stdcat]');
+      if (sc) { state.stdCat = sc.getAttribute('data-stdcat'); render(root); return; }
+      if (t.closest('[data-stddeny]')) { state.stdDeny = !state.stdDeny; render(root); return; }
       if (t.closest('[data-add="project"]')) { addProject(); return; }
       var ed = t.closest('[data-edit]');
       if (ed) { editProject(ed.getAttribute('data-edit')); return; }
       var dl = t.closest('[data-del]');
       if (dl) { delProject(dl.getAttribute('data-del')); return; }
-      var cp = t.closest('[data-copy]');
-      if (cp) {
-        var id = cp.getAttribute('data-copy');
-        var item = null;
-        for (var i = 0; i < PROMPTS.length; i++) if (PROMPTS[i].id === id) item = PROMPTS[i];
-        if (item) {
-          U.copy(item.text).then(function (ok) {
-            U.toast(ok ? '프롬프트를 복사했습니다.' : '복사가 막혀 있습니다. 글자를 길게 눌러 선택해 복사해 주세요.');
-          });
-        }
-      }
     });
 
     root.addEventListener('input', function (e) {
       var el = e.target;
       if (el && el.getAttribute && el.getAttribute('data-search') === '1') {
         state.q = el.value;
-        var pos = el.selectionStart;
-        render(root);
-        var again = root.querySelector('[data-search="1"]');
-        if (again) { again.focus(); try { again.setSelectionRange(pos, pos); } catch (err) {} }
+        refocus(root, '[data-search="1"]', el.selectionStart);
+        return;
+      }
+      if (el && el.getAttribute && el.getAttribute('data-stdsearch') === '1') {
+        state.stdQ = el.value;
+        refocus(root, '[data-stdsearch="1"]', el.selectionStart);
         return;
       }
       if (state.tab === 'calc') readCalc(root);
@@ -501,26 +987,17 @@ window.HubViews.projects = (function () {
       if (!el || !el.getAttribute) return;
       if (state.tab === 'calc' && (el.id === 'calcRule' || el.id === 'calcBasis')) {
         readCalc(root);
-        return;
-      }
-      var key = el.getAttribute('data-chk');
-      if (key) {
-        var parts = key.split(':');
-        chkSet(parts[0], parts[1], el.checked);
-        var total = 0, done = 0;
-        for (var i = 0; i < STAGES.length; i++) {
-          for (var j = 0; j < STAGES[i].items.length; j++) {
-            total++;
-            if (chkGet(STAGES[i].id, j)) done++;
-          }
-        }
-        var bar = root.querySelector('#chkBar'), cnt = root.querySelector('#chkCount');
-        if (bar) bar.style.width = (total ? Math.round(done / total * 100) : 0) + '%';
-        if (cnt) cnt.textContent = done + ' / ' + total;
-        var lab = el.closest('.checkItem');
-        if (lab) lab.classList.toggle('on', el.checked);
       }
     });
+  }
+
+  function refocus(root, selector, pos) {
+    render(root);
+    var again = root.querySelector(selector);
+    if (again) {
+      again.focus();
+      try { again.setSelectionRange(pos, pos); } catch (err) {}
+    }
   }
 
   return { render: render, bind: bind };

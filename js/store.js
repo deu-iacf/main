@@ -52,19 +52,56 @@ window.HubStore = (function () {
     return (prefix || 'x') + t + r;
   }
 
-  /* 처음 한 번만 SEED 를 깔아 둔다 (사용자가 지운 자료가 되살아나지 않게) */
+  /* ---------- 처음 자료(SEED) 깔기 ----------
+     · 처음 한 번만 깔아 둔다 (사용자가 지운 자료가 되살아나지 않게).
+     · config.js 의 SEED_VERSION[coll] 이 올라가면 그 자료는 새 시드로 다시 깐다.
+       이때 관리자가 직접 등록·수정한 자료(updatedAt 이 있는 자료)는 그대로 남기고,
+       손대지 않은 옛 시드만 지운 뒤 새 시드를 채운다. */
+  function seedVersion(coll) {
+    var v = (cfg().SEED_VERSION || {})[coll];
+    return (v == null ? 1 : v);
+  }
+  function seedFlag(coll) { return 'hub:seeded:' + coll + ':v' + seedVersion(coll); }
+  function seedMap(coll) {
+    var list = seeds(coll), map = {};
+    for (var i = 0; i < list.length; i++) if (list[i] && list[i].id) map[list[i].id] = list[i];
+    return map;
+  }
+  /* 손대지 않은(updatedAt 없는) 옛 시드인가 — 새 시드 목록에 없는 id 이면 옛 시드로 본다 */
+  function isStaleSeed(coll, rec, map) {
+    if (!rec || !rec.id || rec.updatedAt) return false;
+    return !map[rec.id];
+  }
+
   function ensureSeed(coll) {
-    var flag = 'hub:seeded:' + coll;
+    var flag = seedFlag(coll);
     if (readRaw(flag, false)) return;
-    if (readRaw(idsKey(coll), null)) { writeRaw(flag, true); return; }
-    var list = seeds(coll), ids = [];
-    for (var i = 0; i < list.length; i++) {
-      var rec = list[i];
-      if (!rec || !rec.id) continue;
-      writeRaw(recKey(coll, rec.id), rec);
-      ids.push(rec.id);
+    var map = seedMap(coll);
+    var ids = readRaw(idsKey(coll), null);
+    var keep = [], i, rec;
+
+    if (!Array.isArray(ids)) {
+      /* 이 브라우저에 처음 깔리는 경우 */
+      for (var id in map) { if (Object.prototype.hasOwnProperty.call(map, id)) { writeRaw(recKey(coll, id), map[id]); keep.push(id); } }
+      writeRaw(idsKey(coll), keep);
+      writeRaw(flag, true);
+      return;
     }
-    writeRaw(idsKey(coll), ids);
+
+    /* 시드 버전이 올라간 경우(또는 예전 형식으로 깔린 경우) 한 번 정리 + 새 시드 채우기 */
+    for (i = 0; i < ids.length; i++) {
+      rec = readRaw(recKey(coll, ids[i]), null);
+      if (!rec || !rec.id) continue;
+      if (isStaleSeed(coll, rec, map)) { dropRaw(recKey(coll, rec.id)); continue; }
+      keep.push(rec.id);
+    }
+    for (var sid in map) {
+      if (!Object.prototype.hasOwnProperty.call(map, sid)) continue;
+      if (keep.indexOf(sid) >= 0) continue;
+      writeRaw(recKey(coll, sid), map[sid]);
+      keep.push(sid);
+    }
+    writeRaw(idsKey(coll), keep);
     writeRaw(flag, true);
   }
 
@@ -98,10 +135,12 @@ window.HubStore = (function () {
     ensureSeed(coll);
     var ids = readRaw(idsKey(coll), []);
     if (!Array.isArray(ids)) return [];
+    var map = seedMap(coll);
     var out = [];
     for (var i = 0; i < ids.length; i++) {
       var rec = readRaw(recKey(coll, ids[i]), null);
-      if (rec && rec.id) out.push(fillSeedFields(coll, rec));
+      /* 구글 시트에서 예전 시드가 다시 내려온 경우에도 화면에는 남기지 않는다 */
+      if (rec && rec.id && !isStaleSeed(coll, rec, map)) out.push(fillSeedFields(coll, rec));
     }
     return out;
   }
@@ -125,7 +164,7 @@ window.HubStore = (function () {
       ids.push(rec.id);
     }
     writeRaw(idsKey(coll), ids);
-    writeRaw('hub:seeded:' + coll, true);
+    writeRaw(seedFlag(coll), true);
   }
 
   function emit(coll) {
@@ -185,7 +224,7 @@ window.HubStore = (function () {
     var ids = readRaw(idsKey(coll), []);
     if (Array.isArray(ids)) for (var i = 0; i < ids.length; i++) dropRaw(recKey(coll, ids[i]));
     dropRaw(idsKey(coll));
-    dropRaw('hub:seeded:' + coll);
+    dropRaw(seedFlag(coll));
     ensureSeed(coll);
     emit(coll);
   }

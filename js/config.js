@@ -50,6 +50,21 @@ window.WEB_HUB_CONFIG = {
      화면의 [드라이브 연결]에서 넣은 주소가 이 값보다 우선합니다. */
   API_URL: 'https://script.google.com/macros/s/AKfycbzVrShHqTYh9LnP1Me0hN2owNSlLfychkpiub1O6uDNBBtvg6D3Q_96hiZGEmadSlB2SA/exec',
 
+  /* ---------- 6-1) 공모 목록 갱신 기준 ----------
+     '연구과제 도우미 > 공모 목록' 맨 위에 표시됩니다. 공고 자료를 새로 받아
+     SEED.projects 를 교체할 때 이 값과 SEED_VERSION.projects 를 함께 올려 주세요. */
+  PROJECT_INFO: {
+    updated: '2026-12-10 06:40',
+    label: '2026-12-10 모닝 스캔 기준',
+    source: '아침 스캔 확인분 — 교육부·과기정통부·NRF·IRIS·기업마당·고용노동부·부산TP 공고',
+    note: '확인된 원문만 담았습니다. 신청기간·지원규모가 확인되지 않은 건은 그대로 표기했습니다.'
+  },
+
+  /* ---------- 6-2) 처음 자료(SEED) 버전 ----------
+     값을 올리면 그 자료는 새 시드로 다시 깔립니다. 관리자가 직접 등록·수정한
+     항목(updatedAt 이 있는 자료)은 지우지 않고 그대로 남깁니다. */
+  SEED_VERSION: { projects: 2 },
+
   /* ---------- 7) 호실 기본값 ----------
      운영 시간·안내 문구는 관리자 콘솔에서 바꾸면 그 값이 우선합니다.
      capacity 를 넘는 인원은 신청 단계에서 막습니다. */
@@ -125,120 +140,293 @@ window.WEB_HUB_CONFIG = {
      ========================================================= */
   SEED: {
 
-    /* ---------- 연구과제 도우미 : 공모 목록 ---------- */
+    /* ---------- 연구과제 도우미 : 공모 목록 ----------
+       2026-12-10 아침 스캔(handoffs/☀️-아침-스캔-6/briefing-data.md §5)에서 확인된
+       실제 공고만 넣었습니다. 링크는 모두 스캔에서 확인한 공식 원문입니다.
+       · D-day는 오늘 날짜로 자동 계산됩니다. · 신청기간·규모가 '확인 필요'인 건은 그대로 표기했습니다. */
     projects: [
+      /* ── 오늘(12-10)·내일(12-11) 마감 ── */
       {
-        id: 'p-changup2027',
-        title: '2027년 창업중심대학 사업 신청 (동남권 1개교)',
+        id: 'pr-1210-nrf-basic',
+        title: '2027년도 1차 개인기초연구 — 리더(A·B)·핵심(한우물파기)·신진(A·B·지역장기)·세종과학펠로우십 주관연구기관 승인',
+        agency: '한국연구재단(NRF) · 교육부',
+        cat: '과제',
+        type: '정부',
+        deadline: '2026-12-10',
+        amount: '기관 승인 18:00 마감',
+        link: 'https://www.iris.go.kr',
+        note: '연구책임자 제출은 12-08 18:00에 종료, 남은 것은 산학협력단(주관연구기관) 승인. 마감 후 데이터·파일 변경 불가, 지연 구제 없음. 근거: 인하대 연구처 재공지(12-03)에 승인 12-10(목) 18:00 명시.'
+      },
+      {
+        id: 'pr-1210-nrf-opinion',
+        title: 'NRF 사전공고 5건 연구자 의견수렴 — 휴머노이드 플랫폼·지구과학/수학 파운데이션모델·자율실험실·K-Science',
+        agency: '한국연구재단(NRF)',
+        cat: '과제',
+        type: '정부',
+        deadline: '2026-12-10',
+        amount: '의견수렴 (18:00)',
+        link: 'https://www.nrf.re.kr/biz/notice/list?menuNo=364',
+        note: '①개방형 휴머노이드 플랫폼·지능공유 생태계 ②과학기술xAI 지구과학 FM ③과학기술xAI 수학 FM ④수요기반 국산 자율실험실 원천기술 ⑤우리의과학연구지원. 의견은 기획마루(plan.nrf.re.kr) 사전공고에서 접수.'
+      },
+      {
+        id: 'pr-1210-btp-data',
+        title: '데이터 기반 융복합 서비스 개발 컨설팅 지원 (부산TP)',
+        agency: '부산테크노파크',
+        cat: '사업',
+        type: '지자체',
+        deadline: '2026-12-10',
+        amount: '확인 필요',
+        link: 'https://www.btp.or.kr/kor/CMS/Board/Board.do?mCode=MN013',
+        note: '수시접수·예산 소진 시 조기마감. 12-10 기준 부산TP 게시판 목록에는 노출되지 않음(전일 확인분 유지) — 접수 전 게시판에서 재확인.'
+      },
+      {
+        id: 'pr-1211-btp-shoes',
+        title: '신발산업진흥센터 입주기업 상시 모집 · 신발산업 해외물류 바우처(지원범위 확대)',
+        agency: '부산테크노파크',
+        cat: '사업',
+        type: '지자체',
+        deadline: '2026-12-11',
+        amount: '확인 필요',
+        link: 'https://www.btp.or.kr/kor/CMS/Board/Board.do?mCode=MN013',
+        note: '감전단지 입주기업 모집과 물류바우처(지원범위 확대) 건. 세부 지원한도·제출서식은 부산TP 공고문 확인.'
+      },
+      {
+        id: 'pr-1211-anseong',
+        title: '2026 안성시 수출 관련 인증 비용 지원',
+        agency: '경기도 안성시',
+        cat: '사업',
+        type: '지자체',
+        deadline: '2026-12-11',
+        amount: '확인 필요',
+        link: 'https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128318',
+        note: '접수 12-08 ~ 12-11. 수출 인증 취득 비용 지원 — 기업마당 공고 원문 참조.'
+      },
+      {
+        id: 'pr-1211-busan-health',
+        title: '부산 의료·헬스케어 스타트업 인큐베이터 기술닥터 재공고',
+        agency: '부산광역시 · 부산테크노파크',
+        cat: '사업',
+        type: '지자체',
+        deadline: '2026-12-11',
+        amount: '20개사 중 잔여 13개사',
+        link: 'https://www.btp.or.kr/kor/CMS/Board/Board.do?mCode=MN013',
+        note: '12-11 17:00 마감. 기술닥터(전문가 자문) 지원 — 잔여 13개사 규모.'
+      },
+
+      /* ── 12월 중순 ~ 말 마감 ── */
+      {
+        id: 'pr-1213-btp-shipping',
+        title: '부산 해운항만산업 우수기업 역량강화 지원 (정책연구 2차)',
+        agency: '부산테크노파크',
+        cat: '과제',
+        type: '지자체',
+        deadline: '2026-12-13',
+        amount: '확인 필요',
+        link: 'https://www.btp.or.kr/kor/CMS/Board/Board.do?mCode=MN013',
+        note: '12-13 마감. 정책연구 2차년도 과제 — 부산TP 공고문에서 연구범위·예산 확인.'
+      },
+      {
+        id: 'pr-1214-bio',
+        title: '2027년도 바이오·의료기술개발사업 신규 세부사업 사전공고 · 연구자 의견수렴 (차세대바이오단)',
+        agency: '한국연구재단(NRF) · 과학기술정보통신부',
+        cat: '과제',
+        type: '정부',
+        deadline: '2026-12-14',
+        amount: '사전공고 의견수렴 (13:00)',
+        link: 'https://www.nrf.re.kr/biz/notice/list?menuNo=364',
+        note: '12-07 수정공고로 고난도 유전변이 단일세포 섭동지도 선정 과제수가 1→2개로 변경. 마감 12-14 13:00(대학 산학협력단 재공지 기준).'
+      },
+      {
+        id: 'pr-1214-ai-joint',
+        title: '2026 아태 AI 특화지구조성 올인원 AI 사업화지원 추가모집 (투자·해외수요처 발굴)',
+        agency: '전남광주통합특별시 · 광주정보문화산업진흥원',
+        cat: '사업',
+        type: '지자체',
+        deadline: '2026-12-14',
+        amount: '확인 필요',
+        link: 'https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128317',
+        note: '접수 12-08 ~ 12-14. 전남광주 소재 AI·AX 기업 대상 — 투자준비도 진단·IR 고도화·투자매칭·해외 수요처 발굴.'
+      },
+      {
+        id: 'pr-1215-energy-voucher',
+        title: '부산 소상공인 에너지바우처 지원 (20만 원)',
+        agency: '부산광역시',
+        cat: '사업',
+        type: '지자체',
+        deadline: '2026-12-15',
+        amount: '20만 원 (동백전 지급)',
+        link: 'https://www.busan.go.kr',
+        note: '12-15 18:00 마감. 연매출 3억 원 이하 소상공인 — 부산시 공고에서 신청 자격·채널 확인.'
+      },
+      {
+        id: 'pr-1215-seoul-legal',
+        title: '2026 서울 판로지원 참여기업 상표권·유통계약 법률상담',
+        agency: '서울특별시 · 서울시사회적경제지원센터',
+        cat: '사업',
+        type: '지자체',
+        deadline: '2026-12-15',
+        amount: '확인 필요',
+        link: 'https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128315',
+        note: '접수 12-08 ~ 12-15. 사회적경제기업 대상 상표권·유통계약 법률상담.'
+      },
+      {
+        id: 'pr-1215-gangwon-job',
+        title: '2027 강원형 장애인 직무개발 시범사업 기획 참여기업',
+        agency: '강원특별자치도 · 강원지속가능경제지원센터',
+        cat: '사업',
+        type: '지자체',
+        deadline: '2026-12-15',
+        amount: '확인 필요',
+        link: 'https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128314',
+        note: '접수 12-08 ~ 12-15. 장애인 직무개발 시범사업 기획 단계 참여기업 모집.'
+      },
+      {
+        id: 'pr-1221-busan-seogu',
+        title: '2026 부산 서구 수산식품 가공설비 지원 (2차년도)',
+        agency: '부산광역시 서구',
+        cat: '사업',
+        type: '지자체',
+        deadline: '2026-12-21',
+        amount: '확인 필요',
+        link: 'https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128308',
+        note: '접수 12-07 ~ 12-21. 수산식품 가공설비 구입·설치 지원 — 지원한도는 공고문 확인.'
+      },
+      {
+        id: 'pr-1223-changup',
+        title: '2027년 창업중심대학 신규 주관기관 모집',
         agency: '중소벤처기업부',
         cat: '사업',
         type: '정부',
         deadline: '2026-12-23',
-        amount: '연 64억 원 내외',
+        amount: '연 64억 원 내외 (3년, 최대 5년)',
         link: 'https://www.mss.go.kr',
-        note: '중기부 공고 제2026-646호(2026-12-02). 12-23 16:00 마감. 재원 확약·협력 공문이 관건.'
+        note: '12-23 16:00 마감. 동남권은 부산·울산 소재 대학만 신청 가능(1개교). 재원 확약·협력 공문이 관건.'
       },
       {
-        id: 'p-bid47',
-        title: '산학협력단 제2026-47호 — BioHealth-X 실습기자재(노트북) 구입 입찰',
-        agency: '동의대학교 산학협력단',
-        cat: '입찰',
-        type: '교내',
-        deadline: '2026-12-17',
-        amount: '제한경쟁입찰',
-        link: 'https://www.deu.ac.kr/www/deu-bids.do?mode=view&articleNo=514228',
-        note: '입찰마감 2026-12-17 10:00. 상세는 나라장터(g2b.go.kr).'
+        id: 'pr-1223-btp-regfree',
+        title: '신규 규제자유특구 사업발굴 수요조사 (부산TP)',
+        agency: '부산테크노파크',
+        cat: '과제',
+        type: '지자체',
+        deadline: '2026-12-23',
+        amount: '수요조사',
+        link: 'https://www.btp.or.kr/kor/CMS/Board/Board.do?mCode=MN013',
+        note: '12-23 마감. 규제자유특구 신규 사업 발굴용 수요조사 — 연내 신청하려면 이번 조사에 올려야 합니다.'
       },
       {
-        id: 'p-job-info',
-        title: '2027학년도 산학협력중점교원 신규채용 (정보보호특성화대학사업단)',
-        agency: '정보보호특성화대학사업단',
-        cat: '채용',
-        type: '교내',
-        deadline: '2026-12-09',
-        amount: '비전임교원',
-        link: 'https://www.deu.ac.kr/www/deu-job.do?mode=view&articleNo=514292',
-        note: '이메일 접수(15565@deu.ac.kr). 문의 051-890-2141.'
+        id: 'pr-1224-incheon-semi',
+        title: '2027년 인천시·한국생산기술연구원 반도체 R&D 협력지원사업',
+        agency: '인천광역시 · 한국생산기술연구원',
+        cat: '과제',
+        type: '지자체',
+        deadline: '2026-12-24',
+        amount: '확인 필요',
+        link: 'https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128311',
+        note: '접수 12-08 ~ 12-24. 인천 소재 반도체 소재·부품·후공정 패키징·장비 중소·중견기업. 이메일 접수(bk1004@kitech.re.kr).'
       },
       {
-        id: 'p-bid44',
-        title: '산학협력단 입찰공고 제2026-44~46호 (진행 중 공고 묶음)',
-        agency: '동의대학교 산학협력단',
-        cat: '입찰',
-        type: '교내',
+        id: 'pr-1224-jobplus',
+        title: '2027년 대학일자리플러스센터 공모 — 설명회 12-10 14:00 / 접수 12-24 17:00',
+        agency: '고용노동부',
+        cat: '사업',
+        type: '정부',
+        deadline: '2026-12-24',
+        amount: '연 3억~14억2,000만 원 (신규 20 + 전환 80 = 100개교)',
+        link: 'https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261200174',
+        note: '공모 설명회가 12-10 14:00 대전 한남대에서 열립니다. 접수는 12-24 17:00까지.'
+      },
+      {
+        id: 'pr-1228-quantum',
+        title: '2027년도 국산양자컴퓨터 그랜드 제조 챌린지 신규과제',
+        agency: '과학기술정보통신부 · 한국연구재단',
+        cat: '과제',
+        type: '정부',
+        deadline: '2026-12-28',
+        amount: '확인 필요',
+        link: 'https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128285',
+        note: '12-28 12:00(정오) 마감. 주관연구개발기관은 국내 소재 중소기업만, 대학·연구기관은 공동·위탁으로 참여. IRIS 접수.'
+      },
+      {
+        id: 'pr-1228-daegu',
+        title: '2027년 대구 마을기업 모집',
+        agency: '대구광역시',
+        cat: '사업',
+        type: '지자체',
+        deadline: '2026-12-28',
+        amount: '확인 필요',
+        link: 'https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128320',
+        note: '접수 12-09 ~ 12-28. 마을기업 지정·육성.'
+      },
+      {
+        id: 'pr-1230-renewable',
+        title: '재생에너지 출력기준 자율접속제도 시범사업 재공고',
+        agency: '기후에너지환경부 · 한국전력공사',
+        cat: '사업',
+        type: '정부',
+        deadline: '2026-12-30',
+        amount: '확인 필요',
+        link: 'https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128313',
+        note: '접수 12-08 ~ 12-30. 재생에너지 출력제어 자율접속 시범사업.'
+      },
+      {
+        id: 'pr-0106-smartfactory',
+        title: '2027년 스마트공장 구축지원 통합공고',
+        agency: '중소벤처기업부 · 부산테크노파크',
+        cat: '사업',
+        type: '정부',
+        deadline: '2027-01-06',
+        amount: '확인 필요',
+        link: 'https://www.btp.or.kr/kor/CMS/Board/Board.do?mCode=MN013',
+        note: '12-07 ~ 2027-01-06. 부산 지역 수행기관·참여기업 모집 — 통합공고 원문 확인.'
+      },
+      {
+        id: 'pr-0131-power-semi',
+        title: '전력반도체 특화단지 테스트베드 수요조사 (기간 연장)',
+        agency: '부산테크노파크',
+        cat: '과제',
+        type: '지자체',
+        deadline: '2027-01-31',
+        amount: '수요조사',
+        link: 'https://www.btp.or.kr/kor/CMS/Board/Board.do?mCode=MN013',
+        note: '기간 연장 ~2027-01-31. 전력반도체 특화단지 테스트베드 수요조사.'
+      },
+      {
+        id: 'pr-ateu2027',
+        title: '2027년 첨단산업 특성화대학 재정지원 사업 (반도체·로봇·이차전지·바이오·항공방산)',
+        agency: '교육부 · 한국산업기술진흥원(KIAT)',
+        cat: '사업',
+        type: '정부',
         deadline: '',
-        amount: '제한경쟁입찰',
-        link: 'https://www.deu.ac.kr/www/deu-bids.do',
-        note: '품목·예정가격·마감은 산학협력단 입찰공고 게시판과 나라장터에서 확인하세요.'
+        amount: '40개 사업단 1,448억 원 · 신규 선정 연 29억 원 내외(4년)',
+        link: 'https://www.moe.go.kr/boardCnts/viewRenew.do?boardID=294&boardSeq=108042&lev=0&m=020402&opType=N&s=moe',
+        note: '12-10 공고. 신청기간·제출서식은 KIAT 누리집 공고문에서 확인 필요(스캔 시점 미게시). 로봇 4곳·항공방산 3곳 신규, 반도체는 선도형 전환·재선정. 대학·지자체·기업 10% 이상 대응투자 의무.'
       },
+
+      /* ── 상시 확인 채널 ── */
       {
-        id: 'p-iris',
-        title: '국가 R&D 사업공고 상시 확인 (IRIS)',
+        id: 'pr-iris',
+        title: '범부처 국가 R&D 사업공고 상시 확인 (IRIS)',
         agency: '한국연구재단 IRIS',
         cat: '과제',
         type: '정부',
         deadline: '',
         amount: '',
         link: 'https://www.iris.go.kr',
-        note: '부처별 신규 공고가 매일 올라옵니다. 과제 목록은 범부처통합연구지원시스템에서 검색.'
+        note: '부처별 신규 공고가 매일 올라옵니다. 접수·기관 승인은 IRIS에서 처리합니다.'
       },
       {
-        id: 'p-bizinfo',
-        title: '정부 지원사업 공고 상시 확인 (기업마당)',
+        id: 'pr-bizinfo',
+        title: '정부·지자체 지원사업 공고 상시 확인 (기업마당)',
         agency: '중소벤처기업부 기업마당',
         cat: '사업',
         type: '정부',
         deadline: '',
         amount: '',
         link: 'https://www.bizinfo.go.kr',
-        note: '산학협력·기업지원 공고를 지역·분야로 걸러 볼 수 있습니다.'
+        note: '산학협력·기업지원 공고를 지역·분야로 걸러 볼 수 있습니다. 아래 공고 상당수가 기업마당 원문 링크입니다.'
       },
       {
-        id: 'p-busan',
-        title: '부산광역시 고시·공고 (지자체 지원사업)',
-        agency: '부산광역시',
-        cat: '사업',
-        type: '지자체',
-        deadline: '',
-        amount: '',
-        link: 'https://www.busan.go.kr',
-        note: '시·구청 공모는 고시공고 게시판에서 확인합니다.'
-      },
-      {
-        id: 'p-btp',
-        title: '부산테크노파크 사업공고 (지역산업 기술개발)',
-        agency: '부산테크노파크',
-        cat: '사업',
-        type: '지자체',
-        deadline: '',
-        amount: '',
-        link: 'https://www.btp.or.kr',
-        note: '부산 지역 기업·대학 컨소시엄 공고가 자주 올라옵니다.'
-      },
-      {
-        id: 'p-rise',
-        title: 'RISE·기업지원포탈 공고 (동의대)',
-        agency: '동의대학교 기업지원포탈',
-        cat: '과제',
-        type: '지자체',
-        deadline: '',
-        amount: '',
-        link: 'https://rise.deu.ac.kr/portal/Page/Default.aspx',
-        note: '공동연구 신청, 가족회사 조회, 공용장비 신청 창구가 한곳에 있습니다.'
-      },
-      {
-        id: 'p-company',
-        title: '기업 위탁·공동연구 접수 (가족회사·기업 애로기술)',
-        agency: '동의대학교 기업지원포털',
-        cat: '과제',
-        type: '민간',
-        deadline: '',
-        amount: '기업 협의',
-        link: 'https://rise.deu.ac.kr/portal/Page/Default.aspx',
-        note: '기업 위탁과제·공동기술개발·애로기술 지도를 상시 접수합니다.'
-      },
-      {
-        id: 'p-rnd-board',
+        id: 'pr-rnd-board',
         title: '산학협력단 교외과제공모 게시판',
         agency: '동의대학교 산학협력단',
         cat: '과제',
@@ -246,7 +434,7 @@ window.WEB_HUB_CONFIG = {
         deadline: '',
         amount: '',
         link: 'https://www.deu.ac.kr/rnd/sub04_02.do',
-        note: '산학기획팀이 접수·공유하는 교외과제 공모 원문.'
+        note: '산학기획팀이 접수·공유하는 교외과제 공모 원문. 교내 공지가 가장 먼저 올라오는 곳입니다.'
       }
     ],
 
