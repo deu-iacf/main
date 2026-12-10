@@ -896,6 +896,26 @@ details.help code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11
 .calcTotal .grand b{font-size:20px;color:#fff}
 @media (max-width:620px){.calcTotal{grid-template-columns:1fr 1fr}.calcTotal .grand{grid-column:1/-1}}
 
+/* 간접비 계산 — 「연구비관리규정」 별표 1 */
+.calcCardHead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.calcBadge{font-size:10.5px;font-weight:800;color:var(--brand);background:var(--brand-soft);border:1px solid rgba(var(--brand-rgb),.22);border-radius:999px;padding:3px 8px;white-space:nowrap}
+.ruleText{margin:2px 0 0;font-size:11.6px;color:var(--ink-2);line-height:1.65;word-break:keep-all;background:var(--surface-2);border-left:3px solid var(--brand);border-radius:0 9px 9px 0;padding:9px 11px}
+.ruleText b{color:var(--ink);font-weight:800}
+.ruleGroup{margin-top:2px}
+.calcHint{margin:6px 0 0;font-size:11px;color:var(--ink-3);line-height:1.55;word-break:keep-all}
+.calcNote{margin-top:8px;color:var(--warn)}
+.calcRows{margin-top:12px}
+.calcRow{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:11.8px;color:var(--ink-2);line-height:1.5}
+.calcRow:last-child{border-bottom:0}
+.calcRow span{min-width:0;word-break:keep-all}
+.calcRow b{font-weight:800;color:var(--ink);white-space:nowrap}
+.calcLink{margin-top:12px;padding:9px 12px;border-radius:10px;background:var(--surface-2);border:1px dashed var(--line-strong);display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px}
+.calcLink span{color:var(--ink-2);font-weight:700;display:flex;flex-direction:column;gap:1px}
+.calcLink span i{font-style:normal;font-size:10.5px;color:var(--ink-3);font-weight:600}
+.calcLink b{font-weight:800;font-size:15px;color:var(--brand-strong);white-space:nowrap}
+.calcSub{font-style:normal;font-size:10.5px;color:var(--ink-3);line-height:1.35;word-break:keep-all}
+.calcTotal .grand .calcSub{color:#a9c4e4}
+
 /* ---------- 연구과제 : 체크리스트 ---------- */
 .progressCard{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:14px}
 .progressTop{display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:8px}

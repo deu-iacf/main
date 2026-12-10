@@ -160,37 +160,91 @@ window.HubViews.projects = (function () {
       '<div class="projList">' + rows.join('') + '</div>';
   }
 
-  /* ---------------- 계산기 ---------------- */
+  /* ---------------- 계산기 ----------------
+     간접비는 동의대학교 「연구비관리규정」 제19조 [별표 1] 간접비 계상 기준의
+     네 가지 경우를 그대로 따릅니다. (downloads/deu-6-0-3-연구비관리규정.hwp)
+     ① 국가연구개발사업·중앙정부기관 지원 : 고시 비율
+     ② 별도 규정(지침)이 있는 과제 : 해당 규정 적용
+     ③ 그 외 국가(지자체) 계약 : 일반관리비(직접비의 6%) + 이윤(일반관리비 포함 10%)
+     ④ 민간용역과제 : 총 연구비(부가가치세 제외)의 10% */
+  var RULES = [
+    {
+      id: 'r1',
+      group: '국가연구개발사업 연구과제 및 중앙정부기관 지원 연구과제',
+      text: '[별표 1] 국가연구개발사업 연구과제 및 중앙정부기관 지원 연구과제 → <b>국가연구개발사업 간접비 고시 비율</b>을 적용합니다. (직접비 × 고시 비율)'
+    },
+    {
+      id: 'r2',
+      group: '간접비 계상에 대한 별도 규정(지침)이 있는 연구과제',
+      text: '[별표 1] 간접비 계상에 대한 별도 규정(지침)이 있는 연구과제 → <b>해당 규정(지침) 적용</b>. 규정이 정한 기준(직접비·총액)과 비율을 넣어 계산합니다.'
+    },
+    {
+      id: 'r3',
+      group: '그 외 국가(지방자치단체)를 당사자로 하는 계약 연구과제',
+      text: '[별표 1] 그 외 국가(지방자치단체)를 당사자로 하는 계약 연구과제 → <b>일반관리비 + 이윤</b>.<br>일반관리비 = (인건비 + 경비) × 6% · 이윤 = (인건비 + 경비 + 일반관리비) × 10% → 합계는 직접비의 16.6%입니다.'
+    },
+    {
+      id: 'r4',
+      group: '민간용역과제',
+      text: '[별표 1] 민간용역과제 → <b>총 연구비(부가가치세 제외)의 10%</b>. 부가가치세는 별도입니다.'
+    }
+  ];
+
   function money(n) {
     if (!isFinite(n)) return '0원';
     return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '원';
   }
+
   function calcHtml() {
+    var opts = RULES.map(function (r) {
+      return '<option value="' + r.id + '">' + U.esc(r.group) + '</option>';
+    }).join('');
     return [
       '<div class="calcGrid">',
       '  <section class="card calcCard">',
+      '    <div class="calcCardHead"><h3>간접비</h3><span class="calcBadge">「연구비관리규정」 별표 1</span></div>',
+      '    <p class="adminHelp">[별표 1] 간접비 계상 기준(제19조 관련)의 네 가지 경우 중 하나를 골라 계산합니다.</p>',
+      '    <div class="fld"><label for="calcRule">과제 유형</label><select id="calcRule">' + opts + '</select></div>',
+      '    <p class="ruleText" id="calcRuleText"></p>',
+      '    <div class="ruleGroup" data-rule="r1">',
+      '      <div class="fld"><label for="calcRateGosi">간접비율(%) — 고시 비율</label><input id="calcRateGosi" type="number" min="0" max="100" step="0.5" value="17" inputmode="numeric"></div>',
+      '      <p class="calcHint">국가연구개발사업 간접비 고시 비율(17%)을 기본값으로 두었습니다. 공고의 실제 비율로 바꿔 주세요.</p>',
+      '    </div>',
+      '    <div class="ruleGroup hide" data-rule="r2">',
+      '      <div class="fld"><label for="calcBasis">계상 기준</label><select id="calcBasis"><option value="direct">직접비 기준</option><option value="total">총액(총 연구비) 기준</option></select></div>',
+      '      <div class="fld"><label for="calcRateRule">규정(지침) 비율(%)</label><input id="calcRateRule" type="number" min="0" max="100" step="0.5" value="10" inputmode="numeric"></div>',
+      '      <div class="fld hide" id="fldRuleTotal"><label for="calcRuleTotal">총 연구비(원)</label><input id="calcRuleTotal" type="number" min="0" step="10000" value="0" inputmode="numeric"></div>',
+      '    </div>',
+      '    <div class="ruleGroup hide" data-rule="r3">',
+      '      <p class="calcHint">별도 입력 없이 직접비(인건비+경비)에서 일반관리비와 이윤을 자동 계산합니다.</p>',
+      '    </div>',
+      '    <div class="ruleGroup hide" data-rule="r4">',
+      '      <div class="fld"><label for="calcPrivateTotal">총 연구비(VAT 제외, 원)</label><input id="calcPrivateTotal" type="number" min="0" step="10000" placeholder="비우면 직접비 ÷ 0.9" inputmode="numeric"></div>',
+      '      <p class="calcHint">비워 두면 직접비(인건비+경비) ÷ 0.9를 총 연구비로 보고 10%를 간접비로 계산합니다. 부가가치세 10%는 별도입니다.</p>',
+      '    </div>',
+      '    <div class="calcLink"><span>인건비 <i>인건비 카드에서 자동 반영</i></span><b id="outLaborLink">—</b></div>',
+      '    <div class="fld"><label for="calcAct">연구활동비(원)</label><input id="calcAct" type="number" min="0" step="10000" value="2000000" inputmode="numeric"></div>',
+      '    <div class="fld"><label for="calcMat">재료·시설비(원)</label><input id="calcMat" type="number" min="0" step="10000" value="3000000" inputmode="numeric"></div>',
+      '    <div class="calcRows" id="outRows"></div>',
+      '    <div class="calcOut"><span>간접비</span><b id="outIndirect">—</b></div>',
+      '    <p class="calcHint calcNote" id="calcNote" hidden></p>',
+      '  </section>',
+      '  <section class="card calcCard">',
       '    <h3>인건비</h3>',
-      '    <p class="adminHelp">월 인건비 기준액 × 참여율 × 기간으로 계산합니다.</p>',
+      '    <p class="adminHelp">월 인건비 기준액 × 참여율 × 기간으로 계산합니다. 이 합계가 간접비 계산의 인건비로 자동 반영됩니다.</p>',
       '    <div class="fld"><label for="calcMonthly">월 인건비 기준액(원)</label><input id="calcMonthly" type="number" min="0" step="10000" value="4000000" inputmode="numeric"></div>',
       '    <div class="fld"><label for="calcRate">참여율(%)</label><input id="calcRate" type="number" min="0" max="100" step="1" value="30" inputmode="numeric"></div>',
       '    <div class="fld"><label for="calcMonths">기간(개월)</label><input id="calcMonths" type="number" min="1" max="60" step="1" value="12" inputmode="numeric"></div>',
       '    <div class="calcOut"><span>인건비 합계</span><b id="outLabor">—</b></div>',
-      '  </section>',
-      '  <section class="card calcCard">',
-      '    <h3>간접비</h3>',
-      '    <p class="adminHelp">직접비(인건비+연구활동비+재료비) × 간접비율로 계산합니다.</p>',
-      '    <div class="fld"><label for="calcAct">연구활동비(원)</label><input id="calcAct" type="number" min="0" step="10000" value="2000000" inputmode="numeric"></div>',
-      '    <div class="fld"><label for="calcMat">재료·시설비(원)</label><input id="calcMat" type="number" min="0" step="10000" value="3000000" inputmode="numeric"></div>',
-      '    <div class="fld"><label for="calcRate2">간접비율(%)</label><input id="calcRate2" type="number" min="0" max="100" step="0.5" value="17" inputmode="numeric"></div>',
-      '    <div class="calcOut"><span>간접비</span><b id="outIndirect">—</b></div>',
+      '    <p class="calcHint">경비(연구활동비·재료·시설비)는 간접비 카드에서 입력합니다. 참여율 상한과 단가는 공고문·규정을 확인하세요.</p>',
       '  </section>',
       '</div>',
       '<section class="card calcTotal">',
-      '  <div><span>직접비 합계</span><b id="outDirect">—</b></div>',
-      '  <div><span>간접비</span><b id="outIndirect2">—</b></div>',
+      '  <div><span>직접비 합계</span><b id="outDirect">—</b><i class="calcSub" id="outDirectSub">인건비 + 경비</i></div>',
+      '  <div><span>간접비</span><b id="outIndirect2">—</b><i class="calcSub" id="outIndirectSub">—</i></div>',
       '  <div class="grand"><span>총 연구개발비</span><b id="outTotal">—</b></div>',
       '</section>',
-      U.banner('warn', '이 계산기는 <b>견적용 간이 계산</b>입니다. 실제 인건비 단가·참여율 상한·간접비율·기관부담금은 공고문과 「연구비관리규정」에 따르므로, 접수 전 산학기획팀 사전검토를 받으세요.')
+      U.banner('warn', '이 계산기는 <b>견적용 간이 계산</b>입니다. 실제 인건비 단가·참여율 상한·간접비율·기관부담금은 공고문과 「연구비관리규정」 [별표 1]에 따르므로, 접수 전 산학기획팀 사전검토를 받으세요.')
     ].join('\n');
   }
 
@@ -200,15 +254,91 @@ window.HubViews.projects = (function () {
       var v = el ? parseFloat(el.value) : 0;
       return isFinite(v) ? v : 0;
     }
+    function put(id, text) { var el = root.querySelector('#' + id); if (el) el.textContent = text; }
+    function show(id, on) { var el = root.querySelector('#' + id); if (el) el.classList.toggle('hide', !on); }
+
     var labor = num('calcMonthly') * (num('calcRate') / 100) * num('calcMonths');
-    var direct = labor + num('calcAct') + num('calcMat');
-    var indirect = direct * (num('calcRate2') / 100);
-    function put(id, val) { var el = root.querySelector('#' + id); if (el) el.textContent = money(val); }
-    put('outLabor', labor);
-    put('outDirect', direct);
-    put('outIndirect', indirect);
-    put('outIndirect2', indirect);
-    put('outTotal', direct + indirect);
+    var act = num('calcAct'), mat = num('calcMat');
+    var cost = act + mat;
+    var direct = labor + cost;
+    var ruleEl = root.querySelector('#calcRule');
+    var rule = ruleEl ? ruleEl.value : 'r1';
+    var indirect = 0, rows = [], note = '', sub = '';
+    var i;
+
+    var groups = root.querySelectorAll('[data-rule]');
+    for (i = 0; i < groups.length; i++) {
+      groups[i].classList.toggle('hide', groups[i].getAttribute('data-rule') !== rule);
+    }
+    for (i = 0; i < RULES.length; i++) {
+      if (RULES[i].id === rule) {
+        var t = root.querySelector('#calcRuleText');
+        if (t) t.innerHTML = RULES[i].text;
+      }
+    }
+
+    if (rule === 'r1') {
+      var p1 = num('calcRateGosi');
+      indirect = direct * (p1 / 100);
+      rows.push(['직접비 ' + money(direct) + ' × 고시 비율 ' + p1 + '%', money(indirect)]);
+      sub = '고시 비율 ' + p1 + '%';
+    } else if (rule === 'r2') {
+      var basisEl = root.querySelector('#calcBasis');
+      var basis = basisEl ? basisEl.value : 'direct';
+      show('fldRuleTotal', basis === 'total');
+      var p2 = num('calcRateRule');
+      if (basis === 'total') {
+        var tot2 = num('calcRuleTotal');
+        indirect = tot2 * (p2 / 100);
+        rows.push(['총 연구비 ' + money(tot2) + ' × 규정 비율 ' + p2 + '%', money(indirect)]);
+        sub = '총액 기준 ' + p2 + '%';
+      } else {
+        indirect = direct * (p2 / 100);
+        rows.push(['직접비 ' + money(direct) + ' × 규정 비율 ' + p2 + '%', money(indirect)]);
+        sub = '직접비 기준 ' + p2 + '%';
+      }
+    } else if (rule === 'r3') {
+      var mgmt = direct * 0.06;
+      var profit = (direct + mgmt) * 0.10;
+      indirect = mgmt + profit;
+      rows.push(['일반관리비 (인건비+경비) × 6%', money(mgmt)]);
+      rows.push(['이윤 (인건비+경비+일반관리비) × 10%', money(profit)]);
+      rows.push(['일반관리비 + 이윤 (직접비의 16.6%)', money(indirect)]);
+      sub = '일반관리비 ' + money(mgmt) + ' + 이윤 ' + money(profit);
+    } else {
+      var entered = num('calcPrivateTotal');
+      var totalEx = entered > 0 ? entered : (direct > 0 ? direct / 0.9 : 0);
+      indirect = totalEx * 0.10;
+      rows.push(['총 연구비(VAT 제외) ' + (entered > 0 ? '(직접 입력)' : '(직접비 ÷ 0.9)'), money(totalEx)]);
+      rows.push(['간접비 = 총 연구비 × 10%', money(indirect)]);
+      rows.push(['참고 · 부가가치세 10%(별도)', money(totalEx * 0.10)]);
+      sub = '총 연구비의 10%';
+      if (entered > 0 && direct > 0) {
+        var gap = direct - (totalEx - indirect);
+        if (Math.abs(gap) >= 1) {
+          note = '직접비 합계(' + money(direct) + ')가 입력한 총 연구비의 90%(' + money(totalEx * 0.9) + ')와 ' + money(Math.abs(gap)) + ' 차이납니다. 간접비는 입력한 총 연구비 기준 10%로 계산했습니다.';
+        }
+      }
+    }
+
+    var rr = root.querySelector('#outRows');
+    if (rr) {
+      rr.innerHTML = rows.map(function (x) {
+        return '<div class="calcRow"><span>' + x[0] + '</span><b>' + x[1] + '</b></div>';
+      }).join('');
+    }
+
+    put('outLabor', money(labor));
+    put('outLaborLink', money(labor));
+    put('outDirect', money(direct));
+    put('outDirectSub', '인건비 ' + money(labor) + ' + 경비 ' + money(cost));
+    put('outIndirect', money(indirect));
+    put('outIndirect2', money(indirect));
+    put('outIndirectSub', sub || '—');
+    put('outTotal', money(direct + indirect));
+
+    var ne = root.querySelector('#calcNote');
+    if (ne) { ne.hidden = !note; ne.textContent = note; }
   }
 
   /* ---------------- 체크리스트 ---------------- */
@@ -369,6 +499,10 @@ window.HubViews.projects = (function () {
     root.addEventListener('change', function (e) {
       var el = e.target;
       if (!el || !el.getAttribute) return;
+      if (state.tab === 'calc' && (el.id === 'calcRule' || el.id === 'calcBasis')) {
+        readCalc(root);
+        return;
+      }
       var key = el.getAttribute('data-chk');
       if (key) {
         var parts = key.split(':');
