@@ -427,7 +427,7 @@ window.HubViews.home = (function () {
         foot: '재무회계 →' },
       { go: 'kpi', cls: 'kpi', label: '중장기 발전지표', basis: '지표 관리',
         value: ki.count + '<i>개</i>',
-        meta: (ki.avg != null ? '2026년 목표 대비 평균 <b>' + ki.avg + '%</b>' : '목표·실적 입력 대기') + ' · 2025 확정치 미보관',
+        meta: ki.avg != null ? '2026년 목표 대비 평균 <b>' + ki.avg + '%</b>' : '목표·실적 입력 대기',
         date: '발전지표 화면 기준 · 2025 실적 열 없음',
         foot: '발전지표 →' },
       { go: 'survey', cls: 'survey', label: '산학협력실태조사', basis: '2025 공시',
@@ -455,7 +455,7 @@ window.HubViews.home = (function () {
     var bud = isNum(t.revenueBudget) ? (t.revenueBudget / 100).toFixed(1) : null;
     var exp = isNum(t.expenseBudget) ? (t.expenseBudget / 100).toFixed(1) : null;
     return [
-      { go: 'finance', cls: 'fin', label: '결산 운영수익', basis: '2026 본예산',
+      { go: 'finance', cls: 'fin', label: '운영수익 (본예산)', basis: '2026 본예산',
         value: (bud != null ? bud : '—') + '<i>억</i>',
         meta: exp != null ? '지출 예산 <b>' + exp + '억</b> · 결산 전' : '2026회계연도 본예산',
         date: '2026회계연도 본예산(현금예산서)' + (stampOf('finance') ? ' · 입력 ' + stampOf('finance') : ''),

@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="산학협력단 WORKSPACE — 연구과제 도우미(공모·집행 기준·FAQ), 기획·성과, 서식·규정, 회의실 예약, 앱스를 한곳에서">
+<meta name="theme-color" content="#0b2447">
+<title>산학협력단 WORKSPACE</title>
+<link rel="icon" type="image/png" href="./assets/deu-mark.png">
+<link rel="stylesheet" href="./css/hub.css?v=20261212u">
+</head>
+<body>
+
+<a class="skip" href="#main">본문 바로가기</a>
+
+<header class="siteHead">
+  <div class="wrap headIn">
+    <a class="brand" href="#/home" id="brandLink" aria-label="산학협력단 WORKSPACE 홈">
+      <img class="logoImg logoLight" src="./assets/deu-logo-color.svg" alt="동의대학교">
+      <img class="logoImg logoDark" src="./assets/deu-logo-white.svg" alt="동의대학교">
+      <span class="brandDiv" aria-hidden="true"></span>
+      <span class="brandText">
+        <span class="org">산학협력단</span>
+        <span class="title">WORKSPACE</span>
+      </span>
+    </a>
+
+    <nav class="mainNav" id="mainNav" aria-label="주요 메뉴">
+      <button type="button" data-view="projects">연구과제 도우미</button>
+      <button type="button" data-view="planning">기획·성과</button>
+      <button type="button" data-view="forms">서식·규정</button>
+      <button type="button" data-view="rooms">회의실 예약</button>
+      <button type="button" data-view="apps">앱스</button>
+    </nav>
+
+    <div class="headRight">
+      <div class="account" id="accountBox"></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap main" id="main">
+  <section class="view" id="viewHome" aria-label="홈"></section>
+  <section class="view hide" id="viewProjects" aria-label="연구과제 도우미"></section>
+  <section class="view hide" id="viewPlanning" aria-label="기획·성과"></section>
+  <section class="view hide" id="viewForms" aria-label="서식·규정"></section>
+  <section class="view hide" id="viewRooms" aria-label="회의실 예약"></section>
+  <section class="view hide" id="viewApps" aria-label="앱스"></section>
+  <section class="view hide" id="viewFamily" aria-label="가족회사"></section>
+  <section class="view hide" id="viewAdmin" aria-label="관리자"></section>
+</main>
+
+<footer class="siteFoot">
+  <div class="wrap footIn">
+    <div class="footBrand">
+      <img class="logoImg logoLight footLogo" src="./assets/deu-logo-color.svg" alt="동의대학교">
+      <img class="logoImg logoDark footLogo" src="./assets/deu-logo-white.svg" alt="">
+      <span>산학협력단 WORKSPACE</span>
+    </div>
+    <div class="footMeta">
+      부산광역시 부산진구 엄광로 176 · 산학협력단 산학기획팀 051-890-2401<br>DEU IACF WORKSPACE
+    </div>
+  </div>
+</footer>
+
+<!-- ===================== 로그인 모달 ===================== -->
+<div class="modal" id="loginModal" role="dialog" aria-modal="true" aria-labelledby="loginTitle" aria-hidden="true">
+  <div class="sheet">
+    <button class="xBtn" id="loginClose" type="button" aria-label="닫기">✕</button>
+    <p class="eyebrow">동의대학교 산학협력단</p>
+    <h2 id="loginTitle">동의대 계정으로 로그인</h2>
+    <p class="sheetSub"><b>@g.deu.ac.kr</b>(또는 <b>@deu.ac.kr</b>)로 등록된 구성원만 이용할 수 있습니다. 계정별 권한은 관리자가 관리자 콘솔의 <b>권한 관리</b>에서 부여합니다.</p>
+
+    <div class="googleBox" id="googleLoginBox"></div>
+    <p class="note" id="googleNote"></p>
+    <p class="note">로그인하지 않으면 화면을 보기만 할 수 있고, 관리 기능(수정·삭제·관리자 콘솔)은 열리지 않습니다.</p>
+    <p class="loginMsg" id="loginMsg" role="alert"></p>
+  </div>
+</div>
+
+<!-- ===================== 안내 모달 ===================== -->
+<div class="modal" id="infoModal" role="dialog" aria-modal="true" aria-labelledby="infoTitle" aria-hidden="true">
+  <div class="sheet">
+    <h2 id="infoTitle">안내</h2>
+    <div id="infoBody" class="sheetSub"></div>
+    <div class="actions">
+      <button class="btn sm primary" type="button" data-act="info-close">확인</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" role="status"></div>
+
+<script src="./js/config.js?v=20261212u"></script>
+<script src="./js/auth.js?v=20261212u"></script>
+<script src="./js/api.js"></script>
+<script src="./js/store.js?v=20261212u"></script>
+<script src="./js/ui.js"></script>
+<script src="./js/charts.js"></script>
+<script src="./js/hub-docs.js?v=20261212u"></script>
+<!-- 엑셀 읽기/쓰기 : 공식 SheetJS CDN (막힌 환경에서는 hub-excel.js 가 CSV·내장 해석으로 동작) -->
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<script src="./js/hub-excel.js"></script>
+<script src="./js/rooms-core.js"></script>
+<script src="./js/rooms.js?v=20261212u"></script>
+<script src="./js/view-home.js?v=20261212u3"></script>
+<script src="./js/view-projects.js?v=20261212u"></script>
+<script src="./js/view-survey.js?v=20261212u"></script>
+<script src="./js/view-finance.js?v=20261212u"></script>
+<script src="./js/view-kpi.js?v=20261212u"></script>
+<script src="./js/view-planning.js?v=20261212u"></script>
+<script src="./js/view-apps.js?v=20261212u"></script>
+<script src="./js/view-apps-hub.js?v=20261212u"></script>
+<script src="./js/view-meals.js?v=20261212u"></script>
+<script src="./js/view-forms.js?v=20261212u"></script>
+<script src="./js/view-family.js?v=20261212u"></script>
+<script src="./js/hub.js?v=20261212u"></script>
+</body>
+</html>
