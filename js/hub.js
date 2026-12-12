@@ -106,11 +106,12 @@
       if (ag) ag.addEventListener('click', function () { route('admin', true); });
     }
 
+    /* 상단 [드라이브 연결] 칩은 2026-12-12에 화면에서 없앴다.
+       예전에 받아 둔 index.html 캐시에 요소가 남아 있어도 보이지 않게만 하고, 요소가 없어도 오류가 나지 않는다. */
     var chip = $('headSync');
     if (chip) {
-      var url = window.HubApi.readUrl();
-      chip.hidden = !url;
-      chip.textContent = url ? '☁️ 드라이브 연결' : '';
+      chip.hidden = true;
+      chip.textContent = '';
     }
   }
 

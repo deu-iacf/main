@@ -140,10 +140,8 @@ window.HubViews.home = (function () {
       sub = '<b>' + U.esc(s.name) + '</b>님, 안녕하세요.';
       actions = '';
     } else {
-      sub = '동의대학교 <b>@g.deu.ac.kr</b> 계정으로 로그인하면 연구과제 공모·회의실 예약·서식·규정까지 모두 이용할 수 있습니다.';
-      actions = '<button class="btn primary sm" type="button" data-act="login">@g.deu.ac.kr 로그인</button>' +
-        '<button class="miniDemo" type="button" data-act="demo-admin">👑 관리자로 보기</button>' +
-        '<button class="miniDemo" type="button" data-act="demo-user">👤 교직원으로 보기</button>';
+      sub = '동의대학교 <b>@g.deu.ac.kr</b> 계정으로 로그인하면 회의실 예약·서식·규정까지 모두 이용할 수 있습니다.';
+      actions = '<button class="btn primary sm" type="button" data-act="login">@g.deu.ac.kr 로그인</button>';
     }
     return '<section class="wb">' +
       '<div class="wbMain">' +
