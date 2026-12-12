@@ -1,5 +1,5 @@
 /* =========================================================
-   연구과제 도우미 — 공모 목록 · 간이 계산기 · 집행·정산 기준 · 협약·변경·정산
+   연구과제 도우미 — 공모 목록 · 집행·정산 기준 · 협약·변경·정산 · 간이 계산기
    ---------------------------------------------------------
    · 공모 목록 : config.js SEED.projects (아침 스캔에서 확인된 실제 공고)
    · 간이 계산기 : 간접비(「연구비관리규정」 별표1) + 인건비 + 참여율·단가 기준표
@@ -1149,9 +1149,9 @@ window.HubViews.projects = (function () {
     var admin = window.HubAuth.isAdmin();
     var tabs = [
       { key: 'list', label: '공모 목록' },
-      { key: 'calc', label: '간이 계산기' },
       { key: 'std', label: '집행·정산 기준' },
-      { key: 'step', label: '협약·변경·정산' }
+      { key: 'step', label: '협약·변경·정산' },
+      { key: 'calc', label: '간이 계산기' }
     ];
     var tabHtml = tabs.map(function (t) {
       return '<button type="button" class="seg' + (state.tab === t.key ? ' on' : '') + '" data-tab="' + t.key + '">' + t.label + '</button>';
