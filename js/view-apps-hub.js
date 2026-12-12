@@ -38,9 +38,9 @@ window.HubViews.appsHub = (function () {
         '" role="tabpanel" aria-label="' + TABS[j].label + '"></div>');
     }
     return '<div data-apps-shell="1">' +
-      '<div class="hubViewHead">' +
-      '<p class="eyebrow">APPS · 앱스</p>' +
-      '<p class="hubViewNote">오늘의 식사(맛집·식사 기록), 행운권 추첨(경품 룰렛), AI 앱스 목록을 탭으로 전환합니다.</p>' +
+      '<div class="pageHead">' +
+      '<div class="pageHeadTop"><h1 class="pageTitle">앱스</h1><p class="eyebrow">APPS</p></div>' +
+      '<p class="pageSub">오늘의 식사(맛집·식사 기록), 행운권 추첨(경품 룰렛), AI 앱스 목록을 탭으로 전환합니다.</p>' +
       '</div>' +
       '<div class="segTabs2 hubTabs" role="tablist" aria-label="앱스 탭">' + tabs.join('') + '</div>' +
       panes.join('') +

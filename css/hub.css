@@ -206,14 +206,31 @@ body::before{
 .eyebrow{margin:0 0 4px;font-size:10.5px;letter-spacing:.16em;font-weight:800;color:var(--brand)}
 .secTitle{margin:0;font-size:clamp(20px,2.6vw,24px);font-weight:800;letter-spacing:-.02em}
 .secSub{margin:6px 0 0;font-size:13px;color:var(--ink-2);line-height:1.6;word-break:keep-all}
-.pageHead{margin:2px 0 18px}
-.pageTitle{margin:0;font-size:clamp(22px,3vw,28px);font-weight:800;letter-spacing:-.02em}
-.pageSub{margin:7px 0 0;font-size:13.5px;color:var(--ink-2)}
-/* 연구과제 도우미 — 제목과 부제를 한 줄에 (좁은 화면에서는 자연스럽게 줄바꿈) */
-.pageHeadInline{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:12px;row-gap:4px}
-.pageHeadInline .eyebrow{flex:0 0 100%;margin:0 0 2px}
-.pageHeadInline .pageTitle{flex:0 0 auto}
-.pageHeadInline .pageSub{flex:1 1 240px;min-width:0;margin:0}
+/* ---------- 페이지 헤더 — 모든 메뉴 공통 2줄 ----------
+   1줄 : 제목(pageTitle) + 영문 표기(eyebrow)를 나란히 (baseline 정렬)
+   2줄 : 설명(pageSub)
+   좁은 화면에서는 영문 표기가 제목 아래로 내려가고 설명은 그 아래에 그대로 놓입니다. */
+.pageHead{margin:2px 0 18px;display:flex;flex-direction:column;min-width:0}
+.pageTitle{margin:0;font-size:clamp(22px,3vw,28px);font-weight:800;letter-spacing:-.02em;line-height:1.25}
+.pageHeadTop{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:10px;row-gap:2px;min-width:0}
+.pageHeadTop .pageTitle{min-width:0}
+.pageHeadTop .eyebrow{
+  margin:0;flex:0 0 auto;align-self:baseline;white-space:nowrap;
+  font-size:11px;font-weight:800;letter-spacing:.15em;text-transform:uppercase;
+  color:var(--ink-3);
+}
+.pageSub{margin:7px 0 0;font-size:13.5px;color:var(--ink-2);line-height:1.6;word-break:keep-all}
+@media (max-width:560px){
+  .pageHead{margin-bottom:16px}
+  .pageHeadTop{column-gap:8px}
+  .pageHeadTop .eyebrow{font-size:10px;letter-spacing:.10em}
+  .pageSub{font-size:13px;margin-top:6px}
+}
+/* 통합 메뉴(기획·성과 / 앱스) 안쪽 탭 — 큰 제목 없이 설명만 한 줄로 */
+.paneMeta{display:flex;flex-wrap:wrap;align-items:center;column-gap:10px;row-gap:4px;margin:0 0 12px}
+.paneMeta .paneNote{margin:0;flex:1 1 240px;min-width:0;font-size:12.5px;color:var(--ink-3);line-height:1.55;word-break:keep-all}
+.paneMeta .paneNote b{color:var(--ink-2)}
+.paneMeta .paneMetaTools{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-left:auto;flex:0 0 auto}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm)}
 .empty{margin:14px 0;font-size:12.5px;color:var(--ink-3);line-height:1.6}
 .spacer{flex:1 1 auto}
@@ -401,6 +418,7 @@ body::before{
 }
 .roomsTop{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:14px}
 .roomsIntro{flex:1 1 320px;min-width:0}
+.roomsIntro.pageHead{margin:0}
 .roomsTopRight{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .segTabs{display:flex;gap:2px;margin:0 0 16px;border-bottom:1px solid var(--line);overflow-x:auto;min-width:0}
 .segTabs button{
@@ -1118,7 +1136,7 @@ details.help code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11
 
 /* ---------- 🍽️ 오늘의 식사 ---------- */
 .mealsApp{display:block;min-width:0}
-.mealSync{margin:6px 0 0}
+.mealSync{margin:0}
 .mealPane{min-width:0}
 .mealTabs{margin-top:4px}
 .mealTop{display:grid;gap:14px;grid-template-columns:minmax(0,1fr) minmax(0,.72fr);align-items:start}
@@ -1543,9 +1561,6 @@ details.help code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11
 /* =========================================================
    통합 메뉴(기획·성과 / 앱스) — 상단 서브 탭
    ========================================================= */
-.hubViewHead{margin:2px 0 12px}
-.hubViewHead .eyebrow{margin:0}
-.hubViewNote{margin:3px 0 0;font-size:12px;color:var(--ink-3);line-height:1.55;word-break:keep-all}
 .hubTabs{gap:6px;padding-bottom:0}
 .hubTabs .seg{display:inline-flex;align-items:center;gap:6px;padding:10px 15px;font-size:13.5px}
 .hubTabs .seg .tIcon{font-size:14px;line-height:1}
@@ -1873,7 +1888,7 @@ details.help code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11
 }
 
 /* ---------- 공지·일정 : 기본 조회 · 새로고침 ---------- */
-.noticeHead{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.noticeHead{display:flex;flex-direction:row;align-items:flex-start;gap:12px;flex-wrap:wrap;margin:0 0 12px}
 .noticeHeadMain{flex:1 1 280px;min-width:0}
 .noticeHeadTools{display:flex;flex-direction:column;align-items:flex-end;gap:6px;margin-left:auto;flex:0 0 auto}
 .refreshBtn{gap:6px}

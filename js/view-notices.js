@@ -45,7 +45,7 @@ window.HubViews.notices = (function () {
   function headHtml() {
     return '<div class="pageHead noticeHead">' +
       '<div class="noticeHeadMain">' +
-      '<p class="eyebrow">NOTICE</p><h1 class="pageTitle">공지·일정</h1>' +
+      '<div class="pageHeadTop"><h1 class="pageTitle">공지·일정</h1><p class="eyebrow">NOTICE</p></div>' +
       '<p class="pageSub">산단 공통 공지, 마감 일정, 자주 묻는 질문을 모았습니다.</p></div>' +
       '<div class="noticeHeadTools">' +
       '<button class="btn sm ghost refreshBtn" type="button" data-refresh="1" title="지금 화면의 검색 조건 그대로 다시 조회합니다"' +

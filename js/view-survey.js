@@ -327,9 +327,7 @@ window.HubViews.survey = (function () {
     if (!state.item && d.items && d.items.length) state.item = d.items[0].id;
 
     root.innerHTML =
-      '<div class="pageHead"><p class="eyebrow">SURVEY · 산학협력실태조사</p>' +
-      '<h1 class="pageTitle">산학협력 실태조사 대시보드</h1>' +
-      '<p class="pageSub">연구수익·간접비·기술이전·창업보육·전담인력을 연도별로 비교합니다. ' +
+      '<div class="paneMeta"><p class="paneNote">산학협력 실태조사 대시보드 · 연구수익·간접비·기술이전·창업보육·전담인력을 연도별로 비교합니다. ' +
       U.esc(d.source || '동의대 예결산공고 · 대학알리미 공시 기준') + '</p></div>' +
       '<div class="dashHeadActions">' + D.badge(KEY) +
       (adm ? '<span class="spacer"></span>' + (X ? X.buttons() : '') +

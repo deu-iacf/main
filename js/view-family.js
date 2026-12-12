@@ -153,7 +153,8 @@ window.HubViews.family = (function () {
     rootEl = root;
     var admin = window.HubAuth.isAdmin();
     root.innerHTML =
-      '<div class="pageHead"><p class="eyebrow">FAMILY COMPANY</p><h1 class="pageTitle">가족회사</h1>' +
+      '<div class="pageHead">' +
+      '<div class="pageHeadTop"><h1 class="pageTitle">가족회사</h1><p class="eyebrow">FAMILY COMPANY</p></div>' +
       '<p class="pageSub">동의대학교와 기술·인력·장비를 함께 쓰는 기업 네트워크입니다.</p></div>' +
 
       '<section class="card introCard">' +

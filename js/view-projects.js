@@ -1282,7 +1282,8 @@ window.HubViews.projects = (function () {
     else body = stepHtml();
 
     root.innerHTML =
-      '<div class="pageHead pageHeadInline"><p class="eyebrow">PROJECTS</p><h1 class="pageTitle">연구과제 도우미</h1>' +
+      '<div class="pageHead">' +
+      '<div class="pageHeadTop"><h1 class="pageTitle">연구과제 도우미</h1><p class="eyebrow">PROJECTS</p></div>' +
       '<p class="pageSub">공모 확인부터 접수·집행·정산, 자주 묻는 질문까지 실무 기준으로 정리했습니다.</p></div>' +
       '<div class="segTabs2">' + tabHtml + '</div>' + body;
 

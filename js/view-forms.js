@@ -119,7 +119,8 @@ window.HubViews.forms = (function () {
     rootEl = root;
     var admin = window.HubAuth.isAdmin();
     root.innerHTML =
-      '<div class="pageHead"><p class="eyebrow">FORMS &amp; RULES</p><h1 class="pageTitle">서식·규정</h1>' +
+      '<div class="pageHead">' +
+      '<div class="pageHeadTop"><h1 class="pageTitle">서식·규정</h1><p class="eyebrow">FORMS &amp; RULES</p></div>' +
       '<p class="pageSub">연구비·정산·입찰·가족회사 서식을 한곳에서 찾습니다.</p></div>' +
       listHtml(admin);
   }

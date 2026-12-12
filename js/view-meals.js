@@ -451,9 +451,8 @@ window.HubViews.meals = (function () {
       { id: 'manage', label: '➕ 추가·관리' },
       { id: 'logs', label: '📋 식사 기록' }
     ];
-    return '<div class="pageHead"><p class="eyebrow">MEALS</p><h1 class="pageTitle">오늘의 식사</h1>' +
-      '<p class="pageSub">동의대 주변 <b>' + allPlaces().length + '곳</b>의 맛집을 분류·배달·예약·룸으로 골라 보고, 오늘 먹은 음식과 주문 내역을 날짜별로 기록합니다.</p>' +
-      '<p class="mealSync">' + D.badge('mealsPlaces') + '</p></div>' +
+    return '<div class="paneMeta"><p class="paneNote">오늘의 식사 · 동의대 주변 <b>' + allPlaces().length + '곳</b>의 맛집을 분류·배달·예약·룸으로 골라 보고, 오늘 먹은 음식과 주문 내역을 날짜별로 기록합니다.</p>' +
+      '<span class="paneMetaTools mealSync">' + D.badge('mealsPlaces') + '</span></div>' +
       '<div class="segTabs2 mealTabs" role="tablist" aria-label="오늘의 식사 탭">' +
       tabs.map(function (t) {
         return '<button class="seg' + (state.tab === t.id ? ' on' : '') + '" type="button" role="tab" aria-selected="' + (state.tab === t.id) + '" data-mtab="' + t.id + '">' + t.label + '</button>';

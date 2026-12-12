@@ -113,8 +113,7 @@ window.HubViews.apps = (function () {
     var cloud = window.HubApi && window.HubApi.readUrl();
 
     root.innerHTML =
-      '<div class="pageHead"><p class="eyebrow">AI APPS</p><h1 class="pageTitle">AI 앱스</h1>' +
-      '<p class="pageSub">산학협력단 업무에 쓰는 도구를 모았습니다. 카드를 눌러 여세요.</p></div>' +
+      '<div class="paneMeta"><p class="paneNote">AI 앱스 · 산학협력단 업무에 쓰는 도구를 모았습니다. 카드를 눌러 여세요.</p></div>' +
       '<div class="appToolbar">' +
       '<span class="syncPill ' + (cloud ? 'cloud' : '') + '">' + (cloud ? '☁️ 드라이브 연결됨' : '💾 이 브라우저에 저장 중') + '</span>' +
       '<span class="spacer"></span>' +

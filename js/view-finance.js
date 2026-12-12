@@ -459,9 +459,7 @@ window.HubViews.finance = (function () {
       noteHtml = '<div class="memoBox"><p class="memoTitle">읽는 법</p><ul>' + lis.join('') + '</ul></div>';
     }
     root.innerHTML =
-      '<div class="pageHead"><p class="eyebrow">FINANCE · 재무회계</p>' +
-      '<h1 class="pageTitle">산학협력단 재무제표</h1>' +
-      '<p class="pageSub">' + U.esc(d.fy || 2025) + '회계연도 결산(' + U.esc(d.period || '2025.3.1~2026.2.28') + ')과 ' +
+      '<div class="paneMeta"><p class="paneNote">산학협력단 재무제표 · ' + U.esc(d.fy || 2025) + '회계연도 결산(' + U.esc(d.period || '2025.3.1~2026.2.28') + ')과 ' +
       U.esc((d.budgetYear || 2026) + '회계연도 본예산') + '을 계정과목별로 비교합니다. ' +
       U.esc(d.basis || '산학협력단 회계처리규칙 기준') + '</p></div>' +
       '<div class="dashHeadActions">' + D.badge(KEY) +

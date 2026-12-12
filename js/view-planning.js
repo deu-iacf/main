@@ -36,9 +36,9 @@ window.HubViews.planning = (function () {
         '" role="tabpanel" aria-label="' + TABS[j].label + '"></div>');
     }
     return '<div data-planning-shell="1">' +
-      '<div class="hubViewHead">' +
-      '<p class="eyebrow">PLANNING · 기획·성과</p>' +
-      '<p class="hubViewNote">산학협력실태조사 · 산학협력단 재무제표 · 중장기 발전과제 성과지표를 탭으로 전환해 봅니다.</p>' +
+      '<div class="pageHead">' +
+      '<div class="pageHeadTop"><h1 class="pageTitle">기획·성과</h1><p class="eyebrow">PLANNING</p></div>' +
+      '<p class="pageSub">산학협력실태조사 · 산학협력단 재무제표 · 중장기 발전과제 성과지표를 탭으로 전환해 봅니다.</p>' +
       '</div>' +
       '<div class="segTabs2 hubTabs" role="tablist" aria-label="기획·성과 탭">' + tabs.join('') + '</div>' +
       panes.join('') +

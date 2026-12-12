@@ -247,9 +247,7 @@ window.HubViews.kpi = (function () {
     rootEl = root;
     var adm = admin();
     root.innerHTML =
-      '<div class="pageHead"><p class="eyebrow">KPI · 중장기 발전계획</p>' +
-      '<h1 class="pageTitle">중장기 발전계획 지표 관리</h1>' +
-      '<p class="pageSub">4대 전략 영역의 목표치와 현재 실적을 비교합니다. 달성 100% 이상 · 순항 85% 이상 · 주의 85% 미만.</p></div>' +
+      '<div class="paneMeta"><p class="paneNote">중장기 발전계획 지표 · 4대 전략 영역의 목표치와 현재 실적을 비교합니다. 달성 100% 이상 · 순항 85% 이상 · 주의 85% 미만.</p></div>' +
       '<div class="dashHeadActions">' + D.badge(KEY) +
       (adm ? '<span class="spacer"></span><button class="btn sm primary" type="button" data-add="goal">+ 지표 추가</button>' +
         '<button class="btn sm ghost" type="button" data-reset="1">예시로 되돌리기</button>' : '') +
