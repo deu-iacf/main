@@ -5,6 +5,8 @@
    · 간이 계산기 : 간접비(「연구비관리규정」 별표1) + 인건비 + 참여율·단가 기준표
    · 집행·정산 기준 : 「연구비관리세부지침」 별표1~5 + 「연구비관리규정」 비목별 기준
    · 협약·변경·정산 : 규정 제7~26조 단계별 서류·결재선·기한
+   · 연구과제(사업) 수주 현황 : 실태조사 공시 수치(2025 결산·2026 본예산)와
+     관리자가 등록한 실제 수주 과제(HubDocs 'awards' → 구글 시트 awards_data_v1)
    · 자주 묻는 질문 : 2026-12-12 공지·일정 화면에서 옮겨 온 FAQ (태그 필터 · 아코디언 · 관리자 등록/수정/삭제)
    ========================================================= */
 window.HubViews = window.HubViews || {};
@@ -20,7 +22,8 @@ window.HubViews.projects = (function () {
     view: 'card',            /* card = 카드 보기 · table = 📋 전체 목록보기 */
     cat: 'all', type: 'all', soon: false, q: '',
     stdCat: 'all', stdQ: '', stdDeny: false,
-    faqTag: 'all', faqQ: ''
+    faqTag: 'all', faqQ: '',
+    awYear: 'all', awKind: 'all', awQ: ''   /* 수주 현황 필터 */
   };
 
   var CATS = ['과제', '사업', '채용', '입찰'];          /* 무엇을 뽑는 공고인가 */
@@ -1210,6 +1213,599 @@ window.HubViews.projects = (function () {
   }
 
   /* =========================================================
+     6) 연구과제(사업) 수주 현황
+     ---------------------------------------------------------
+     · 등록된 실제 수주 과제만 보여 줍니다. 예시·가상 과제를 만들지 않습니다.
+     · 요약 카드 : 실태조사 공시 수치(config.js DOCS.survey 의 2025 결산·2026 본예산)
+                   + 아래 목록에 등록된 과제 합계(건수·총사업비·간접비)
+     · 저장 : HubDocs 'awards' → 구글 시트 '앱_설정' awards_data_v1 (saveState)
+              Code.gs 재배포 없이 동작합니다.
+     ========================================================= */
+  var AW_KINDS = ['정부R&D', '지자체', '민간·산학', '기타'];
+  var AW_STATUS = ['진행중', '협약대기', '완료'];
+  var AW_CSV_HEAD = ['연도', '구분', '사업명(과제명)', '지원기관', '연구책임자', '사업시작일', '사업종료일', '연구비(백만원)', '간접비(백만원)', '진행상태', '원문 링크', '비고'];
+  var AW_COLS = {
+    year: ['연도', '회계연도', 'year'],
+    kind: ['구분', '사업구분', 'kind'],
+    title: ['사업명(과제명)', '사업명', '과제명', 'title'],
+    agency: ['지원기관', '기관', 'agency'],
+    pi: ['연구책임자', '책임자', 'pi'],
+    start: ['사업시작일', '시작일', 'start'],
+    end: ['사업종료일', '종료일', 'end'],
+    period: ['사업기간', '기간', 'period'],
+    amount: ['연구비(백만원)', '연구비', '사업비', '총사업비', 'amount'],
+    indirect: ['간접비(백만원)', '간접비', 'indirect'],
+    status: ['진행상태', '상태', 'status'],
+    link: ['원문링크', '원문', '링크', 'url', 'link'],
+    note: ['비고', '메모', 'note']
+  };
+  var awPulled = false;
+  var awListening = false;
+
+  function docsApi() { return window.HubDocs; }
+  function awDoc() {
+    var d = null;
+    try { d = docsApi().open('awards'); } catch (e) { d = null; }
+    if (!d || typeof d !== 'object') d = {};
+    if (!Array.isArray(d.items)) d.items = [];
+    return d;
+  }
+  function awSaveDoc(d) {
+    try {
+      d.schema = 1;
+      d.updatedAt = new Date().toISOString();
+      docsApi().save('awards', d);
+    } catch (e) {}
+  }
+  function awList() {
+    return awDoc().items.filter(function (a) { return a && String(a.title || '').trim(); });
+  }
+  function awText(v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); }
+  function awMoney(v) {
+    if (v == null || v === '') return null;
+    if (typeof v === 'number') return isFinite(v) ? v : null;
+    var s = String(v).replace(/,/g, '').trim();
+    if (!s) return null;
+    var mult = 1;
+    if (/억/.test(s)) mult = 100;            /* 3.2억원 → 320백만원 */
+    else if (/천만/.test(s)) mult = 10;      /* 5천만원 → 50백만원 */
+    var n = parseFloat(s.replace(/[^0-9.\-]/g, ''));
+    if (!isFinite(n)) return null;
+    return Math.round(n * mult * 10) / 10;
+  }
+  function awDate(v) {
+    var m = /^(\d{4})[.\-\/]\s?(\d{1,2})[.\-\/]\s?(\d{1,2})$/.exec(awText(v));
+    if (!m) return '';
+    function p(x) { return x.length < 2 ? '0' + x : x; }
+    return m[1] + '-' + p(m[2]) + '-' + p(m[3]);
+  }
+  function awDot(s) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || ''));
+    return m ? m[1] + '.' + m[2] + '.' + m[3] : '';
+  }
+  function awPeriod(a) {
+    var s = awDot(a.start), e = awDot(a.end);
+    if (s && e) return s + ' ~ ' + e;
+    if (s) return s + ' ~';
+    if (e) return '~ ' + e;
+    return awText(a.period) || '—';
+  }
+  function awComma(n) {
+    if (n == null || !isFinite(n)) return '—';
+    return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+  function awEok(n) {           /* 백만원 → 억원 (소수 한 자리) */
+    if (n == null || !isFinite(n)) return '—';
+    return (Math.round(n / 10) / 10).toFixed(1);
+  }
+  function awFmt1(v) {
+    if (v == null || !isFinite(v)) return '—';
+    return (Math.round(v * 10) / 10).toFixed(1).replace(/\.0$/, '');
+  }
+  function awKindOf(v) {
+    var s = awText(v);
+    if (!s) return '기타';
+    if (AW_KINDS.indexOf(s) >= 0) return s;
+    if (/정부|국가|부처|R&D|연구재단|IRIS/i.test(s)) return '정부R&D';
+    if (/지자체|지방|부산시|시청|구청|테크노파크|TP/i.test(s)) return '지자체';
+    if (/민간|산학|기업|산업체|용역/i.test(s)) return '민간·산학';
+    return '기타';
+  }
+  function awStateChip(st) {
+    var s = awText(st);
+    var cls = s === '완료' ? 'done' : (s === '협약대기' ? 'wait' : (s === '진행중' ? 'ing' : 'etc'));
+    return '<span class="awState ' + cls + '">' + U.esc(s || '미지정') + '</span>';
+  }
+
+  /* 실태조사 공시 수치 — config.js DOCS.survey (저장본이 있으면 그 값) */
+  function surveyFigures() {
+    var s = {};
+    try { s = docsApi().open('survey') || {}; } catch (e) { s = {}; }
+    var items = Array.isArray(s.items) ? s.items : [];
+    var years = Array.isArray(s.years) ? s.years : [];
+    function pick(id) {
+      for (var i = 0; i < items.length; i++) if (items[i] && items[i].id === id) return items[i];
+      return null;
+    }
+    function at(item, year) {
+      if (!item || !Array.isArray(item.values)) return null;
+      var i = years.indexOf(year);
+      if (i < 0) return null;
+      var v = item.values[i];
+      return (v == null || !isFinite(v)) ? null : Number(v);
+    }
+    return {
+      rev25: at(pick('research'), 2025), ind25: at(pick('indirect'), 2025),
+      rev26: at(pick('research'), 2026), ind26: at(pick('indirect'), 2026)
+    };
+  }
+
+  function awSum(list) {
+    var out = { n: 0, amount: null, indirect: null, missing: 0 };
+    for (var i = 0; i < list.length; i++) {
+      out.n++;
+      var a = awMoney(list[i].amount), b = awMoney(list[i].indirect);
+      if (a == null) out.missing++;
+      else out.amount = (out.amount || 0) + a;
+      if (b != null) out.indirect = (out.indirect || 0) + b;
+    }
+    return out;
+  }
+
+  function awFiltered() {
+    var q = state.awQ.trim().toLowerCase();
+    return awList().filter(function (a) {
+      if (state.awYear !== 'all' && String(parseInt(a.year, 10)) !== String(state.awYear)) return false;
+      if (state.awKind !== 'all' && awKindOf(a.kind) !== state.awKind) return false;
+      if (q) {
+        var hay = [a.title, a.agency, a.pi, a.note, a.period].join(' ').toLowerCase();
+        if (hay.indexOf(q) < 0) return false;
+      }
+      return true;
+    }).sort(function (a, b) {
+      var ya = parseInt(a.year, 10), yb = parseInt(b.year, 10);
+      if (ya !== yb) return (isFinite(yb) ? yb : 0) - (isFinite(ya) ? ya : 0);
+      return String(a.title || '').localeCompare(String(b.title || ''), 'ko');
+    });
+  }
+  function awFilterOn() {
+    return state.awYear !== 'all' || state.awKind !== 'all' || !!(state.awQ && state.awQ.trim());
+  }
+
+  function awSummaryHtml() {
+    var f = surveyFigures();
+    var sum = awSum(awList());
+    var eok = sum.amount == null ? null : sum.amount / 100;
+    var share = (eok != null && f.rev25) ? (eok / f.rev25) * 100 : null;
+    function card(label, value, unit, foot, meta) {
+      return '<div class="kpiCard">' +
+        '<p class="kpiLabel">' + U.esc(label) + '</p>' +
+        '<p class="kpiValue">' + value + (unit ? '<i>' + U.esc(unit) + '</i>' : '') + '</p>' +
+        '<p class="kpiFoot"><span class="kpiDelta flat">' + foot + '</span></p>' +
+        '<p class="kpiMeta">' + U.esc(meta) + '</p></div>';
+    }
+    return '<section class="projBar awBar">' +
+      '<div class="projBarTop">' +
+      '<span class="projBarIcon" aria-hidden="true">📑</span>' +
+      '<div><b>연구과제(사업) 수주 현황</b>' +
+      '<i>실태조사·결산 공시 수치와, 관리자가 등록한 개별 수주 과제 합계를 함께 봅니다.</i></div>' +
+      '<span class="awBadge">' + (docsApi().badge ? docsApi().badge('awards') : '') + '</span>' +
+      '</div>' +
+      '<div class="kpiGrid awGrid">' +
+      card('2025 결산 · 연구수익 (연구비 수주)', awFmt1(f.rev25), '억원',
+        '간접비 수익 <b>' + awFmt1(f.ind25) + '억원</b>', '실태조사·결산공시 (2025.3.1~2026.2.28)') +
+      card('2026 본예산 · 연구수익', awFmt1(f.rev26), '억원',
+        '간접비 수익 <b>' + awFmt1(f.ind26) + '억원</b>', '2026회계연도 본예산 (실적 아님)') +
+      card('등록된 수주 과제', String(sum.n), '건',
+        '총사업비 <b>' + (eok == null ? '—' : awEok(sum.amount)) + '억원</b> · 간접비 <b>' + (sum.indirect == null ? '—' : awEok(sum.indirect)) + '억원</b>',
+        '아래 목록에 등록된 자료만 집계') +
+      card('등록 합계 ÷ 2025 결산 연구수익', share == null ? '—' : awFmt1(share), '%',
+        '등록 총사업비 기준 비중', '등록 자료가 일부일 수 있습니다') +
+      '</div>' +
+      '<p class="projBarNote">요약 카드의 2025 결산(' + awFmt1(f.rev25) + '억)·2026 본예산(' + awFmt1(f.rev26) + '억) 수치는 <b>실태조사·결산 공시값</b>이고, 등록 합계는 <b>아래 목록에 등록된 과제만</b> 더한 값입니다. 등록된 과제가 없으면 합계는 0건입니다.</p>' +
+      '</section>';
+  }
+
+  function awToolbar(admin, all, list) {
+    var ys = [];
+    for (var i = 0; i < all.length; i++) {
+      var y = parseInt(all[i].year, 10);
+      if (isFinite(y) && ys.indexOf(y) < 0) ys.push(y);
+    }
+    ys.sort(function (a, b) { return b - a; });
+    var yOpts = ['<option value="all"' + (state.awYear === 'all' ? ' selected' : '') + '>연도 전체 (' + all.length + ')</option>'];
+    ys.forEach(function (yr) {
+      var n = all.filter(function (a) { return String(parseInt(a.year, 10)) === String(yr); }).length;
+      yOpts.push('<option value="' + yr + '"' + (String(state.awYear) === String(yr) ? ' selected' : '') + '>' + yr + ' (' + n + ')</option>');
+    });
+    var kOpts = ['<option value="all"' + (state.awKind === 'all' ? ' selected' : '') + '>구분 전체 (' + all.length + ')</option>'];
+    AW_KINDS.forEach(function (k) {
+      var n = all.filter(function (a) { return awKindOf(a.kind) === k; }).length;
+      kOpts.push('<option value="' + U.esc(k) + '"' + (state.awKind === k ? ' selected' : '') + '>' + U.esc(k) + ' (' + n + ')</option>');
+    });
+    return '<div class="projToolbar awToolbar">' +
+      '<div class="ptRow ptTop">' +
+      '<label class="ptSel"><span class="ptSelTag">연도</span>' +
+      '<select data-awyear="1" aria-label="연도 선택">' + yOpts.join('') + '</select></label>' +
+      '<label class="ptSel"><span class="ptSelTag">구분</span>' +
+      '<select data-awkind="1" aria-label="사업구분 선택">' + kOpts.join('') + '</select></label>' +
+      '<label class="searchBox ptSearch"><span aria-hidden="true">🔎</span>' +
+      '<input type="search" data-awsearch="1" value="' + U.esc(state.awQ) + '" placeholder="사업명·지원기관·책임자 검색" aria-label="수주 과제 검색"></label>' +
+      (awFilterOn() ? '<button type="button" class="fChip mini reset" data-awreset="1">🔄 전체 보기</button>' : '') +
+      '</div>' +
+      '<div class="ptRow ptBottom">' +
+      '<span class="ptCount"><b>' + list.length + '</b>건 표시<i>전체 ' + all.length + '건</i></span>' +
+      '<span class="spacer"></span>' +
+      (admin
+        ? '<button class="btn sm primary" type="button" data-awadd="1">+ 수주 과제 등록</button>' +
+          '<button class="btn sm ghost" type="button" data-awnotice="1">📌 공고에서 등록</button>' +
+          '<button class="btn sm ghost" type="button" data-awimport="1">📤 CSV 일괄 등록</button>' +
+          '<button class="btn sm ghost" type="button" data-awexport="1">📥 CSV 내보내기</button>'
+        : '') +
+      '</div></div>';
+  }
+
+  function awTableHtml(list, admin) {
+    if (!list.length) {
+      if (awFilterOn()) {
+        return U.empty('🔎', '조건에 맞는 수주 과제가 없습니다', '연도·구분을 [전체]로 바꾸거나 검색어를 줄여 보세요.');
+      }
+      return U.empty('📑', '아직 등록된 개별 수주 과제가 없습니다', '관리자 로그인 후 등록하거나 공고에서 바로 등록할 수 있습니다.') +
+        (admin ? '<div class="ctaRow awEmptyCta">' +
+          '<button class="btn sm primary" type="button" data-awadd="1">+ 수주 과제 등록</button>' +
+          '<button class="btn sm ghost" type="button" data-awnotice="1">📌 공고 목록에서 등록</button>' +
+          '<button class="btn sm ghost" type="button" data-awimport="1">📤 CSV 일괄 등록</button>' +
+          '</div>' : '');
+    }
+    var head = '<tr>' +
+      '<th scope="col" class="tno">번호</th>' +
+      '<th scope="col">연도</th>' +
+      '<th scope="col">구분</th>' +
+      '<th scope="col" class="ttl">사업명(과제명)</th>' +
+      '<th scope="col">지원기관</th>' +
+      '<th scope="col">연구책임자</th>' +
+      '<th scope="col">사업기간</th>' +
+      '<th scope="col" class="num">연구비<br>(백만 원)</th>' +
+      '<th scope="col" class="num">간접비<br>(백만 원)</th>' +
+      '<th scope="col">진행상태</th>' +
+      '<th scope="col">원문</th>' +
+      (admin ? '<th scope="col">관리</th>' : '') +
+      '</tr>';
+    var body = list.map(function (a, i) {
+      return '<tr>' +
+        '<td class="tno">' + (i + 1) + '</td>' +
+        '<td class="awy">' + U.esc(a.year || '—') + '</td>' +
+        '<td class="tkind"><span class="tag">' + U.esc(awKindOf(a.kind)) + '</span></td>' +
+        '<td class="ttl">' + U.esc(a.title) + (a.note ? '<small>' + U.esc(a.note) + '</small>' : '') + '</td>' +
+        '<td class="tagency">' + U.esc(a.agency || '—') + '</td>' +
+        '<td class="awpi">' + U.esc(a.pi || '—') + '</td>' +
+        '<td class="tdate">' + U.esc(awPeriod(a)) + '</td>' +
+        '<td class="num">' + awComma(awMoney(a.amount)) + '</td>' +
+        '<td class="num">' + awComma(awMoney(a.indirect)) + '</td>' +
+        '<td>' + awStateChip(a.status) + '</td>' +
+        '<td class="tlink">' + (a.link
+          ? '<a class="btn sm primary" href="' + U.esc(a.link) + '" target="_blank" rel="noopener">원문 ↗</a>'
+          : '<span class="tnone">—</span>') + '</td>' +
+        (admin ? '<td class="tlink"><div class="rowBtns">' +
+          '<button class="miniBtn" type="button" data-awedit="' + U.esc(a.id) + '">수정</button>' +
+          '<button class="miniBtn danger" type="button" data-awdel="' + U.esc(a.id) + '">삭제</button></div></td>' : '') +
+        '</tr>';
+    }).join('');
+
+    var sum = awSum(list);
+    var foot = '<tfoot><tr>' +
+      '<th scope="row" colspan="7">표시 ' + list.length + '건 합계</th>' +
+      '<td class="num">' + awComma(sum.amount) + '</td>' +
+      '<td class="num">' + awComma(sum.indirect) + '</td>' +
+      '<td colspan="' + (admin ? 3 : 2) + '"></td>' +
+      '</tr></tfoot>';
+
+    return '<div class="tableWrap projTableWrap"><table class="projTable awTable">' +
+      '<caption class="projTableCap">연구과제(사업) 수주 현황 · 표시 ' + list.length + '건 / 전체 ' + awList().length + '건</caption>' +
+      '<thead>' + head + '</thead><tbody>' + body + '</tbody>' + foot + '</table></div>' +
+      '<p class="tableNote">연구비·간접비 단위는 백만 원입니다. 좁은 화면에서는 표를 좌우로 넘겨 볼 수 있습니다.' +
+      (sum.missing ? ' 금액이 비어 있는 과제 ' + sum.missing + '건은 합계에서 뺐습니다.' : '') + '</p>';
+  }
+
+  function awardsHtml(admin) {
+    var all = awList();
+    var list = awFiltered();
+    return awSummaryHtml() + awToolbar(admin, all, list) + awTableHtml(list, admin);
+  }
+
+  /* ---------- 등록 · 수정 · 삭제 ---------- */
+  function awFields() {
+    return [
+      { key: 'year', label: '연도', type: 'number', required: true, hint: '회계연도 4자리 (예: 2026)' },
+      { key: 'kind', label: '사업구분', type: 'select', options: AW_KINDS, required: true },
+      { key: 'title', label: '사업명(과제명)', required: true },
+      { key: 'agency', label: '지원기관' },
+      { key: 'pi', label: '연구책임자' },
+      { key: 'start', label: '사업 시작일', type: 'date' },
+      { key: 'end', label: '사업 종료일', type: 'date' },
+      { key: 'amount', label: '연구비(백만 원)', type: 'number', hint: '총 연구비(직접비+간접비)를 백만 원 단위로 넣습니다. 예: 12억 5,000만원 → 1250' },
+      { key: 'indirect', label: '간접비(백만 원)', type: 'number' },
+      { key: 'status', label: '진행상태', type: 'select', options: AW_STATUS, required: true },
+      { key: 'link', label: '원문·근거 링크', type: 'url', placeholder: 'https://' },
+      { key: 'note', label: '비고', type: 'textarea', rows: 2 }
+    ];
+  }
+
+  function awUpsert(v, id) {
+    var d = awDoc();
+    var rec = null;
+    var i;
+    if (id) {
+      for (i = 0; i < d.items.length; i++) if (d.items[i] && d.items[i].id === id) { rec = d.items[i]; break; }
+    }
+    var now = new Date().toISOString();
+    if (!rec) { rec = { id: S.makeId('aw'), createdAt: now }; d.items.push(rec); }
+    rec.year = parseInt(String(v.year || '').replace(/[^0-9]/g, ''), 10) || null;
+    rec.kind = awKindOf(v.kind);
+    rec.title = awText(v.title);
+    rec.agency = awText(v.agency);
+    rec.pi = awText(v.pi);
+    rec.start = awDate(v.start) || awText(v.start);
+    rec.end = awDate(v.end) || awText(v.end);
+    rec.amount = awMoney(v.amount);
+    rec.indirect = awMoney(v.indirect);
+    rec.status = awText(v.status) || '진행중';
+    rec.link = awText(v.link);
+    rec.note = awText(v.note);
+    rec.updatedAt = now;
+    awSaveDoc(d);
+    U.toast(id ? '수주 과제를 수정했습니다.' : '수주 과제를 등록했습니다.');
+    rerender();
+  }
+
+  function awForm(prefill, id) {
+    var v = prefill || { year: String(new Date().getFullYear()), status: '진행중' };
+    U.form(id ? '수주 과제 수정' : '수주 과제 등록',
+      id ? '등록된 수주 과제의 내용을 고칩니다.' : '실제로 수주한 과제만 등록해 주세요. 예시·가상 과제는 넣지 않습니다.',
+      awFields(), v, id ? '저장' : '등록').then(function (out) {
+      if (!out) return;
+      awUpsert(out, id);
+    });
+  }
+  function awEdit(id) {
+    var a = null;
+    var list = awList();
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) { a = list[i]; break; }
+    if (!a) return;
+    awForm(a, id);
+  }
+  function awDel(id) {
+    var a = null;
+    var list = awList();
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) { a = list[i]; break; }
+    if (!a) return;
+    U.confirm('수주 과제 삭제', '“' + a.title + '”을(를) 목록에서 지웁니다.', '삭제').then(function (ok) {
+      if (!ok) return;
+      var d = awDoc();
+      d.items = d.items.filter(function (x) { return x && x.id !== id; });
+      awSaveDoc(d);
+      U.toast('삭제했습니다.');
+      rerender();
+    });
+  }
+
+  /* 공모 목록의 공고를 그대로 수주 과제로 옮긴다 */
+  function awFromNotice() {
+    var list = S.list('projects');
+    if (!list.length) { U.toast('공모 목록에 등록된 공고가 없습니다.'); return; }
+    var opts = list.map(function (p) { return { value: p.id, label: p.title + ' · ' + (p.agency || '기관 미지정') }; });
+    U.form('공고에서 수주 과제 등록', '공모 목록의 공고를 골라 수주 과제로 옮깁니다. 연구비·기간은 협약서를 보고 채워 주세요.', [
+      { key: 'pid', label: '공고', type: 'select', options: opts, required: true }
+    ], {}, '다음').then(function (v) {
+      if (!v || !v.pid) return;
+      var p = S.get('projects', v.pid);
+      if (!p) return;
+      var kind = p.type === '정부' ? '정부R&D' : (p.type === '지자체' ? '지자체' : (p.type === '민간' ? '민간·산학' : '기타'));
+      awForm({ year: String(new Date().getFullYear()), title: p.title, agency: p.agency || '', kind: kind, link: p.link || '', status: '진행중', note: '공모 목록에서 옮김' }, null);
+    });
+  }
+
+  /* ---------- CSV 내보내기 ---------- */
+  function awCsvCell(v) {
+    var s = String(v == null ? '' : v);
+    return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+  function awCsvText(list) {
+    var rows = [AW_CSV_HEAD.slice()];
+    list.forEach(function (a) {
+      rows.push([
+        a.year || '', awKindOf(a.kind), a.title || '', a.agency || '', a.pi || '',
+        awDot(a.start), awDot(a.end), awMoney(a.amount), awMoney(a.indirect),
+        a.status || '', a.link || '', a.note || ''
+      ]);
+    });
+    return rows.map(function (r) { return r.map(awCsvCell).join(','); }).join('\r\n') + '\r\n';
+  }
+  function awDownload(name, text) {
+    try {
+      var blob = new Blob(['\ufeff' + text], { type: 'text/csv;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = name;
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () {
+        try { document.body.removeChild(a); URL.revokeObjectURL(url); } catch (e) {}
+      }, 1200);
+      return true;
+    } catch (e) { return false; }
+  }
+  function awExport() {
+    var list = awFiltered();
+    if (!list.length) { U.toast('내보낼 수주 과제가 없습니다.'); return; }
+    var name = '연구과제_수주현황_' + S.todayStr().replace(/-/g, '') + '.csv';
+    if (awDownload(name, awCsvText(list))) U.toast('표시 중인 ' + list.length + '건을 CSV로 내려받았습니다.');
+    else U.toast('CSV 내보내기에 실패했습니다. 브라우저 설정을 확인해 주세요.');
+  }
+
+  /* ---------- CSV 일괄 등록 ---------- */
+  function awParseCsv(text) {
+    text = String(text || '').replace(/^\ufeff/, '').replace(/\r\n?/g, '\n');
+    var first = text.split('\n')[0] || '';
+    var delim = (first.indexOf('\t') >= 0 && first.indexOf(',') < 0) ? '\t' : ',';
+    var rows = [], row = [], cell = '', q = false, i = 0, ch;
+    while (i < text.length) {
+      ch = text.charAt(i);
+      if (q) {
+        if (ch === '"') {
+          if (text.charAt(i + 1) === '"') { cell += '"'; i += 2; continue; }
+          q = false; i++; continue;
+        }
+        cell += ch; i++; continue;
+      }
+      if (ch === '"') { q = true; i++; continue; }
+      if (ch === delim) { row.push(cell); cell = ''; i++; continue; }
+      if (ch === '\n') { row.push(cell); rows.push(row); row = []; cell = ''; i++; continue; }
+      cell += ch; i++;
+    }
+    if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+    return rows.filter(function (r) { return r.some(function (c) { return String(c).trim() !== ''; }); });
+  }
+  function awNormHead(h) { return String(h || '').replace(/\s+/g, '').toLowerCase(); }
+
+  function awBuildPlan(text) {
+    var rows = awParseCsv(text);
+    var out = { lines: [], errors: [], dup: 0, map: [] };
+    if (rows.length < 2) {
+      out.errors.push({ row: 1, message: '머리글과 자료 줄이 있는 CSV가 필요합니다.' });
+      return out;
+    }
+    var head = rows[0], map = {}, k, j, c;
+    for (c = 0; c < head.length; c++) {
+      var h = awNormHead(head[c]);
+      for (k in AW_COLS) {
+        if (!Object.prototype.hasOwnProperty.call(AW_COLS, k) || map[k] != null) continue;
+        var al = AW_COLS[k];
+        for (j = 0; j < al.length; j++) {
+          var a = awNormHead(al[j]);
+          if (h === a || (a && h.indexOf(a) === 0)) { map[k] = c; break; }
+        }
+      }
+    }
+    for (k in map) if (Object.prototype.hasOwnProperty.call(map, k)) out.map.push({ label: AW_COLS[k][0] });
+    if (map.title == null || map.year == null) {
+      out.errors.push({ row: 1, message: '머리글에 [연도]와 [사업명(과제명)] 열이 있어야 합니다.' });
+      return out;
+    }
+
+    var seen = {};
+    awList().forEach(function (a) { seen[(parseInt(a.year, 10) || '') + '|' + awText(a.title).toLowerCase()] = true; });
+
+    for (var r = 1; r < rows.length; r++) {
+      var row = rows[r];
+      var get = function (key) {
+        var ci = map[key];
+        return ci == null ? '' : awText(row[ci]);
+      };
+      var year = parseInt(String(get('year')).replace(/[^0-9]/g, ''), 10);
+      var title = get('title');
+      if (!isFinite(year) || year < 1990 || year > 2100) {
+        out.errors.push({ row: r + 1, message: '연도를 4자리 숫자로 읽지 못했습니다.' });
+        continue;
+      }
+      if (!title) { out.errors.push({ row: r + 1, message: '사업명이 비어 있습니다.' }); continue; }
+      var key = year + '|' + title.toLowerCase();
+      if (seen[key]) { out.dup++; continue; }
+      seen[key] = true;
+      out.lines.push({
+        year: year,
+        kind: awKindOf(get('kind')),
+        title: title,
+        agency: get('agency'),
+        pi: get('pi'),
+        start: awDate(get('start')),
+        end: awDate(get('end')),
+        period: get('period'),
+        amount: awMoney(get('amount')),
+        indirect: awMoney(get('indirect')),
+        status: get('status') || '진행중',
+        link: get('link'),
+        note: get('note')
+      });
+    }
+    return out;
+  }
+
+  function awImport() {
+    var sample = AW_CSV_HEAD.join(',');
+    U.openModal(
+      '<h2>CSV 일괄 등록</h2>' +
+      '<p class="sheetSub">엑셀에서 <b>CSV(UTF-8)</b>로 저장한 파일을 올리거나, 아래 칸에 표를 붙여넣으세요. 머리글 이름이 조금 달라도 [연도]·[사업명]만 있으면 읽습니다.</p>' +
+      '<div class="fld"><label for="awFile">CSV 파일</label><input type="file" id="awFile" accept=".csv,text/csv"></div>' +
+      '<div class="fld"><label for="awPaste">표 붙여넣기</label>' +
+      '<textarea id="awPaste" rows="7" placeholder="' + U.esc(sample) + '"></textarea>' +
+      '<p class="fhint">엑셀에서 셀 범위를 복사해 붙여넣어도 됩니다(탭 구분 자동 인식).</p></div>' +
+      '<p class="fErr" id="awImMsg" role="alert"></p>' +
+      '<div class="actions">' +
+      '<button class="btn ghost" type="button" data-ui="close">취소</button>' +
+      '<button class="btn primary" type="button" data-awimpgo="1">검토</button>' +
+      '</div>',
+      function (sheet) {
+        var fileEl = sheet.querySelector('#awFile');
+        var pasteEl = sheet.querySelector('#awPaste');
+        var msg = sheet.querySelector('#awImMsg');
+        var go = sheet.querySelector('[data-awimpgo]');
+        var plan = null;
+        var say = function (text, ok) {
+          msg.className = 'fErr' + (ok ? ' awImpOk' : ' on');
+          msg.textContent = text;
+        };
+        if (fileEl) fileEl.addEventListener('change', function () {
+          var f = fileEl.files && fileEl.files[0];
+          if (!f) return;
+          var reader = new FileReader();
+          reader.onload = function () {
+            pasteEl.value = String(reader.result || '');
+            plan = null;
+            go.textContent = '검토';
+            say('', false);
+          };
+          reader.readAsText(f, 'utf-8');
+        });
+        go.addEventListener('click', function () {
+          if (plan) {
+            var d = awDoc();
+            var now = new Date().toISOString();
+            plan.lines.forEach(function (line) {
+              line.id = S.makeId('aw');
+              line.createdAt = now;
+              line.updatedAt = now;
+              d.items.push(line);
+            });
+            awSaveDoc(d);
+            U.toast(plan.lines.length + '건을 등록했습니다.');
+            U.closeModal(null);
+            rerender();
+            return;
+          }
+          var text = pasteEl.value;
+          if (!String(text || '').trim()) { say('CSV 파일을 올리거나 표를 붙여넣어 주세요.', false); return; }
+          var built = awBuildPlan(text);
+          if (!built.lines.length) {
+            say('등록할 줄이 없습니다.' +
+              (built.errors.length ? ' ' + built.errors[0].row + '행: ' + built.errors[0].message : '') +
+              (built.dup ? ' (이미 등록된 ' + built.dup + '건)' : ''), false);
+            return;
+          }
+          plan = built;
+          say(built.lines.length + '건을 등록합니다.' +
+            (built.dup ? ' 중복 ' + built.dup + '건은 건너뜁니다.' : '') +
+            (built.errors.length ? ' 읽지 못한 ' + built.errors.length + '건 제외.' : '') +
+            (built.map.length ? ' 인식한 열: ' + built.map.map(function (m) { return m.label; }).join(' · ') : ''), true);
+          go.textContent = built.lines.length + '건 등록';
+        });
+      }
+    );
+  }
+
+  /* =========================================================
      관리자 입력 (공모 등록·수정)
      ========================================================= */
   function projectFields() {
@@ -1267,6 +1863,7 @@ window.HubViews.projects = (function () {
       { key: 'list', label: '공모 목록' },
       { key: 'std', label: '집행·정산 기준' },
       { key: 'step', label: '협약·변경·정산' },
+      { key: 'awards', label: '연구과제(사업) 수주 현황' },
       { key: 'calc', label: '간이 계산기' },
       { key: 'faq', label: '자주 묻는 질문' }
     ];
@@ -1276,6 +1873,7 @@ window.HubViews.projects = (function () {
 
     var body = '';
     if (state.tab === 'list') body = listHtml(admin);
+    else if (state.tab === 'awards') body = awardsHtml(admin);
     else if (state.tab === 'calc') body = calcHtml();
     else if (state.tab === 'std') body = stdHtml();
     else if (state.tab === 'faq') body = faqHtml(admin);
@@ -1288,6 +1886,22 @@ window.HubViews.projects = (function () {
       '<div class="segTabs2">' + tabHtml + '</div>' + body;
 
     if (state.tab === 'calc') readCalc(root);
+
+    /* 수주 현황 — 구글 시트(앱_설정 awards_data_v1)와 한 번 맞춰 보고,
+       다른 창에서 저장되면 이 화면도 다시 그린다. */
+    if (!awListening) {
+      awListening = true;
+      window.addEventListener('hubdoc:changed', function (e) {
+        var k = e && e.detail ? e.detail.key : '';
+        if (k === 'awards' && rootEl && state.tab === 'awards') render(rootEl);
+      });
+    }
+    if (state.tab === 'awards' && !awPulled) {
+      awPulled = true;
+      try {
+        docsApi().pull('awards').then(function (r) { if (r && r.adopted) rerender(); });
+      } catch (e) {}
+    }
   }
 
   function bind(root) {
@@ -1317,6 +1931,20 @@ window.HubViews.projects = (function () {
       if (fq) { state.faqTag = fq.getAttribute('data-faqtag'); render(root); return; }
       if (t.closest('[data-add="project"]')) { addProject(); return; }
       if (t.closest('[data-add="faq"]')) { addFaq(); return; }
+      if (t.closest('[data-awadd]')) { awForm(null, null); return; }
+      if (t.closest('[data-awnotice]')) { awFromNotice(); return; }
+      if (t.closest('[data-awimport]')) { awImport(); return; }
+      if (t.closest('[data-awexport]')) { awExport(); return; }
+      if (t.closest('[data-awreset]')) {
+        state.awYear = 'all'; state.awKind = 'all'; state.awQ = '';
+        U.toast('필터를 모두 풀었습니다.');
+        render(root);
+        return;
+      }
+      var awe = t.closest('[data-awedit]');
+      if (awe) { awEdit(awe.getAttribute('data-awedit')); return; }
+      var awd = t.closest('[data-awdel]');
+      if (awd) { awDel(awd.getAttribute('data-awdel')); return; }
       var ed = t.closest('[data-edit]');
       if (ed) { editProject(ed.getAttribute('data-edit')); return; }
       var dl = t.closest('[data-del]');
@@ -1344,6 +1972,11 @@ window.HubViews.projects = (function () {
         refocus(root, '[data-faqsearch="1"]', el.selectionStart);
         return;
       }
+      if (el && el.getAttribute && el.getAttribute('data-awsearch') === '1') {
+        state.awQ = el.value;
+        refocus(root, '[data-awsearch="1"]', el.selectionStart);
+        return;
+      }
       if (state.tab === 'calc') readCalc(root);
     });
 
@@ -1357,6 +1990,16 @@ window.HubViews.projects = (function () {
       }
       if (el.getAttribute('data-ptype')) {
         state.type = el.value || 'all';
+        render(root);
+        return;
+      }
+      if (el.getAttribute('data-awyear')) {
+        state.awYear = el.value || 'all';
+        render(root);
+        return;
+      }
+      if (el.getAttribute('data-awkind')) {
+        state.awKind = el.value || 'all';
         render(root);
         return;
       }
@@ -1381,7 +2024,7 @@ window.HubViews.projects = (function () {
     /* 다른 화면(홈·예전 #/notices 주소)에서 서브탭을 지정해 불러올 때 쓴다.
        redraw=false 이면 다음 render에서 그 탭이 열린다. */
     setTab: function (key, redraw) {
-      if (['list', 'std', 'step', 'calc', 'faq'].indexOf(key) < 0) return false;
+      if (['list', 'std', 'step', 'awards', 'calc', 'faq'].indexOf(key) < 0) return false;
       state.tab = key;
       if (redraw !== false && rootEl) render(rootEl);
       return true;

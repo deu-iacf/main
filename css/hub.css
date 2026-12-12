@@ -2326,3 +2326,43 @@ details.help code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11
   .gFoot span{display:none}
   .gFoot .btn{width:100%}
 }
+
+/* =========================================================
+   연구과제 : 연구과제(사업) 수주 현황  (#/projects → 수주 현황 탭)
+   ========================================================= */
+.awBar .awBadge{margin-left:auto;flex:0 0 auto;align-self:flex-start}
+.awBar .awBadge .syncNote{font-size:10.8px}
+.awGrid{margin:12px 0 0}
+.awGrid .kpiValue{font-size:24px}
+.awGrid .kpiFoot b{color:var(--ink)}
+
+.awToolbar .ptBottom{flex-wrap:wrap}
+.awTable{min-width:1120px}
+.awTable .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--ink-2);font-weight:700}
+.awTable .awy{white-space:nowrap;font-weight:800;color:var(--ink)}
+.awTable .awpi{white-space:nowrap;color:var(--ink-2)}
+.awTable tfoot th,.awTable tfoot td{
+  background:var(--surface-2);border-top:1px solid var(--line);border-bottom:0;
+  font-size:12px;font-weight:800;color:var(--ink);white-space:nowrap;
+}
+.awTable tfoot th{text-align:right}
+.awTable tfoot td.num{color:var(--ink)}
+
+.awState{
+  display:inline-block;font-size:10.8px;font-weight:800;letter-spacing:-.01em;
+  border-radius:999px;padding:3px 9px;border:1px solid var(--line);
+  background:var(--surface-2);color:var(--ink-2);white-space:nowrap;
+}
+.awState.ing{background:var(--brand-soft);border-color:rgba(var(--brand-rgb),.25);color:var(--brand-strong)}
+.awState.wait{background:var(--warn-soft);border-color:rgba(154,91,0,.22);color:var(--warn)}
+.awState.done{background:var(--ok-soft);border-color:rgba(15,122,77,.24);color:var(--ok)}
+.awState.etc{color:var(--ink-3)}
+
+.awEmptyCta{margin:0 0 14px;justify-content:center}
+.awImpOk{color:var(--ok)}
+
+@media (max-width:720px){
+  .awGrid .kpiValue{font-size:21px}
+  .awBar .awBadge{margin-left:0;order:3;flex-basis:100%}
+  .awToolbar .ptBottom .btn{flex:1 1 auto}
+}

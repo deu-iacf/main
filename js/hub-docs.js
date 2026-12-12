@@ -23,6 +23,10 @@ window.HubDocs = (function () {
     survey: 'survey_data_v3',
     finance: 'finance_data_v2',
     kpi: 'kpi_data',
+    /* 연구과제(사업) 수주 현황 — 관리자가 화면에서 등록한 개별 과제 목록.
+       표 한 줄이 아니라 목록 전체(JSON)라서 '앱_설정' 키-값(saveState)으로 저장합니다.
+       → Code.gs 재배포 없이 구글 시트와 연동됩니다. */
+    awards: 'awards_data_v1',
     /* 오늘의 식사 — Code.gs 재배포 없이 앱_설정 시트의 키-값으로 저장합니다. */
     mealsPlaces: 'meals_places_v1',
     mealsLogs: 'meals_logs_v1'
@@ -31,7 +35,7 @@ window.HubDocs = (function () {
   };
 
   /* 자료 구조 버전 — config.js 의 해당 자료에 적힌 schema 와 같아야 읽습니다. */
-  var SCHEMA = { survey: 3, finance: 2, kpi: 1, mealsPlaces: 2, mealsLogs: 1 };
+  var SCHEMA = { survey: 3, finance: 2, kpi: 1, awards: 1, mealsPlaces: 2, mealsLogs: 1 };
   function schemaOf(key) { return SCHEMA[key] || 1; }
   function current(key, data) {
     if (!data || typeof data !== 'object') return false;
