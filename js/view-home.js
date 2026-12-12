@@ -3,8 +3,8 @@
    ---------------------------------------------------------
    1단 : 슬림 웰컴 바(오늘 날짜 · 제목 · 로그인 · 요약 알약 3종, 관리자 콘솔은 우측 상단)
    2단 : 핵심 업무 2컬럼 (마감 임박 공고·자주 묻는 질문 / 오늘의 회의실·예약)
-   3단 : 산단 경영·실적 하이라이트 4장
-   4단 : 주요 업무 바로가기 3×2 그리드 (+ 가족회사)
+   3단 : 산학협력단 성과관리 4장 — '2025년 기준'(결산·공시 확정) / '2026년 현황'(본예산·입력값) 전환
+   4단 : 주요 업무 바로가기 3×2 그리드 (+ 오늘의 식사·식사 기록, 가족회사, 관리자)
    ※ 2026-12-12 공지·일정 메뉴를 숨기면서, 홈의 공지 탭은 연구과제 도우미의
      자주 묻는 질문 탭으로 바꿨습니다. 공고·FAQ 모두 연구과제 도우미 안으로 보냅니다.
    ========================================================= */
@@ -89,30 +89,73 @@ window.HubViews.home = (function () {
     return S().list('faqs').filter(function (f) { return f && f.q; });
   }
 
-  function surveyValue(d, id) {
+  /* 실태조사 값 — 연도를 지정해 읽습니다(값이 없으면 null). 2025 확정 공시 / 2026 입력값 구분에 씁니다. */
+  function surveyAt(d, id, year) {
     var items = (d && d.items) || [];
-    var years = d.years || [];
+    var years = (d && d.years) || [];
+    var idx = years.indexOf(year);
     for (var i = 0; i < items.length; i++) {
       if (items[i].id !== id) continue;
       var vals = items[i].values || [];
-      var idx = years.indexOf(2025);
-      if (idx < 0) idx = vals.length - 2;
-      return vals[idx];
+      if (idx < 0) idx = vals.length - 1;
+      var v = vals[idx];
+      return (v == null || v === '') ? null : v;
     }
     return null;
   }
 
-  function kpiStats(d) {
+  /* 2026 열이 채워진 실태조사 항목 수 — '입력 대기' 안내에 씁니다 */
+  function survey2026(d) {
     var items = (d && d.items) || [];
-    var total = 0, hit = 0, sum = 0;
+    var years = (d && d.years) || [];
+    var idx = years.indexOf(2026);
+    if (idx < 0) idx = items.length ? Math.max(0, ((items[0].values || []).length) - 1) : 0;
+    var filled = 0;
+    for (var i = 0; i < items.length; i++) {
+      var v = (items[i].values || [])[idx];
+      if (v != null && v !== '') filled++;
+    }
+    return { filled: filled, total: items.length };
+  }
+
+  /* 화면에 저장된 입력일 — 구글 시트·브라우저에 저장한 시각(YYYY-MM-DD) */
+  function stampOf(key) {
+    var at = '';
+    try {
+      if (window.HubDocs && typeof window.HubDocs.updatedAt === 'function') at = window.HubDocs.updatedAt(key);
+    } catch (e) { at = ''; }
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(at || ''));
+    return m ? m[1] + '-' + m[2] + '-' + m[3] : '';
+  }
+
+  /* 오늘의 식사 타일 — 맛집·배달·기록 수 */
+  function mealStats() {
+    var places = [];
+    var logs = [];
+    try { places = (doc('mealsPlaces').places || []); } catch (e) { places = []; }
+    try { logs = (doc('mealsLogs').logs || []); } catch (e) { logs = []; }
+    return {
+      places: places.length,
+      delivery: places.filter(function (p) { return p && p.delivery === '가능'; }).length,
+      logs: logs.length
+    };
+  }
+
+  /* 발전지표 — 지표 수·평균 달성률·상태별 개수 */
+  function kpiInfo(d) {
+    var items = (d && d.items) || [];
+    var count = items.length, hit = 0, sum = 0, done = 0, ok = 0, warn = 0, none = 0;
     for (var i = 0; i < items.length; i++) {
       var it = items[i];
-      total++;
-      if (!isNum(it.target) || it.target <= 0 || !isNum(it.current)) continue;
-      sum += Math.min(it.current / it.target, 1) * 100;
+      if (!isNum(it.target) || it.target <= 0 || !isNum(it.current)) { none++; continue; }
+      var r = Math.min(it.current / it.target, 1) * 100;
+      sum += r;
       hit++;
+      if (it.current >= it.target) done++;
+      else if (r >= 85) ok++;
+      else warn++;
     }
-    return { count: total, avg: hit ? Math.round(sum / hit) : null };
+    return { count: count, avg: hit ? Math.round(sum / hit) : null, done: done, ok: ok, warn: warn, none: none };
   }
 
   /* ---------------- 1단 : 슬림 웰컴 바 ---------------- */
@@ -346,74 +389,159 @@ window.HubViews.home = (function () {
       '</section>';
   }
 
-  /* ---------------- 3단 : 경영·실적 하이라이트 ---------------- */
+  /* ---------------- 3단 : 산학협력단 성과관리 ---------------- */
+  /* 2025년 기준(결산·공시 확정치)과 2026년 현황(본예산 · 화면 입력값)을 탭으로 나눕니다.
+     · 2026회계연도는 2027.2.28에 끝나므로 확정 실적이 없습니다. 없는 값은 '입력 대기'로 둡니다.
+     · 입력일은 구글 시트·이 브라우저에 저장된 시각(HubDocs.updatedAt)을 씁니다. */
 
-  function highlightCards() {
+  var PERF_TABS = ['2025', '2026'];
+  var perfTab = '2025';
+
+  function perfCard(c) {
+    return '<button class="hlCard' + (c.cls ? ' ' + c.cls : '') + '" type="button" data-go="' + U.esc(c.go) + '">' +
+      '<span class="hlTop"><span class="hlLabel">' + c.label + '</span>' +
+      '<span class="hlBasis' + (c.wait ? ' wait' : '') + '">' + c.basis + '</span></span>' +
+      '<span class="hlValue' + (c.vwait ? ' wait' : '') + '">' + c.value + '</span>' +
+      '<span class="hlMeta">' + c.meta + '</span>' +
+      '<span class="hlDate">' + c.date + '</span>' +
+      '<span class="hlGo">' + c.foot + '</span>' +
+      '</button>';
+  }
+
+  /* 2025년 기준 — 결산공고 · 대학알리미 공시 확정 수치 */
+  function cards2025(fin, sv, kp) {
+    var t = (fin && fin.totals) || {};
+    var rev = isNum(t.revenue) ? (t.revenue / 100).toFixed(1) : '—';
+    var op = isNum(t.operating) ? (t.operating / 100).toFixed(1) : null;
+    var rv = surveyAt(sv, 'research', 2025);
+    var ind = surveyAt(sv, 'indirect', 2025);
+    var cnt = surveyAt(sv, 'techCount', 2025);
+    var fee = surveyAt(sv, 'techFee', 2025);
+    var pat = surveyAt(sv, 'patent', 2025);
+    var ki = kpiInfo(kp);
+    return [
+      { go: 'finance', cls: 'fin', label: '결산 운영수익', basis: '2025 결산',
+        value: rev + '<i>억</i>',
+        meta: op != null ? '당기운영차익 <b>+' + op + '억</b>' : '산학협력단 결산공고 기준',
+        date: '2025.3.1~2026.2.28 · 결산공고',
+        foot: '재무회계 →' },
+      { go: 'kpi', cls: 'kpi', label: '중장기 발전지표', basis: '지표 관리',
+        value: ki.count + '<i>개</i>',
+        meta: (ki.avg != null ? '2026년 목표 대비 평균 <b>' + ki.avg + '%</b>' : '목표·실적 입력 대기') + ' · 2025 확정치 미보관',
+        date: '발전지표 화면 기준 · 2025 실적 열 없음',
+        foot: '발전지표 →' },
+      { go: 'survey', cls: 'survey', label: '산학협력실태조사', basis: '2025 공시',
+        value: (rv != null ? rv : '—') + '<i>억</i>',
+        meta: '연구비 수주 · 간접비 <b>' + (ind != null ? ind + '억' : '—') + '</b>',
+        date: '대학알리미 · UIONE 2025 공시',
+        foot: '실태조사 →' },
+      { go: 'survey', cls: 'tech', label: '기술이전 · 특허', basis: '2025 공시',
+        value: (cnt != null ? cnt : '—') + '<i>건</i>' + (fee != null ? ' · ' + (fee / 100).toFixed(2) + '<i>억</i>' : ''),
+        meta: pat != null ? '지식재산 출원 <b>' + pat + '건</b>' : '대학알리미 공시 기준',
+        date: '대학알리미 12-타 · 12-파 2025',
+        foot: '실태조사 →' }
+    ];
+  }
+
+  /* 2026년 현황 — 2026 본예산(공고)과 화면에 입력된 2026 값. 없는 항목은 입력 대기 */
+  function cards2026(fin, sv, kp) {
+    var t = (fin && fin.totals) || {};
+    var rv = surveyAt(sv, 'research', 2026);
+    var ind = surveyAt(sv, 'indirect', 2026);
+    var staff = surveyAt(sv, 'staff', 2026);
+    var ok = survey2026(sv);
+    var ki = kpiInfo(kp);
+    var kiDate = (kp && kp.period ? kp.period : '기준 분기 미지정') + (stampOf('kpi') ? ' · 입력 ' + stampOf('kpi') : ' · 화면 입력값');
+    var bud = isNum(t.revenueBudget) ? (t.revenueBudget / 100).toFixed(1) : null;
+    var exp = isNum(t.expenseBudget) ? (t.expenseBudget / 100).toFixed(1) : null;
+    return [
+      { go: 'finance', cls: 'fin', label: '결산 운영수익', basis: '2026 본예산',
+        value: (bud != null ? bud : '—') + '<i>억</i>',
+        meta: exp != null ? '지출 예산 <b>' + exp + '억</b> · 결산 전' : '2026회계연도 본예산',
+        date: '2026회계연도 본예산(현금예산서)' + (stampOf('finance') ? ' · 입력 ' + stampOf('finance') : ''),
+        foot: '재무회계 →' },
+      { go: 'kpi', cls: 'kpi', label: '중장기 발전지표', basis: '2026 현황',
+        value: ki.avg != null ? ki.avg + '<i>%</i>' : '—',
+        meta: '지표 ' + ki.count + '개 · 달성 ' + ki.done + ' · 순항 ' + ki.ok + ' · 주의 ' + ki.warn,
+        date: kiDate,
+        foot: '발전지표 →' },
+      { go: 'survey', cls: 'survey', label: '산학협력실태조사', basis: ok.filled ? '2026 현황' : '입력 대기', wait: !ok.filled,
+        value: rv != null ? rv + '<i>억</i>' : '—',
+        meta: (rv != null ? '연구비 수주 본예산 · ' : '') + '간접비 <b>' + (ind != null ? ind + '억(예산)' : '입력 대기') + '</b>' +
+          (staff != null ? ' · 전담 ' + staff + '명' : ''),
+        date: '2026 값 ' + ok.filled + '/' + ok.total + '항목 입력' + (ok.filled < ok.total ? ' · 나머지 입력 대기' : ''),
+        foot: '실태조사에서 입력 →' },
+      { go: 'survey', cls: 'tech', label: '기술이전 · 특허', basis: '입력 대기', wait: true, vwait: true,
+        value: '입력 대기',
+        meta: '기술이전·특허 2026 실적은 공시·결산 때 확정',
+        date: '실태조사 2026 열에서 입력',
+        foot: '실태조사에서 입력 →' }
+    ];
+  }
+
+  function perfPanel(id, cards) {
+    var on = perfTab === id;
+    return '<div class="perfPanel' + (on ? '' : ' hide') + '" data-perf-panel="' + id + '"' + (on ? '' : ' hidden') + '>' +
+      '<div class="hlGrid">' + cards.join('') + '</div></div>';
+  }
+
+  function perfFoot() {
+    var last = stampOf('survey') || stampOf('finance') || stampOf('kpi');
+    return '<p class="perfFoot">2025년은 결산·공시 확정 수치, 2026년은 본예산과 화면에 입력된 현황입니다. ' +
+      '2026회계연도는 2027.2.28에 끝나 확정 실적이 없고, 값이 없는 항목은 <b>입력 대기</b>로 표시합니다.' +
+      (last ? ' · 마지막 입력일 <b>' + last + '</b>' : ' · 화면 저장 이력 없음(공고·공시 기본 자료)') +
+      '</p>';
+  }
+
+  function performanceSection() {
     var fin = doc('finance');
     var sv = doc('survey');
     var kp = doc('kpi');
-    var t = (fin && fin.totals) || {};
-
-    var rev = isNum(t.revenue) ? (t.revenue / 100).toFixed(1) : '—';
-    var op = isNum(t.operating) ? (t.operating / 100).toFixed(1) : null;
-    var techCount = surveyValue(sv, 'techCount');
-    var techFee = surveyValue(sv, 'techFee');
-    var patent = surveyValue(sv, 'patent');
-    var ks = kpiStats(kp);
-    /* 오늘의 식사 — 맛집 수·기록 수 (DOCS.mealsPlaces / mealsLogs) */
-    var mealPlaces = [];
-    var mealLogs = [];
-    try { mealPlaces = (doc('mealsPlaces').places || []); } catch (e) { mealPlaces = []; }
-    try { mealLogs = (doc('mealsLogs').logs || []); } catch (e) { mealLogs = []; }
-    var lunchCount = mealPlaces.length;
-    var deliveryCount = mealPlaces.filter(function (p) { return p && p.delivery === '가능'; }).length;
-
-    var cards = [
-      {
-        go: 'finance', cls: 'fin',
-        label: '2025 결산 운영수익',
-        value: rev + '<i>억</i>',
-        meta: op != null ? '당기운영차익 <b>+' + op + '억</b>' : '산학협력단 결산공고 기준',
-        foot: '재무회계 →'
-      },
-      {
-        go: 'survey', cls: 'tech',
-        label: '기술이전 · 특허 (2025 공시)',
-        value: (isNum(techCount) ? techCount : '—') + '<i>건</i>' +
-          (isNum(techFee) ? ' · ' + (techFee / 100).toFixed(2) + '<i>억</i>' : ''),
-        meta: isNum(patent) ? '특허 출원 <b>' + patent + '건</b>' : '대학알리미 공시 기준',
-        foot: '실태조사 →'
-      },
-      {
-        go: 'kpi', cls: 'kpi',
-        label: '중장기 발전지표',
-        value: ks.count + '<i>개</i>',
-        meta: '핵심 지표 관리' + (ks.avg != null ? ' · 평균 달성 <b>' + ks.avg + '%</b>' : ''),
-        foot: '발전지표 →'
-      },
-      {
-        go: 'meals', cls: 'meals',
-        label: '오늘의 식사 · 식사 기록',
-        value: (lunchCount || '—') + '<i>곳</i>',
-        meta: '배달 <b>' + deliveryCount + '곳</b> · 기록 <b>' + mealLogs.length + '건</b>',
-        foot: '식사 앱 →'
-      }
-    ];
-
-    var out = [];
-    for (var i = 0; i < cards.length; i++) {
-      var c = cards[i];
-      out.push('<button class="hlCard ' + c.cls + '" type="button" data-go="' + c.go + '">' +
-        '<span class="hlLabel">' + c.label + '</span>' +
-        '<span class="hlValue">' + c.value + '</span>' +
-        '<span class="hlMeta">' + c.meta + '</span>' +
-        '<span class="hlGo">' + c.foot + '</span>' +
-        '</button>');
+    var tabs = [], i, id, label;
+    for (i = 0; i < PERF_TABS.length; i++) {
+      id = PERF_TABS[i];
+      label = id === '2025' ? '2025년 기준' : '2026년 현황<i>입력일 기준</i>';
+      tabs.push('<button class="perfTab' + (perfTab === id ? ' on' : '') + '" type="button" role="tab" data-perf-tab="' + id + '"' +
+        ' aria-selected="' + (perfTab === id) + '">' + label + '</button>');
     }
-    return '<section class="dashSection">' +
-      '<div class="secHead2"><h2>📊 산단 경영 · 실적 하이라이트</h2><p>카드를 누르면 해당 탭이 열립니다.</p></div>' +
-      '<div class="hlGrid">' + out.join('') + '</div>' +
+    return '<section class="dashSection perfSection">' +
+      '<div class="secHead2 perfHead">' +
+        '<h2>📊 산학협력단 성과관리</h2>' +
+        '<div class="perfSwitch" role="tablist" aria-label="성과관리 기준 연도">' + tabs.join('') + '</div>' +
+        '<p>카드를 누르면 해당 화면이 열립니다.</p>' +
+      '</div>' +
+      perfPanel('2025', cards2025(fin, sv, kp)) +
+      perfPanel('2026', cards2026(fin, sv, kp)) +
+      perfFoot() +
       '</section>';
+  }
+
+  function bindPerf(root) {
+    if (root.getAttribute('data-perf-bound') === '1') return;
+    root.setAttribute('data-perf-bound', '1');
+    root.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('[data-perf-tab]') : null;
+      if (!b) return;
+      setPerf(root, b.getAttribute('data-perf-tab'));
+    });
+  }
+
+  function setPerf(root, id) {
+    if (PERF_TABS.indexOf(id) < 0) id = '2025';
+    perfTab = id;
+    var tabs = root.querySelectorAll('[data-perf-tab]');
+    for (var i = 0; i < tabs.length; i++) {
+      var on = tabs[i].getAttribute('data-perf-tab') === id;
+      tabs[i].classList.toggle('on', on);
+      tabs[i].setAttribute('aria-selected', String(on));
+    }
+    var panels = root.querySelectorAll('[data-perf-panel]');
+    for (var j = 0; j < panels.length; j++) {
+      var show = panels[j].getAttribute('data-perf-panel') === id;
+      panels[j].classList.toggle('hide', !show);
+      if (show) panels[j].removeAttribute('hidden');
+      else panels[j].setAttribute('hidden', 'hidden');
+    }
   }
 
   /* ---------------- 4단 : 주요 업무 바로가기 ---------------- */
@@ -438,7 +566,13 @@ window.HubViews.home = (function () {
     var out = [];
     for (var i = 0; i < menus.length; i++) out.push(shortcutTile(menus[i]));
 
-    var extra = '<button class="scTile" type="button" data-go="family">' +
+    /* 오늘의 식사·식사 기록 — 3단 성과관리에서 이 아랫단(앱스 옆)으로 내렸습니다.
+       수치는 맛집·배달·기록에서 그때그때 계산합니다. */
+    var ms = mealStats();
+    var extra = '<button class="scTile meals" type="button" data-go="meals">' +
+      '<span class="scIcon" aria-hidden="true">🍚</span>' +
+      '<span class="scTxt"><b>오늘의 식사 · 식사 기록</b><i>' + ms.places + '곳 · 배달 ' + ms.delivery + '곳 · 기록 ' + ms.logs + '건</i></span></button>';
+    extra += '<button class="scTile" type="button" data-go="family">' +
       '<span class="scIcon" aria-hidden="true">🤝</span>' +
       '<span class="scTxt"><b>가족회사</b><i>가입 안내 · 협약 기업</i></span></button>';
     if (window.HubAuth.isAdmin()) {
@@ -493,13 +627,15 @@ window.HubViews.home = (function () {
       '<div class="homePortal">',
       welcome(s, st, dead.length),
       '<div class="dash2">' + workCard() + roomCard(st) + '</div>',
-      highlightCards(),
+      performanceSection(),
       shortcuts(s),
       '</div>'
     ].join('\n');
 
     bindTabs(root);
+    bindPerf(root);
     setTab(root, activeTab);
+    setPerf(root, perfTab);
   }
 
   return { render: render };

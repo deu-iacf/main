@@ -1868,6 +1868,25 @@ details.help code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11
 .hlGo{margin-top:auto;padding-top:9px;font-size:10.5px;font-weight:800;color:var(--brand-strong)}
 .hlCard:hover .hlGo{text-decoration:underline}
 
+/* 3단 성과관리 — 2025년 기준 / 2026년 현황 전환 */
+.perfSwitch{margin-left:auto;display:inline-flex;gap:2px;padding:3px;border-radius:999px;border:1px solid var(--line);background:var(--brand-soft)}
+.perfTab{font:inherit;cursor:pointer;font-size:11.2px;font-weight:800;letter-spacing:-.01em;padding:5px 11px;border:0;border-radius:999px;background:transparent;color:var(--ink-2);white-space:nowrap}
+.perfTab i{font-style:normal;font-size:9.4px;font-weight:700;color:var(--ink-3);margin-left:3px}
+.perfTab.on{background:var(--surface);color:var(--brand-strong);box-shadow:var(--shadow-sm)}
+.perfTab.on i{color:var(--brand-strong);opacity:.7}
+.perfPanel.hide{display:none}
+.hlTop{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.hlBasis{font-size:9.4px;font-weight:800;color:var(--brand-strong);background:var(--brand-soft);border-radius:999px;padding:1px 6px;white-space:nowrap}
+.hlBasis.wait{color:#b45309;background:rgba(245,158,11,.15)}
+.hlValue.wait{font-size:15px;color:var(--ink-3)}
+.hlDate{font-size:9.8px;color:var(--ink-3);line-height:1.4;margin-top:2px;font-variant-numeric:tabular-nums}
+.hlCard.survey{border-top-color:#4f46e5}
+.perfFoot{margin:9px 0 0;font-size:10.6px;color:var(--ink-3);line-height:1.55}
+.perfFoot b{color:var(--ink-2);font-weight:800}
+@media (max-width:760px){
+  .perfSwitch{margin-left:0;order:3}
+}
+
 /* ---------- 4단 : 주요 업무 바로가기 ---------- */
 .scGrid{display:grid;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr))}
 .scSubRow{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));margin-top:10px}
@@ -1890,6 +1909,7 @@ details.help code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11
 .scTxt i{font-style:normal;font-size:10.8px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .scTile.admin{background:linear-gradient(150deg,#0b2447,#1b4f91);border-color:transparent;color:#fff}
 .scTile.admin .scIcon{background:rgba(255,255,255,.14)}
+.scTile.meals .scIcon{background:#fff1e6}
 .scTile.admin .scTxt i{color:#b9cdea}
 .scTile.admin::after{color:#b9cdea}
 

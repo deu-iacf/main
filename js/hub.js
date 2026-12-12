@@ -453,6 +453,8 @@
       var key = e && e.detail ? e.detail.key : '';
       if (!key) return;
       if (current === 'planning' && COMPOSITE.planning.tabs.indexOf(key) >= 0) mountView('planning');
+      /* 홈 3단 성과관리·오늘의 식사 타일도 같은 자료를 읽으므로 함께 다시 그린다 */
+      if (current === 'home' && ['finance', 'survey', 'kpi', 'mealsPlaces', 'mealsLogs'].indexOf(key) >= 0) mountView('home');
     });
 
     A.onChange(function () {
