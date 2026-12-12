@@ -1711,17 +1711,6 @@ details.help code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11
 .wb .miniDemo{padding:7px 10px;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.3);color:#e2ecfa}
 .wb .miniDemo:hover{background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.52);color:#fff}
 
-/* 관리자 콘솔 — 웰컴 바 우측 상단(알약 바로 위) 오른쪽 정렬 */
-.wbSideTop{display:flex;justify-content:flex-end;align-items:center;min-height:0}
-.wbAdminBtn{
-  font:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:5px;
-  padding:4px 10px;border-radius:999px;
-  font-size:10.8px;font-weight:800;letter-spacing:-.01em;line-height:1.5;white-space:nowrap;
-  color:#dbe8fb;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.26);
-  transition:background .15s,border-color .15s,color .15s;
-}
-.wbAdminBtn:hover{background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.5);color:#fff}
-
 /* 요약 알약 3종 */
 .wbSide{display:grid;gap:6px}
 .wbPill{
@@ -1806,7 +1795,7 @@ details.help code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11
 .rtCell{display:block;border-radius:2.5px;background:rgba(46,160,110,.20);box-shadow:inset 0 0 0 1px rgba(46,160,110,.18)}
 .rtCell.booked{background:rgba(var(--brand-rgb),.82);box-shadow:inset 0 0 0 1px rgba(var(--brand-rgb),.9)}
 .rtCell.pending{background:repeating-linear-gradient(135deg,rgba(217,145,15,.85) 0 3px,rgba(245,158,11,.40) 3px 6px);box-shadow:inset 0 0 0 1px rgba(217,145,15,.5)}
-.rtCell.blocked{background:repeating-linear-gradient(135deg,rgba(120,135,155,.42) 0 3px,rgba(120,135,155,.14) 3px 6px);box-shadow:inset 0 0 0 1px rgba(120,135,155,.35)}
+.rtCell.blocked{background:repeating-linear-gradient(135deg,rgba(108,124,146,.62) 0 3px,rgba(108,124,146,.22) 3px 6px);box-shadow:inset 0 0 0 1px rgba(108,124,146,.45)}
 .rtCell.past{background:rgba(120,135,155,.16);box-shadow:none}
 .rtTicks{display:flex;justify-content:space-between;gap:2px;font-size:9px;font-weight:700;color:var(--ink-3);line-height:1;margin:0 0 4px}
 .rtTicks i{font-style:normal;font-variant-numeric:tabular-nums;letter-spacing:0}
@@ -1817,7 +1806,7 @@ details.help code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11
 .rtDot{width:7px;height:7px;border-radius:2px;display:inline-block}
 .rtDot.free{background:rgba(46,160,110,.28);box-shadow:inset 0 0 0 1px rgba(46,160,110,.32)}
 .rtDot.booked{background:rgba(var(--brand-rgb),.82)}
-.rtDot.blocked{background:repeating-linear-gradient(135deg,rgba(120,135,155,.5) 0 2px,rgba(120,135,155,.14) 2px 4px)}
+.rtDot.blocked{background:repeating-linear-gradient(135deg,rgba(108,124,146,.7) 0 2px,rgba(108,124,146,.28) 2px 4px)}
 .rtDot.past{background:rgba(120,135,155,.20)}
 .todayWrap{padding:12px 16px 0;flex:1;min-width:0}
 .todayCap{display:flex;justify-content:space-between;gap:8px;margin:0 0 2px;font-size:10.8px;font-weight:800;color:var(--ink-3)}
@@ -1881,7 +1870,6 @@ details.help code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11
 @media (max-width:900px){
   .wb{grid-template-columns:minmax(0,1fr)}
   .wbSide{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .wbSideTop{grid-column:1/-1}
   .wbPill{flex-direction:column;align-items:flex-start;gap:0;padding:7px 10px}
   .dash2{grid-template-columns:minmax(0,1fr)}
 }

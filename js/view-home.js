@@ -117,22 +117,12 @@ window.HubViews.home = (function () {
 
   /* ---------------- 1단 : 슬림 웰컴 바 ---------------- */
 
-  /* 관리자 콘솔 — 웰컴 바 우측 상단(요약 알약 바로 위) 오른쪽 정렬 */
-  function adminConsoleBtn(s) {
-    if (!s || s.role !== 'admin') return '';
-    return '<div class="wbSideTop">' +
-      '<button class="wbAdminBtn" type="button" data-go="admin" aria-label="관리자 콘솔">' +
-        '<span aria-hidden="true">👑</span> 관리자 콘솔</button>' +
-      '</div>';
-  }
-
   /* 요약 알약 3종 — 산단 공지 → 마감 임박 공고 → 남은 회의실 */
   function pills(s, st, deadCount, faqCount) {
     var roomsHint = st.over ? '<em>내일</em>' : '';
     var total = 0;
     for (var i = 0; i < st.sum.rooms.length; i++) total += st.sum.rooms[i].total;
     return '<div class="wbSide">' +
-      adminConsoleBtn(s) +
       '<button class="wbPill" type="button" data-go="projects">' +
         '<span class="wbPillK">🔥 마감 임박 공고</span>' +
         '<b>' + deadCount + '<i>건</i></b>' +
