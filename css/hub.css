@@ -209,6 +209,11 @@ body::before{
 .pageHead{margin:2px 0 18px}
 .pageTitle{margin:0;font-size:clamp(22px,3vw,28px);font-weight:800;letter-spacing:-.02em}
 .pageSub{margin:7px 0 0;font-size:13.5px;color:var(--ink-2)}
+/* 연구과제 도우미 — 제목과 부제를 한 줄에 (좁은 화면에서는 자연스럽게 줄바꿈) */
+.pageHeadInline{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:12px;row-gap:4px}
+.pageHeadInline .eyebrow{flex:0 0 100%;margin:0 0 2px}
+.pageHeadInline .pageTitle{flex:0 0 auto}
+.pageHeadInline .pageSub{flex:1 1 240px;min-width:0;margin:0}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm)}
 .empty{margin:14px 0;font-size:12.5px;color:var(--ink-3);line-height:1.6}
 .spacer{flex:1 1 auto}
