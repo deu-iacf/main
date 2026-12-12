@@ -2036,19 +2036,63 @@ details.help code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11
 }
 
 /* =========================================================
-   연구과제 도우미 — 공모 목록 툴바(검색·드롭다운) · 수집·저장·등록 안내 팝업 (2026-12-12)
+   연구과제 도우미 — 공모 목록 툴바(검색·드롭다운) · 연구과제 수집·저장·등록 안내 팝업 (2026-12-12)
    ========================================================= */
 
-/* ---------- 갱신 바 : 안내 버튼 ---------- */
+/* ---------- 갱신 바 : 안내 버튼(아이콘 배지형) ---------- */
 .projBarTop{flex-wrap:wrap}
 .guideBtn{
-  margin-left:auto;flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;
-  font:inherit;font-size:11.4px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;cursor:pointer;
-  color:var(--brand-strong);background:var(--brand-soft);
-  border:1px solid rgba(var(--brand-rgb),.3);border-radius:999px;padding:7px 12px;
+  margin-left:auto;flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;
+  font:inherit;font-size:12px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;cursor:pointer;
+  color:var(--brand-strong);
+  background:linear-gradient(180deg, var(--surface-2), rgba(var(--brand-rgb),.07));
+  border:1px solid rgba(var(--brand-rgb),.26);border-radius:13px;
+  padding:5px 8px 5px 6px;
+  box-shadow:0 1px 2px rgba(16,31,51,.05), 0 8px 18px -12px rgba(var(--brand-rgb),.7);
+  transition:transform .18s cubic-bezier(.2,.8,.3,1), box-shadow .18s,
+             border-color .18s, background .18s;
+  -webkit-tap-highlight-color:transparent;
 }
-.guideBtn:hover{background:rgba(var(--brand-rgb),.15);border-color:rgba(var(--brand-rgb),.45);color:var(--brand-strong)}
+.guideBtn:hover{
+  transform:translateY(-2px);
+  border-color:rgba(var(--brand-rgb),.42);
+  background:linear-gradient(180deg, var(--surface-2), rgba(var(--brand-rgb),.13));
+  box-shadow:0 2px 4px rgba(16,31,51,.06), 0 16px 26px -14px rgba(var(--brand-rgb),.75);
+}
+.guideBtn:active{transform:translateY(0)}
 .guideBtn:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+/* 왼쪽 둥근 배지 — 인디고·블루 그라데이션 */
+.guideBtnIco{
+  flex:0 0 auto;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;
+  color:#fff;
+  background:
+    radial-gradient(120% 120% at 22% 12%, rgba(255,255,255,.5), transparent 55%),
+    linear-gradient(145deg,#7b8dfb 0%,#4a66e6 48%,#2743b8 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45), 0 5px 11px -4px rgba(39,67,184,.6);
+  transition:box-shadow .18s, transform .18s;
+}
+.guideBtnIco svg{width:17px;height:17px;display:block}
+.guideBtn:hover .guideBtnIco{box-shadow:inset 0 1px 0 rgba(255,255,255,.55), 0 8px 16px -6px rgba(39,67,184,.75)}
+.guideBtnTx{padding:0 1px}
+/* 오른쪽 셰브론 — 호버 시 살짝 앞으로 */
+.guideBtnGo{
+  flex:0 0 auto;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;
+  color:var(--brand-strong);background:rgba(var(--brand-rgb),.12);
+  transition:transform .18s, background .18s;
+}
+.guideBtnGo svg{width:9px;height:9px;display:block;margin-left:1px}
+.guideBtn:hover .guideBtnGo{transform:translateX(2px);background:rgba(var(--brand-rgb),.2)}
+.guideBtn:active .guideBtnGo{transform:translateX(0)}
+@media (prefers-color-scheme: dark){
+  .guideBtn{background:linear-gradient(180deg, var(--surface-2), rgba(var(--brand-rgb),.1));
+           box-shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 18px -12px rgba(var(--brand-rgb),.55)}
+  .guideBtn:hover{background:linear-gradient(180deg, var(--surface-2), rgba(var(--brand-rgb),.17))}
+}
+@media (prefers-reduced-motion: reduce){
+  .guideBtn,.guideBtnIco,.guideBtnGo{transition:none}
+  .guideBtn:hover{transform:none}
+  .guideBtn:hover .guideBtnGo{transform:none}
+}
 
 /* ---------- 공모 목록 툴바 ---------- */
 .projToolbar{
@@ -2088,7 +2132,7 @@ details.help code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11
   .ptBottom .spacer{flex:1 1 0}
 }
 
-/* ---------- 수집·저장·등록 안내 팝업 ---------- */
+/* ---------- 연구과제 수집·저장·등록 안내 팝업 ---------- */
 .gmodal .sheet.gsheet{
   max-width:760px;max-height:min(90dvh,860px);padding:0;
   display:flex;flex-direction:column;overflow:hidden;
@@ -2102,6 +2146,14 @@ details.help code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11
   flex:0 0 auto;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;
   background:var(--brand-soft);border:1px solid rgba(var(--brand-rgb),.24);font-size:16px;
 }
+.gIcon.solid{
+  color:#fff;border-color:transparent;
+  background:
+    radial-gradient(120% 120% at 22% 12%, rgba(255,255,255,.5), transparent 55%),
+    linear-gradient(145deg,#7b8dfb 0%,#4a66e6 48%,#2743b8 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45), 0 5px 11px -4px rgba(39,67,184,.55);
+}
+.gIcon.solid svg{width:18px;height:18px;display:block}
 .gHeadTxt{min-width:0}
 .gHeadTxt h2{padding:0;margin:0;font-size:17px;font-weight:800;letter-spacing:-.02em;line-height:1.35}
 .gHeadTxt p{margin:4px 0 0;font-size:11.6px;line-height:1.55;color:var(--ink-2);word-break:keep-all}
@@ -2185,6 +2237,10 @@ details.help code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11
 @media (max-width:600px){
   .gHead{padding:15px 50px 13px 15px}
   .gIcon{width:28px;height:28px;font-size:14px;border-radius:9px}
+  .gIcon.solid svg{width:16px;height:16px}
+  .guideBtn{font-size:11.3px;gap:7px;padding:4px 7px 4px 5px;border-radius:12px}
+  .guideBtnIco{width:27px;height:27px;border-radius:9px}
+  .guideBtnIco svg{width:15px;height:15px}
   .gHeadTxt h2{font-size:15.4px}
   .gBody{padding:12px 12px 4px;gap:10px}
   .gSec{padding:11px 11px 12px}

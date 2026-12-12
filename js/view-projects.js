@@ -24,6 +24,18 @@ window.HubViews.projects = (function () {
   var CATS = ['과제', '사업', '채용', '입찰'];          /* 무엇을 뽑는 공고인가 */
   var TYPES = ['정부', '지자체', '교내', '민간'];       /* 누가 내는 공고인가 */
 
+  /* 안내 버튼·팝업이 함께 쓰는 아이콘 — 펼친 책(공모 목록 안내) */
+  var GUIDE_ICON =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" ' +
+    'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' +
+    '<path d="M12 7v14"/>' +
+    '<path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>' +
+    '</svg>';
+  var GUIDE_CHEVRON =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" ' +
+    'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' +
+    '<path d="M9 6l6 6-6 6"/></svg>';
+
   function info() { return (window.WEB_HUB_CONFIG || {}).PROJECT_INFO || {}; }
 
   /* =========================================================
@@ -90,8 +102,11 @@ window.HubViews.projects = (function () {
       '<div><b>마지막 갱신 ' + U.esc(i.label || i.updated || '—') + '</b>' +
       '<i>' + U.esc(i.updated || '') + ' 수집 · ' + U.esc(i.source || '') + '</i></div>' +
       '<button class="guideBtn" type="button" data-guide="1" aria-haspopup="dialog" ' +
-      'title="공모 목록을 어떻게 모으고 어디에 저장하며, 직접 등록은 어떻게 하는지">' +
-      '<span aria-hidden="true">📖</span> 수집·저장·등록 안내</button>' +
+      'title="연구과제 공고를 어떻게 모으고 어디에 저장하며, 직접 등록은 어떻게 하는지">' +
+      '<span class="guideBtnIco" aria-hidden="true">' + GUIDE_ICON + '</span>' +
+      '<span class="guideBtnTx">연구과제 수집·저장·등록 안내</span>' +
+      '<span class="guideBtnGo" aria-hidden="true">' + GUIDE_CHEVRON + '</span>' +
+      '</button>' +
       '</div>' +
       '<div class="projStats">' +
       '<span><b>' + all.length + '</b>건 전체</span>' +
@@ -148,7 +163,7 @@ window.HubViews.projects = (function () {
   }
 
   /* =========================================================
-     수집·저장·등록 안내 팝업
+     연구과제 수집·저장·등록 안내 팝업
      ---------------------------------------------------------
      · ① 아침 스캔 자동 수집 기준 ② 저장 위치(GitHub / 구글 시트)
      · ③ 화면에서 직접 등록·수정하는 절차
@@ -165,9 +180,9 @@ window.HubViews.projects = (function () {
 
     return '<button class="xBtn" type="button" data-guide-close aria-label="닫기">✕</button>' +
       '<div class="gHead">' +
-      '<span class="gIcon" aria-hidden="true">📖</span>' +
+      '<span class="gIcon solid" aria-hidden="true">' + GUIDE_ICON + '</span>' +
       '<div class="gHeadTxt">' +
-      '<h2 id="projGuideTitle">공모 목록 수집 · 저장 · 등록 안내</h2>' +
+      '<h2 id="projGuideTitle">연구과제 수집 · 저장 · 등록 안내</h2>' +
       '<p>이 목록이 어떻게 채워지고, 어디에 저장되고, 직접 등록은 어떻게 하는지 한 번에 봅니다.</p>' +
       '</div></div>' +
 
