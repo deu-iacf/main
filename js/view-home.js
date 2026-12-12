@@ -141,8 +141,7 @@ window.HubViews.home = (function () {
   function welcome(s, st, deadCount, faqCount) {
     var sub, actions;
     if (s) {
-      sub = '<b>' + U.esc(s.name) + '</b>님, 안녕하세요. ' + (st.over ? '내일' : '오늘') +
-        ' 남은 회의실 <b>' + st.sum.totalFree + '칸</b> · 마감 임박 공고 <b>' + deadCount + '건</b>입니다.';
+      sub = '<b>' + U.esc(s.name) + '</b>님, 안녕하세요.';
       actions = '';
     } else {
       sub = '동의대학교 <b>@g.deu.ac.kr</b> 계정으로 로그인하면 연구과제 공모·회의실 예약·서식·규정까지 모두 이용할 수 있습니다.';
