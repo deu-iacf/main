@@ -874,6 +874,48 @@ details.help code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11
   .projSide{flex-direction:row;align-items:center;width:100%;justify-content:space-between}
 }
 
+/* ---------- 연구과제 : 보기 방식 전환 · 전체 보기 ---------- */
+.viewToggle{
+  display:inline-flex;align-items:center;gap:3px;padding:2px;
+  border:1px solid var(--line);border-radius:999px;background:var(--surface-2);
+}
+.viewToggle .fChip.mini{border-color:transparent;background:transparent;padding:4px 10px}
+.viewToggle .fChip.mini.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.fChip.reset{border-color:var(--line-strong);color:var(--brand-strong);font-weight:800}
+
+/* ---------- 연구과제 : 전체 목록보기(표) ---------- */
+.projTableWrap{background:var(--surface)}
+.projTableCap{
+  caption-side:top;text-align:left;padding:10px 12px;font-size:11.5px;font-weight:800;
+  color:var(--ink-2);background:var(--surface-2);border-bottom:1px solid var(--line);
+}
+.projTable{width:100%;border-collapse:collapse;font-size:12px;min-width:940px}
+.projTable th,.projTable td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.projTable thead th{
+  background:var(--surface-2);font-size:11px;font-weight:800;color:var(--ink-2);
+  white-space:nowrap;position:sticky;top:0;z-index:1;
+}
+.projTable tbody tr:hover{background:var(--surface-2)}
+.projTable tbody tr.closed{opacity:.62}
+.projTable tbody tr:last-child td{border-bottom:0}
+.projTable .tno{width:44px;text-align:right;color:var(--ink-3);font-weight:800;white-space:nowrap}
+.projTable td.tno{font-weight:700}
+.projTable .tkind{white-space:nowrap}
+.projTable .tkind .tag{margin-right:4px}
+.projTable .tdday{white-space:nowrap}
+.projTable .ttl{min-width:260px;max-width:430px;font-weight:700;color:var(--ink);line-height:1.5;word-break:keep-all}
+.projTable .ttl small{display:block;margin-top:3px;font-size:10.8px;font-weight:400;color:var(--ink-3);line-height:1.55}
+.projTable .tagency{min-width:120px;color:var(--ink-2);word-break:keep-all}
+.projTable .tdate{white-space:nowrap;color:var(--ink-2)}
+.projTable .tamount{min-width:110px;color:var(--ink-2);word-break:keep-all}
+.projTable .tlink{white-space:nowrap}
+.projTable .tlink .btn.sm{padding:4px 9px;font-size:11px}
+.projTable .tnone{font-size:10.5px;color:var(--ink-3)}
+.projTable .rowBtns{margin-top:5px;display:flex;gap:4px}
+@media (max-width:620px){
+  .projTable{min-width:820px}
+}
+
 /* ---------- 연구과제 : 계산기 ---------- */
 .calcGrid{display:grid;gap:14px;grid-template-columns:1fr 1fr}
 @media (max-width:760px){.calcGrid{grid-template-columns:1fr}}

@@ -54,16 +54,16 @@ window.WEB_HUB_CONFIG = {
      '연구과제 도우미 > 공모 목록' 맨 위에 표시됩니다. 공고 자료를 새로 받아
      SEED.projects 를 교체할 때 이 값과 SEED_VERSION.projects 를 함께 올려 주세요. */
   PROJECT_INFO: {
-    updated: '2026-12-10 06:40',
-    label: '2026-12-10 모닝 스캔 기준',
-    source: '아침 스캔 확인분 — 교육부·과기정통부·NRF·IRIS·기업마당·고용노동부·부산TP 공고',
+    updated: '2026-12-12 06:45',
+    label: '2026-12-12 모닝 스캔 기준',
+    source: '아침 스캔 확인분 — 교육부·과기정통부·NRF·IRIS·기업마당·고용노동부·KOTRA·부산TP·울산 앵커사업단 공고',
     note: '확인된 원문만 담았습니다. 신청기간·지원규모가 확인되지 않은 건은 그대로 표기했습니다.'
   },
 
   /* ---------- 6-2) 처음 자료(SEED) 버전 ----------
      값을 올리면 그 자료는 새 시드로 다시 깔립니다. 관리자가 직접 등록·수정한
      항목(updatedAt 이 있는 자료)은 지우지 않고 그대로 남깁니다. */
-  SEED_VERSION: { projects: 2 },
+  SEED_VERSION: { projects: 3 },
 
   /* ---------- 7) 호실 기본값 ----------
      운영 시간·안내 문구는 관리자 콘솔에서 바꾸면 그 값이 우선합니다.
@@ -145,75 +145,7 @@ window.WEB_HUB_CONFIG = {
        실제 공고만 넣었습니다. 링크는 모두 스캔에서 확인한 공식 원문입니다.
        · D-day는 오늘 날짜로 자동 계산됩니다. · 신청기간·규모가 '확인 필요'인 건은 그대로 표기했습니다. */
     projects: [
-      /* ── 오늘(12-10)·내일(12-11) 마감 ── */
-      {
-        id: 'pr-1210-nrf-basic',
-        title: '2027년도 1차 개인기초연구 — 리더(A·B)·핵심(한우물파기)·신진(A·B·지역장기)·세종과학펠로우십 주관연구기관 승인',
-        agency: '한국연구재단(NRF) · 교육부',
-        cat: '과제',
-        type: '정부',
-        deadline: '2026-12-10',
-        amount: '기관 승인 18:00 마감',
-        link: 'https://www.iris.go.kr',
-        note: '연구책임자 제출은 12-08 18:00에 종료, 남은 것은 산학협력단(주관연구기관) 승인. 마감 후 데이터·파일 변경 불가, 지연 구제 없음. 근거: 인하대 연구처 재공지(12-03)에 승인 12-10(목) 18:00 명시.'
-      },
-      {
-        id: 'pr-1210-nrf-opinion',
-        title: 'NRF 사전공고 5건 연구자 의견수렴 — 휴머노이드 플랫폼·지구과학/수학 파운데이션모델·자율실험실·K-Science',
-        agency: '한국연구재단(NRF)',
-        cat: '과제',
-        type: '정부',
-        deadline: '2026-12-10',
-        amount: '의견수렴 (18:00)',
-        link: 'https://www.nrf.re.kr/biz/notice/list?menuNo=364',
-        note: '①개방형 휴머노이드 플랫폼·지능공유 생태계 ②과학기술xAI 지구과학 FM ③과학기술xAI 수학 FM ④수요기반 국산 자율실험실 원천기술 ⑤우리의과학연구지원. 의견은 기획마루(plan.nrf.re.kr) 사전공고에서 접수.'
-      },
-      {
-        id: 'pr-1210-btp-data',
-        title: '데이터 기반 융복합 서비스 개발 컨설팅 지원 (부산TP)',
-        agency: '부산테크노파크',
-        cat: '사업',
-        type: '지자체',
-        deadline: '2026-12-10',
-        amount: '확인 필요',
-        link: 'https://www.btp.or.kr/kor/CMS/Board/Board.do?mCode=MN013',
-        note: '수시접수·예산 소진 시 조기마감. 12-10 기준 부산TP 게시판 목록에는 노출되지 않음(전일 확인분 유지) — 접수 전 게시판에서 재확인.'
-      },
-      {
-        id: 'pr-1211-btp-shoes',
-        title: '신발산업진흥센터 입주기업 상시 모집 · 신발산업 해외물류 바우처(지원범위 확대)',
-        agency: '부산테크노파크',
-        cat: '사업',
-        type: '지자체',
-        deadline: '2026-12-11',
-        amount: '확인 필요',
-        link: 'https://www.btp.or.kr/kor/CMS/Board/Board.do?mCode=MN013',
-        note: '감전단지 입주기업 모집과 물류바우처(지원범위 확대) 건. 세부 지원한도·제출서식은 부산TP 공고문 확인.'
-      },
-      {
-        id: 'pr-1211-anseong',
-        title: '2026 안성시 수출 관련 인증 비용 지원',
-        agency: '경기도 안성시',
-        cat: '사업',
-        type: '지자체',
-        deadline: '2026-12-11',
-        amount: '확인 필요',
-        link: 'https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128318',
-        note: '접수 12-08 ~ 12-11. 수출 인증 취득 비용 지원 — 기업마당 공고 원문 참조.'
-      },
-      {
-        id: 'pr-1211-busan-health',
-        title: '부산 의료·헬스케어 스타트업 인큐베이터 기술닥터 재공고',
-        agency: '부산광역시 · 부산테크노파크',
-        cat: '사업',
-        type: '지자체',
-        deadline: '2026-12-11',
-        amount: '20개사 중 잔여 13개사',
-        link: 'https://www.btp.or.kr/kor/CMS/Board/Board.do?mCode=MN013',
-        note: '12-11 17:00 마감. 기술닥터(전문가 자문) 지원 — 잔여 13개사 규모.'
-      },
-
-      /* ── 12월 중순 ~ 말 마감 ── */
+      /* ── 12월 마감 임박 (12-13 ~ 12-18) ── */
       {
         id: 'pr-1213-btp-shipping',
         title: '부산 해운항만산업 우수기업 역량강화 지원 (정책연구 2차)',
@@ -223,7 +155,7 @@ window.WEB_HUB_CONFIG = {
         deadline: '2026-12-13',
         amount: '확인 필요',
         link: 'https://www.btp.or.kr/kor/CMS/Board/Board.do?mCode=MN013',
-        note: '12-13 마감. 정책연구 2차년도 과제 — 부산TP 공고문에서 연구범위·예산 확인.'
+        note: '12-13(일) 마감. 부산TP 게시판 4604(11-30 게시). 정책연구 2차년도 과제 — 연구범위·예산은 공고문 확인.'
       },
       {
         id: 'pr-1214-bio',
@@ -234,7 +166,7 @@ window.WEB_HUB_CONFIG = {
         deadline: '2026-12-14',
         amount: '사전공고 의견수렴 (13:00)',
         link: 'https://www.nrf.re.kr/biz/notice/list?menuNo=364',
-        note: '12-07 수정공고로 고난도 유전변이 단일세포 섭동지도 선정 과제수가 1→2개로 변경. 마감 12-14 13:00(대학 산학협력단 재공지 기준).'
+        note: '12-14 13:00 마감(대학 산학협력단 재공지 기준). 12-07 수정공고로 고난도 유전변이 단일세포 섭동지도 선정 과제수가 1→2개로 변경.'
       },
       {
         id: 'pr-1214-ai-joint',
@@ -281,6 +213,52 @@ window.WEB_HUB_CONFIG = {
         note: '접수 12-08 ~ 12-15. 장애인 직무개발 시범사업 기획 단계 참여기업 모집.'
       },
       {
+        id: 'pr-1217-nrf-intl-policy',
+        title: '2026년도 국제협력 분야 정책연구과제 — 글로벌 R&D 지속가능성 확보를 위한 신규 사업모델 기획 연구',
+        agency: '과학기술정보통신부 · 한국연구재단(NRF)',
+        cat: '과제',
+        type: '정부',
+        deadline: '2026-12-17',
+        amount: '8,000만 원 (정책연구 1과제 · 협약일로부터 10개월)',
+        link: 'https://bizalimi.com/notice.php?id=168041',
+        note: '공고 NR_2026_096 · IRIS 288161. 접수 12-11 ~ 12-17(일부 매체는 12-15 표기 — 상충). IRIS 원문에서 마감일을 다시 확인하세요.'
+      },
+      {
+        id: 'pr-1217-ulsan-anchor',
+        title: '[울산] 2026년 지역기업 기술로드맵 수립 지원 (앵커사업단 주관)',
+        agency: '울산 앵커사업단',
+        cat: '과제',
+        type: '지자체',
+        deadline: '2026-12-17',
+        amount: '확인 필요',
+        link: '',
+        note: '12-17 마감. 앵커사업 연계 지역기업 기술로드맵 수립 지원 — 아침 스캔에서 원문 링크를 확보하지 못해 앵커사업단 공지로 확인이 필요합니다.'
+      },
+      {
+        id: 'pr-1218-gangwon-bizup',
+        title: '[강원] 2026년 2차 기술사업화 바우처(BIZ-UP) — 지역성장인재양성체계(앵커)사업',
+        agency: '강원특별자치도 · 강원대학교',
+        cat: '사업',
+        type: '지자체',
+        deadline: '2026-12-18',
+        amount: '확인 필요',
+        link: 'https://www.bizinfo.go.kr/sii/siia/selectSIIA200View.do?cpage=1&hashCode=02&rows=15',
+        note: '접수 12-10 ~ 12-18. 앵커사업(지역성장인재양성체계) 연계 대학 주관 기술사업화 바우처 — 참여기업 요건은 공고문 확인.'
+      },
+      {
+        id: 'pr-1220-kotra-logistics',
+        title: '2027년 해외공동물류센터 사업',
+        agency: 'KOTRA (대한무역투자진흥공사)',
+        cat: '사업',
+        type: '정부',
+        deadline: '2026-12-20',
+        amount: '확인 필요',
+        link: 'https://www.bizinfo.go.kr/sii/siia/selectSIIA200View.do?cpage=1&hashCode=02&rows=15',
+        note: '접수 12-08 ~ 12-20. 해외 공동물류센터 이용·운영 지원 — 지원 대상·물량 조건은 공고문 확인.'
+      },
+
+      /* ── 12월 중순 ~ 말 마감 ── */
+      {
         id: 'pr-1221-busan-seogu',
         title: '2026 부산 서구 수산식품 가공설비 지원 (2차년도)',
         agency: '부산광역시 서구',
@@ -290,6 +268,28 @@ window.WEB_HUB_CONFIG = {
         amount: '확인 필요',
         link: 'https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128308',
         note: '접수 12-07 ~ 12-21. 수산식품 가공설비 구입·설치 지원 — 지원한도는 공고문 확인.'
+      },
+      {
+        id: 'pr-1222-uiryeong-agri',
+        title: '[경남] 의령군 2027년 청년창업농 맞춤형 지원사업',
+        agency: '경상남도 의령군',
+        cat: '사업',
+        type: '지자체',
+        deadline: '2026-12-22',
+        amount: '확인 필요',
+        link: 'https://www.bizinfo.go.kr/sii/siia/selectSIIA200View.do?cpage=1&hashCode=09&rows=15',
+        note: '접수 12-03 ~ 12-22. 청년 창업농 대상 맞춤형 지원 — 신청 자격(연령·영농 경력)은 공고문 확인.'
+      },
+      {
+        id: 'pr-1222-thai-expo',
+        title: '2027 태국 방콕 지식재산·발명·혁신·기술 전시회 한국관 참가기업 모집 (연장)',
+        agency: '한국발명진흥회',
+        cat: '사업',
+        type: '정부',
+        deadline: '2026-12-22',
+        amount: '확인 필요',
+        link: 'https://www.goyang.go.kr/jobs/cmpnSprt/BD_bizInfoView.do?page=1',
+        note: '접수 11-09 ~ 12-22(기간 연장). 지식재산·발명 전시회 한국관 참가 — 참가비·지원 범위는 공고문 확인.'
       },
       {
         id: 'pr-1223-changup',
@@ -314,6 +314,17 @@ window.WEB_HUB_CONFIG = {
         note: '12-23 마감. 규제자유특구 신규 사업 발굴용 수요조사 — 연내 신청하려면 이번 조사에 올려야 합니다.'
       },
       {
+        id: 'pr-1223-btp-shoes-logistics',
+        title: '신발산업 해외물류 바우처 — 제한완화 연장 (부산TP)',
+        agency: '부산테크노파크',
+        cat: '사업',
+        type: '지자체',
+        deadline: '2026-12-23',
+        amount: '확인 필요',
+        link: 'https://www.btp.or.kr/kor/CMS/Board/Board.do?mCode=MN013',
+        note: '부산TP 게시판 4605(~12-23)로 진행 중. 12-10 스냅샷에 있던 같은 사업의 12-11 표기 건은 기간이 지나 이 연장분으로 대체했습니다.'
+      },
+      {
         id: 'pr-1224-incheon-semi',
         title: '2027년 인천시·한국생산기술연구원 반도체 R&D 협력지원사업',
         agency: '인천광역시 · 한국생산기술연구원',
@@ -326,14 +337,14 @@ window.WEB_HUB_CONFIG = {
       },
       {
         id: 'pr-1224-jobplus',
-        title: '2027년 대학일자리플러스센터 공모 — 설명회 12-10 14:00 / 접수 12-24 17:00',
+        title: '2027년 대학일자리플러스센터 공모 — 접수 12-24 17:00',
         agency: '고용노동부',
         cat: '사업',
         type: '정부',
         deadline: '2026-12-24',
         amount: '연 3억~14억2,000만 원 (신규 20 + 전환 80 = 100개교)',
         link: 'https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20261200174',
-        note: '공모 설명회가 12-10 14:00 대전 한남대에서 열립니다. 접수는 12-24 17:00까지.'
+        note: '12-24 17:00 마감. 공모 설명회(12-10 14:00 대전 한남대)는 종료됐고, 접수만 남았습니다.'
       },
       {
         id: 'pr-1228-quantum',
@@ -369,6 +380,19 @@ window.WEB_HUB_CONFIG = {
         note: '접수 12-08 ~ 12-30. 재생에너지 출력제어 자율접속 시범사업.'
       },
       {
+        id: 'pr-1230-iot-appliance',
+        title: '2026년 IoT가전 개발 및 데이터분석 수요기업 모집',
+        agency: '산업통상부 · 한국전자정보통신산업진흥회(KEA)',
+        cat: '사업',
+        type: '정부',
+        deadline: '2026-12-30',
+        amount: '확인 필요',
+        link: 'https://www.bizinfo.go.kr/sii/siia/selectSIIA200View.do?cpage=1&hashCode=02&rows=15',
+        note: '접수 12-10 ~ 12-30. IoT가전 수요기업 모집 — 개발·데이터분석 지원 범위는 공고문 확인.'
+      },
+
+      /* ── 2027년 1월 이후 마감 ── */
+      {
         id: 'pr-0106-smartfactory',
         title: '2027년 스마트공장 구축지원 통합공고',
         agency: '중소벤처기업부 · 부산테크노파크',
@@ -378,6 +402,50 @@ window.WEB_HUB_CONFIG = {
         amount: '확인 필요',
         link: 'https://www.btp.or.kr/kor/CMS/Board/Board.do?mCode=MN013',
         note: '12-07 ~ 2027-01-06. 부산 지역 수행기관·참여기업 모집 — 통합공고 원문 확인.'
+      },
+      {
+        id: 'pr-0113-root-industry',
+        title: '[전남광주] 2026년 4차 뿌리산업 선도기업 육성사업',
+        agency: '전남광주통합특별시 · 전남테크노파크',
+        cat: '사업',
+        type: '지자체',
+        deadline: '2027-01-13',
+        amount: '확인 필요',
+        link: 'https://www.bizinfo.go.kr/sii/siia/selectSIIA200View.do?cpage=1&hashCode=02&rows=15',
+        note: '접수 12-10 ~ 2027-01-13. 뿌리산업 선도기업 육성 — 지원 항목은 공고문 확인.'
+      },
+      {
+        id: 'pr-0121-manufacturing-auto',
+        title: '2027년 제조기반기업 공정자동화 구축 지원사업',
+        agency: '중소벤처기업부 · 한국생산기술연구원',
+        cat: '사업',
+        type: '정부',
+        deadline: '2027-01-21',
+        amount: '확인 필요',
+        link: 'https://www.bizinfo.go.kr/sii/siia/selectSIIA200View.do?cpage=1&hashCode=02&rows=15',
+        note: '접수 12-11 ~ 2027-01-21. 제조 중소기업 공정자동화 구축 — 지원한도·자부담 비율은 공고문 확인.'
+      },
+      {
+        id: 'pr-0121-robot-innovation',
+        title: '2027년 로봇활용 제조혁신 지원사업',
+        agency: '중소벤처기업부 · 한국로봇산업진흥원',
+        cat: '사업',
+        type: '정부',
+        deadline: '2027-01-21',
+        amount: '확인 필요',
+        link: 'https://www.bizinfo.go.kr/sii/siia/selectSIIA200View.do?cpage=1&hashCode=02&rows=15',
+        note: '접수 12-11 ~ 2027-01-21. 로봇 도입·공정혁신 지원 — 지원 규모는 공고문 확인.'
+      },
+      {
+        id: 'pr-0129-ktalpha',
+        title: 'KT알파 쇼핑과 함께하는 가치·같이 방송 참여기업 모집',
+        agency: '한국사회적기업진흥원',
+        cat: '사업',
+        type: '정부',
+        deadline: '2027-01-29',
+        amount: '확인 필요',
+        link: 'https://www.goyang.go.kr/jobs/cmpnSprt/BD_bizInfoView.do?page=1',
+        note: '접수 12-08 ~ 2027-01-29. 사회적기업 판로(방송 판매) 지원 — 방송 참여 조건·제품 요건은 공고문 확인.'
       },
       {
         id: 'pr-0131-power-semi',
@@ -391,18 +459,62 @@ window.WEB_HUB_CONFIG = {
         note: '기간 연장 ~2027-01-31. 전력반도체 특화단지 테스트베드 수요조사.'
       },
       {
+        id: 'pr-0602-ict-internship',
+        title: '2027년 ICT 학점연계 프로젝트 인턴십 사업',
+        agency: '과학기술정보통신부 · 정보통신기획평가원(IITP)',
+        cat: '사업',
+        type: '정부',
+        deadline: '2027-06-02',
+        amount: '확인 필요',
+        link: 'https://www.bizinfo.go.kr/sii/siia/selectSIIA200View.do?cpage=1&hashCode=02&rows=15',
+        note: '접수 12-11 ~ 2027-06-02. 대학·기업 연계 인턴십(학점 인정) — 대학 참여 신청·기업 매칭 요건은 공고문 확인.'
+      },
+      {
         id: 'pr-ateu2027',
         title: '2027년 첨단산업 특성화대학 재정지원 사업 (반도체·로봇·이차전지·바이오·항공방산)',
         agency: '교육부 · 한국산업기술진흥원(KIAT)',
         cat: '사업',
         type: '정부',
-        deadline: '',
-        amount: '40개 사업단 1,448억 원 · 신규 선정 연 29억 원 내외(4년)',
+        deadline: '2027-01-08',
+        amount: '신규·전환 15개 사업단 603억 원 (2027년분) · 전체 40개 사업단 1,448억 원',
         link: 'https://www.moe.go.kr/boardCnts/viewRenew.do?boardID=294&boardSeq=108042&lev=0&m=020402&opType=N&s=moe',
-        note: '12-10 공고. 신청기간·제출서식은 KIAT 누리집 공고문에서 확인 필요(스캔 시점 미게시). 로봇 4곳·항공방산 3곳 신규, 반도체는 선도형 전환·재선정. 대학·지자체·기업 10% 이상 대응투자 의무.'
+        note: '교육부 공고 제2026-452호. 접수 12-17 ~ 2027-01-08. 12-11 세부 확정 — 로봇 7개교로 확대, 항공방산 첫 도입. 사업 설명회 12-15 16:40 더리버사이드호텔 7층(사전신청 12-11 마감, 추가 신청 불필요, 문의 KIAT 02-6009-3283). 대학·지자체·기업 10% 이상 대응투자 의무.'
       },
 
-      /* ── 상시 확인 채널 ── */
+      /* ── 기한 미정 · 상시 ── */
+      {
+        id: 'pr-export-package2027',
+        title: '2027년 중소기업 수출지원사업 통합공고',
+        agency: '중소벤처기업부',
+        cat: '사업',
+        type: '정부',
+        deadline: '',
+        amount: '세부사업별 상이',
+        link: 'https://www.bizinfo.go.kr/sii/siia/selectSIIA200View.do?cpage=1&hashCode=02&rows=15',
+        note: '세부사업마다 접수기간·지원규모가 다릅니다. 통합공고 원문에서 우리 대학·기업에 맞는 세부사업을 골라 확인하세요.'
+      },
+      {
+        id: 'pr-kca-techmarket',
+        title: '2026년 하반기 KCA 중소기업기술마켓 인증기술·제품 모집',
+        agency: '과학기술정보통신부 · 한국방송통신전파진흥원(KCA)',
+        cat: '사업',
+        type: '정부',
+        deadline: '',
+        amount: '확인 필요',
+        link: 'https://www.bizinfo.go.kr/sii/siia/selectSIIA200View.do?cpage=1&hashCode=02&rows=15',
+        note: '상시 모집 — 예산·모집 상황에 따라 조기 마감될 수 있습니다. 인증기술·제품 등록 요건은 공고문 확인.'
+      },
+      {
+        id: 'pr-ip-collateral',
+        title: '2026년 IP담보대출연계 지식재산평가 지원사업 변경 공고',
+        agency: '지식재산처 · 한국발명진흥회',
+        cat: '사업',
+        type: '정부',
+        deadline: '',
+        amount: '확인 필요',
+        link: 'https://www.bizinfo.go.kr/sii/siia/selectSIIA200View.do?cpage=1&hashCode=02&rows=15',
+        note: '변경 공고 · 예산 소진 시까지 접수. 지식재산평가 비용 지원 — 변경된 지원 범위는 공고문 확인.'
+      },
       {
         id: 'pr-iris',
         title: '범부처 국가 R&D 사업공고 상시 확인 (IRIS)',

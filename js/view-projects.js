@@ -16,6 +16,7 @@ window.HubViews.projects = (function () {
 
   var state = {
     tab: 'list',
+    view: 'card',            /* card = 카드 보기 · table = 📋 전체 목록보기 */
     cat: 'all', type: 'all', soon: false, q: '',
     stdCat: 'all', stdQ: '', stdDeny: false
   };
@@ -94,6 +95,7 @@ window.HubViews.projects = (function () {
   function listHtml(admin) {
     var list = filtered();
     var all = S.list('projects');
+    var filterOn = hasFilter();
 
     var catChips = [{ key: 'all', label: '유형 전체', count: all.length }];
     CATS.forEach(function (cat) {
@@ -106,6 +108,30 @@ window.HubViews.projects = (function () {
       if (n) typeChips.push({ key: type, label: type, count: n });
     });
 
+    var body = state.view === 'table' ? tableHtml(list, admin) : cardHtml(list, admin);
+
+    var filterHtml = U.filterBar(catChips, state.cat, state.q, '공고명·기관·규모 검색',
+      '<div class="subFilters typeRow">' + chipsHtml(typeChips, state.type, 'type') +
+      '<span class="spacer"></span>' +
+      '<span class="viewToggle" role="group" aria-label="보기 방식">' +
+      '<button type="button" class="fChip mini' + (state.view === 'card' ? ' on' : '') + '" data-pview="card" aria-pressed="' + (state.view === 'card') + '">🗂 카드 보기</button>' +
+      '<button type="button" class="fChip mini' + (state.view === 'table' ? ' on' : '') + '" data-pview="table" aria-pressed="' + (state.view === 'table') + '">📋 전체 목록보기</button>' +
+      '</span>' +
+      '<button type="button" class="fChip mini' + (state.soon ? ' on' : '') + '" data-soon="1">⏰ 마감 14일 이내</button>' +
+      (filterOn ? '<button type="button" class="fChip mini reset" data-preset="1">🔄 전체 보기</button>' : '') +
+      (admin ? '<button class="btn sm primary" type="button" data-add="project">+ 공고 등록</button>' : '') +
+      '</div>');
+
+    return projectBar(all) + filterHtml + body;
+  }
+
+  /* 필터·검색어가 하나라도 걸려 있는지 */
+  function hasFilter() {
+    return state.cat !== 'all' || state.type !== 'all' || state.soon || !!(state.q && state.q.trim());
+  }
+
+  /* 카드 보기 */
+  function cardHtml(list, admin) {
     var rows = [];
     for (var j = 0; j < list.length; j++) {
       var p = list[j];
@@ -134,16 +160,56 @@ window.HubViews.projects = (function () {
       );
     }
     if (!rows.length) rows.push(U.empty('🔎', '조건에 맞는 공고가 없습니다', '유형·기관 필터를 풀거나 검색어를 줄여 보세요.'));
+    return '<div class="projList">' + rows.join('') + '</div>';
+  }
 
-    var filterHtml = U.filterBar(catChips, state.cat, state.q, '공고명·기관·규모 검색',
-      '<div class="subFilters typeRow">' + chipsHtml(typeChips, state.type, 'type') +
-      '<span class="spacer"></span>' +
-      '<button type="button" class="fChip mini' + (state.soon ? ' on' : '') + '" data-soon="1">⏰ 마감 14일 이내</button>' +
-      (admin ? '<button class="btn sm primary" type="button" data-add="project">+ 공고 등록</button>' : '') +
-      '</div>');
+  /* 전체 목록보기 — 표 한 장으로 전체를 훑어보는 화면 */
+  function tableHtml(list, admin) {
+    if (!list.length) {
+      return U.empty('🔎', '조건에 맞는 공고가 없습니다', '상단의 [🔄 전체 보기]를 눌러 필터를 풀어 보세요.');
+    }
+    var head = '<tr>' +
+      '<th scope="col" class="tno">번호</th>' +
+      '<th scope="col">구분</th>' +
+      '<th scope="col">D-day</th>' +
+      '<th scope="col" class="ttl">사업 · 공고명</th>' +
+      '<th scope="col">소관기관</th>' +
+      '<th scope="col">마감일</th>' +
+      '<th scope="col">지원규모</th>' +
+      '<th scope="col">원문</th>' +
+      '</tr>';
 
-    return projectBar(all) + filterHtml +
-      '<div class="projList">' + rows.join('') + '</div>';
+    var body = list.map(function (p, i) {
+      var d = S.dday(p.deadline);
+      var closed = d != null && d < 0;
+      var ddayCell = p.deadline
+        ? U.ddayChip(p.deadline)
+        : (p.always ? '<span class="dday far">상시</span>' : '<span class="dday soon">미확인</span>');
+      var amountCell = p.amount ? U.esc(p.amount) : (p.always ? '—' : '확인 필요');
+      return '<tr' + (closed ? ' class="closed"' : '') + '>' +
+        '<td class="tno">' + (i + 1) + '</td>' +
+        '<td class="tkind">' +
+        (p.cat ? '<span class="tag t-cat c-' + U.esc(p.cat) + '">' + U.esc(p.cat) + '</span>' : '') +
+        (p.type ? '<span class="tag t-' + U.esc(p.type) + '">' + U.esc(p.type) + '</span>' : '<span class="tag">기관 미지정</span>') +
+        '</td>' +
+        '<td class="tdday">' + ddayCell + '</td>' +
+        '<td class="ttl">' + U.esc(p.title) +
+        (p.note ? '<small>' + U.esc(p.note) + '</small>' : '') + '</td>' +
+        '<td class="tagency">' + U.esc(p.agency || '—') + '</td>' +
+        '<td class="tdate">' + (p.deadline ? U.esc(S.dateLabel(p.deadline)) : (p.always ? '상시' : '공고 확인')) + '</td>' +
+        '<td class="tamount">' + amountCell + '</td>' +
+        '<td class="tlink">' +
+        (p.link ? '<a class="btn sm primary" href="' + U.esc(p.link) + '" target="_blank" rel="noopener">원문 ↗</a>' : '<span class="tnone">링크 없음</span>') +
+        (admin ? '<div class="rowBtns"><button class="miniBtn" type="button" data-edit="' + U.esc(p.id) + '">수정</button>' +
+          '<button class="miniBtn danger" type="button" data-del="' + U.esc(p.id) + '">삭제</button></div>' : '') +
+        '</td>' +
+        '</tr>';
+    }).join('');
+
+    return '<div class="tableWrap projTableWrap"><table class="projTable">' +
+      '<caption class="projTableCap">공모 전체 목록 · 표시 ' + list.length + '건</caption>' +
+      '<thead>' + head + '</thead><tbody>' + body + '</tbody></table></div>' +
+      '<p class="tableNote">좁은 화면에서는 표를 좌우로 넘겨 볼 수 있습니다. 공고명 아래 작은 글씨는 아침 스캔에서 확인한 메모입니다.</p>';
   }
 
   /* =========================================================
@@ -957,6 +1023,14 @@ window.HubViews.projects = (function () {
       var g = t.closest('[data-type]');
       if (g) { state.type = g.getAttribute('data-type'); render(root); return; }
       if (t.closest('[data-soon]')) { state.soon = !state.soon; render(root); return; }
+      var pv = t.closest('[data-pview]');
+      if (pv) { state.view = pv.getAttribute('data-pview') === 'table' ? 'table' : 'card'; render(root); return; }
+      if (t.closest('[data-preset]')) {
+        state.cat = 'all'; state.type = 'all'; state.soon = false; state.q = '';
+        U.toast('필터를 모두 풀었습니다.');
+        render(root);
+        return;
+      }
       var sc = t.closest('[data-stdcat]');
       if (sc) { state.stdCat = sc.getAttribute('data-stdcat'); render(root); return; }
       if (t.closest('[data-stddeny]')) { state.stdDeny = !state.stdDeny; render(root); return; }
