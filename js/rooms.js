@@ -789,18 +789,26 @@ window.RoomsApp = (function () {
   }
 
   /* ---------------- 관리자 ---------------- */
+  /* 권한에 따라 관리자 콘솔 메뉴를 고른다 : 회의실 관리 = can('rooms'), 앱 관리 = can('apps'),
+     드라이브 연결·권한 관리 = 관리자만 */
+  function adminTabs() {
+    var A = window.HubAuth;
+    var t = [];
+    if (A.can('rooms')) t.push(['bookings', '예약 관리'], ['blocks', '차단 관리'], ['rooms', '호실 설정']);
+    if (A.isAdmin()) t.push(['drive', '드라이브 연결']);
+    if (A.can('apps')) t.push(['apps', '앱 관리']);
+    if (A.isAdmin()) t.push(['perms', '권한 관리']);
+    return t;
+  }
+  function adminTabAllowed(tab) {
+    var t = adminTabs();
+    for (var i = 0; i < t.length; i++) if (t[i][0] === tab) return true;
+    return false;
+  }
   function renderAdminTabs() {
     var box = $('rmAdminTabs');
     if (!box) return;
-    var tabs = [
-      ['bookings', '예약 관리'],
-      ['blocks', '차단 관리'],
-      ['rooms', '호실 설정'],
-      ['drive', '드라이브 연결'],
-      ['apps', '앱 관리']
-    ];
-    /* 계정별 권한 부여는 관리자만 — 관리자 콘솔의 '권한 관리' 탭 */
-    if (window.HubAuth.isAdmin()) tabs.push(['perms', '권한 관리']);
+    var tabs = adminTabs();
     var html = [];
     for (var i = 0; i < tabs.length; i++) {
       var on = state.adminTab === tabs[i][0];
@@ -811,6 +819,10 @@ window.RoomsApp = (function () {
   }
 
   function renderAdmin() {
+    if (!adminTabAllowed(state.adminTab)) {
+      var t = adminTabs();
+      state.adminTab = t.length ? t[0][0] : 'bookings';
+    }
     renderAdminTabs();
     var box = $('rmAdminBody');
     if (!box) return;
@@ -1100,6 +1112,7 @@ window.RoomsApp = (function () {
 
   function permAdd() {
     var A = window.HubAuth;
+    if (!A.isAdmin()) { toast('관리자만 계정 권한을 등록할 수 있습니다.'); return; }
     var email = String(($('rmPaEmail') || {}).value || '').trim().toLowerCase();
     var name = String(($('rmPaName') || {}).value || '').trim();
     var role = String(($('rmPaRole') || {}).value || 'user');
@@ -1113,6 +1126,7 @@ window.RoomsApp = (function () {
   }
 
   function permToggle(email, key, on) {
+    if (!window.HubAuth.isAdmin()) { toast('관리자만 권한을 바꿀 수 있습니다.'); return; }
     var rec = permFind(email);
     if (!rec) return;
     if (String(rec.role || 'user').toLowerCase() === 'admin') return;  /* 관리자는 항상 모든 권한 */
@@ -1123,6 +1137,7 @@ window.RoomsApp = (function () {
   }
 
   function permSetRole(email, role) {
+    if (!window.HubAuth.isAdmin()) { toast('관리자만 역할을 바꿀 수 있습니다.'); return; }
     var rec = permFind(email);
     if (!rec) return;
     rec.role = (role === 'admin') ? 'admin' : 'user';
@@ -1133,6 +1148,7 @@ window.RoomsApp = (function () {
   }
 
   function permDelete(email) {
+    if (!window.HubAuth.isAdmin()) { toast('관리자만 권한을 삭제할 수 있습니다.'); return; }
     var rec = permFind(email);
     if (!rec) return;
     showModal({
@@ -1428,7 +1444,9 @@ window.RoomsApp = (function () {
       for (var i = 0; i < segs.length; i++) segs[i].setAttribute('aria-selected', String(segs[i].getAttribute('data-pane') === state.pane));
       if (state.pane === 'admin') renderAdmin();
     } else if (act === 'admin-tab') {
-      state.adminTab = hit.getAttribute('data-tab');
+      var wantTab = hit.getAttribute('data-tab');
+      if (!adminTabAllowed(wantTab)) return;
+      state.adminTab = wantTab;
       renderAdmin();
     } else if (act === 'filter-clear') {
       state.filters = { date: '', room: '', status: '' };
