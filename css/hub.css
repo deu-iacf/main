@@ -1871,7 +1871,7 @@ details.help code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11
 /* 3단 성과관리 — 2025년 기준 / 2026년 현황 전환 */
 .perfSwitch{margin-left:auto;display:inline-flex;gap:2px;padding:3px;border-radius:999px;border:1px solid var(--line);background:var(--brand-soft)}
 .perfTab{font:inherit;cursor:pointer;font-size:11.2px;font-weight:800;letter-spacing:-.01em;padding:5px 11px;border:0;border-radius:999px;background:transparent;color:var(--ink-2);white-space:nowrap}
-.perfTab i{font-style:normal;font-size:9.4px;font-weight:700;color:var(--ink-3);margin-left:3px}
+.perfTab i{display:inline-block;font-style:normal;font-size:9.4px;font-weight:700;color:var(--ink-3);margin-left:4px;letter-spacing:0}
 .perfTab.on{background:var(--surface);color:var(--brand-strong);box-shadow:var(--shadow-sm)}
 .perfTab.on i{color:var(--brand-strong);opacity:.7}
 .perfPanel.hide{display:none}

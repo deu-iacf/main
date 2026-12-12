@@ -500,7 +500,7 @@ window.HubViews.home = (function () {
     var tabs = [], i, id, label;
     for (i = 0; i < PERF_TABS.length; i++) {
       id = PERF_TABS[i];
-      label = id === '2025' ? '2025년 기준' : '2026년 현황<i>입력일 기준</i>';
+      label = id === '2025' ? '2025년 기준' : '2026년 현황<i>· 입력일 기준</i>';
       tabs.push('<button class="perfTab' + (perfTab === id ? ' on' : '') + '" type="button" role="tab" data-perf-tab="' + id + '"' +
         ' aria-selected="' + (perfTab === id) + '">' + label + '</button>');
     }
