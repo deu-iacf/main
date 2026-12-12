@@ -908,10 +908,10 @@ details.help code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11
 .projTable .tagency{min-width:120px;color:var(--ink-2);word-break:keep-all}
 .projTable .tdate{white-space:nowrap;color:var(--ink-2)}
 .projTable .tamount{min-width:110px;color:var(--ink-2);word-break:keep-all}
-.projTable .tlink{white-space:nowrap}
+.projTable .tlink{white-space:nowrap;min-width:104px}
 .projTable .tlink .btn.sm{padding:4px 9px;font-size:11px}
 .projTable .tnone{font-size:10.5px;color:var(--ink-3)}
-.projTable .rowBtns{margin-top:5px;display:flex;gap:4px}
+.projTable .rowBtns{margin-top:5px;display:flex;gap:4px;flex-wrap:nowrap;justify-content:flex-start}
 @media (max-width:620px){
   .projTable{min-width:820px}
 }
