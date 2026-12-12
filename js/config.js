@@ -54,16 +54,16 @@ window.WEB_HUB_CONFIG = {
      '연구과제 도우미 > 공모 목록' 맨 위에 표시됩니다. 공고 자료를 새로 받아
      SEED.projects 를 교체할 때 이 값과 SEED_VERSION.projects 를 함께 올려 주세요. */
   PROJECT_INFO: {
-    updated: '2026-12-12 06:45',
-    label: '2026-12-12 모닝 스캔 기준',
-    source: '아침 스캔 확인분 — 교육부·과기정통부·NRF·IRIS·기업마당·고용노동부·KOTRA·부산TP·울산 앵커사업단 공고',
+    updated: '2026-12-13 06:40',
+    label: '2026-12-13 모닝 스캔 기준',
+    source: '아침 스캔 확인분 — 교육부·과기정통부·해양수산부·NRF·IRIS·기업마당·고용노동부·KOTRA·부산TP·해양수산과학기술진흥원·울산 앵커사업단 공고',
     note: '확인된 원문만 담았습니다. 신청기간·지원규모가 확인되지 않은 건은 그대로 표기했습니다.'
   },
 
   /* ---------- 6-2) 처음 자료(SEED) 버전 ----------
      값을 올리면 그 자료는 새 시드로 다시 깔립니다. 관리자가 직접 등록·수정한
      항목(updatedAt 이 있는 자료)은 지우지 않고 그대로 남깁니다. */
-  SEED_VERSION: { projects: 4 },
+  SEED_VERSION: { projects: 5 },
 
   /* ---------- 7) 호실 기본값 ----------
      운영 시간·안내 문구는 관리자 콘솔에서 바꾸면 그 값이 우선합니다.
@@ -147,7 +147,7 @@ window.WEB_HUB_CONFIG = {
     projects: [
       /* ── 12월 마감 임박 (12-13 ~ 12-18) ── */
       {
-        id: 'pr-1213-btp-shipping',
+        id: 'pr-1213-btp-shipping-1213',
         title: '부산 해운항만산업 우수기업 역량강화 지원 (정책연구 2차)',
         agency: '부산테크노파크',
         cat: '과제',
@@ -155,7 +155,7 @@ window.WEB_HUB_CONFIG = {
         deadline: '2026-12-13',
         amount: '확인 필요',
         link: 'https://www.btp.or.kr/kor/CMS/Board/Board.do?mCode=MN013',
-        note: '12-13(일) 마감. 부산TP 게시판 4604(11-30 게시). 정책연구 2차년도 과제 — 연구범위·예산은 공고문 확인.'
+        note: '12-13(일) D-0 마감. 부산TP 게시판 4604(11-30 게시), 12-13 06:37 기준 상태 ‘진행’ 유지 — 주말 접수 처리 여부는 미확인. 정책연구 2차년도 과제 — 연구범위·예산은 공고문 확인.'
       },
       {
         id: 'pr-1214-bio',
@@ -213,7 +213,18 @@ window.WEB_HUB_CONFIG = {
         note: '접수 12-08 ~ 12-15. 장애인 직무개발 시범사업 기획 단계 참여기업 모집.'
       },
       {
-        id: 'pr-1217-nrf-intl-policy',
+        id: 'pr-1216-nab-korea',
+        title: '2027 NAB(라스베이거스 국제방송장비전) 한국관 참가기업 모집',
+        agency: 'KOTRA · 한국정보통신기술산업협회',
+        cat: '사업',
+        type: '정부',
+        deadline: '2026-12-16',
+        amount: '부스·장치비 70% 이내 국고지원',
+        link: 'https://www.thestart.kr/news/newsview.php?ncode=1065585034322340',
+        note: '12-16 마감. 방송 제작·송출·AI·클라우드 미디어 기업 대상 한국관 참가 모집. 원문 링크는 스캔이 확보한 공고 묶음 기사 — 개별 참가신청서는 KOTRA 사업신청 페이지에서 확인.'
+      },
+      {
+        id: 'pr-1217-nrf-intl-policy-1213',
         title: '2026년도 국제협력 분야 정책연구과제 — 글로벌 R&D 지속가능성 확보를 위한 신규 사업모델 기획 연구',
         agency: '과학기술정보통신부 · 한국연구재단(NRF)',
         cat: '과제',
@@ -221,7 +232,7 @@ window.WEB_HUB_CONFIG = {
         deadline: '2026-12-17',
         amount: '8,000만 원 (정책연구 1과제 · 협약일로부터 10개월)',
         link: 'https://bizalimi.com/notice.php?id=168041',
-        note: '공고 NR_2026_096 · IRIS 288161. 접수 12-11 ~ 12-17(일부 매체는 12-15 표기 — 상충). IRIS 원문에서 마감일을 다시 확인하세요.'
+        note: '공고 NR_2026_096 · IRIS 288161. 마감 12-17 18:00로 확인(비코노이·비즈알리미 일치, 일부 매체의 12-15 표기는 상충). IRIS 접수 후 주관기관 승인, 평가 12-21~22.'
       },
       {
         id: 'pr-1217-ulsan-anchor',
@@ -233,6 +244,17 @@ window.WEB_HUB_CONFIG = {
         amount: '확인 필요',
         link: '',
         note: '12-17 마감. 앵커사업 연계 지역기업 기술로드맵 수립 지원 — 아침 스캔에서 원문 링크를 확보하지 못해 앵커사업단 공지로 확인이 필요합니다.'
+      },
+      {
+        id: 'pr-1218-kogas-escrow',
+        title: '2026년도 한국가스기술공사 4분기 기술임치 지원사업',
+        agency: '한국가스기술공사',
+        cat: '사업',
+        type: '정부',
+        deadline: '2026-12-18',
+        amount: '기술임치 비용 지원',
+        link: 'https://bizalimi.com/notice.php?id=174497',
+        note: '접수 12-11 ~ 12-18. 전체 기업 오픈 — 기술임치(핵심기술 보관) 비용을 지원합니다. 지원 한도·임치기관은 공고문 확인.'
       },
       {
         id: 'pr-1218-gangwon-bizup',
@@ -391,17 +413,40 @@ window.WEB_HUB_CONFIG = {
         note: '접수 12-10 ~ 12-30. IoT가전 수요기업 모집 — 개발·데이터분석 지원 범위는 공고문 확인.'
       },
 
+      {
+        id: 'pr-1231-busan-ai-pc',
+        title: '[부산] 부산AI실증지원센터 고성능 컴퓨터 이용 지원',
+        agency: '부산정보산업진흥원',
+        cat: '사업',
+        type: '지자체',
+        deadline: '2026-12-31',
+        amount: '기업당 고성능 PC 1대 · 1Gbps 전용 회선',
+        link: 'https://www.beaconoi.io/programs/r-d-2026%EB%85%84-%EB%B6%80%EC%82%B0ai%EC%8B%A4%EC%A6%9D%EC%A7%80%EC%9B%90%EC%84%BC%ED%84%B0-%EA%B3%A0%EC%84%B1%EB%8A%A5-%EC%BB%B4%ED%93%A8%ED%84%B0-%EC%9D%B4%EC%9A%A9-%EC%A7%80%EC%9B%90%EC%82%AC%EC%97%85-%EB%AA%A8%EC%A7%91-%EA%B3%B5%EA%B3%A0-4b182c64',
+        note: '~12-31. 부산 소재 AI솔루션 기업·스타트업·AI개발자·대학원생 대상. 산학협력 과제용 AI 학습·실증 장비로 활용 가능 — 신청 자격·이용 기간은 공고문 확인.'
+      },
+
       /* ── 2027년 1월 이후 마감 ── */
       {
-        id: 'pr-0106-smartfactory',
+        id: 'pr-0106-smartfactory-1213',
         title: '2027년 스마트공장 구축지원 통합공고',
         agency: '중소벤처기업부 · 부산테크노파크',
         cat: '사업',
         type: '정부',
         deadline: '2027-01-06',
-        amount: '확인 필요',
+        amount: '최대 2억 원 (사업유형별 상이)',
         link: 'https://www.btp.or.kr/kor/CMS/Board/Board.do?mCode=MN013',
-        note: '12-07 ~ 2027-01-06. 부산 지역 수행기관·참여기업 모집 — 통합공고 원문 확인.'
+        note: '12-07 ~ 2027-01-06. 12-13 스캔에서 수정공고 확인 — 정부일반형·제조AI특화·자율형공장·상생형 AX선도모델, 최대 2억 원. 제조 중소·중견기업 대상, 수행기관은 smart-factory.kr 안내.'
+      },
+      {
+        id: 'pr-0106-ax-valley',
+        title: '2027년 AX실증밸리조성(R&D) 신규지원대상 과제 통합공고',
+        agency: '과학기술정보통신부 · 정보통신산업진흥원(NIPA)·인공지능산업융합사업단',
+        cat: '과제',
+        type: '정부',
+        deadline: '2027-01-06',
+        amount: '총 425억 원 (과제별 상이)',
+        link: 'https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128296',
+        note: '접수 12-17 ~ 2027-01-06 17:00. 도시·생활 혁신 AX, 자율주행 모빌리티 AX R&D. 중소기업·연구개발기관 대상, IRIS 접수 후 발표평가 — 대학은 공동·위탁 참여 형태로 검토.'
       },
       {
         id: 'pr-0113-root-industry',
@@ -459,6 +504,17 @@ window.WEB_HUB_CONFIG = {
         note: '기간 연장 ~2027-01-31. 전력반도체 특화단지 테스트베드 수요조사.'
       },
       {
+        id: 'pr-0131-ocean-rnd',
+        title: '2027년도 해양수산연구개발사업 신규과제 통합공고',
+        agency: '해양수산부 · 해양수산과학기술진흥원',
+        cat: '과제',
+        type: '정부',
+        deadline: '2027-01-31',
+        amount: '25개 사업 37개 과제 · 898.18억 원 이내',
+        link: 'https://vster.kr/programs/76600',
+        note: '접수 2026-12 ~ 2027-01(매체 표기 마감 2027-01-31 — IRIS 공고문으로 재확인 필요). 그린란드 빙하·북극해·해양환경·해양생명자원·블루카본·스마트수산물 유통·항만 안전·자율하역 등. 주관·공동·위탁기관이 모두 달라 대학은 공동·위탁 참여 검토. 선정평가 2027-02~03.'
+      },
+      {
         id: 'pr-0602-ict-internship',
         title: '2027년 ICT 학점연계 프로젝트 인턴십 사업',
         agency: '과학기술정보통신부 · 정보통신기획평가원(IITP)',
@@ -514,6 +570,17 @@ window.WEB_HUB_CONFIG = {
         amount: '확인 필요',
         link: 'https://www.bizinfo.go.kr/sii/siia/selectSIIA200View.do?cpage=1&hashCode=02&rows=15',
         note: '변경 공고 · 예산 소진 시까지 접수. 지식재산평가 비용 지원 — 변경된 지원 범위는 공고문 확인.'
+      },
+      {
+        id: 'pr-overseas-resource-loan',
+        title: '2026년 해외자원개발 특별융자사업 집행계획 수정 공고',
+        agency: '산업통상부 · 한국해외자원산업협회',
+        cat: '사업',
+        type: '정부',
+        deadline: '',
+        amount: '사업비 70% 이내 융자',
+        link: 'https://www.thestart.kr/news/newsview.php?ncode=1065585034322340',
+        note: '예산 소진 시까지 수시 접수. 석유·해외광물자원개발사업자 대상 융자 — 기업 참여 과제의 재원 검토용. 원문 링크는 스캔이 확보한 공고 묶음 기사입니다.'
       },
       {
         id: 'pr-iris',
