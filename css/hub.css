@@ -1791,14 +1791,13 @@ details.help code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11
 .rtCells{
   display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);
   gap:2px;height:15px;margin:5px 0 2px;
-}
-.rtCell{display:block;border-radius:2.5px;background:rgba(46,160,110,.20);box-shadow:inset 0 0 0 1px rgba(46,160,110,.18)}
+}.rtCell{display:block;border-radius:2.5px;background:rgba(46,160,110,.20);box-shadow:inset 0 0 0 1px rgba(46,160,110,.18)}
 .rtCell.booked{background:rgba(var(--brand-rgb),.82);box-shadow:inset 0 0 0 1px rgba(var(--brand-rgb),.9)}
 .rtCell.pending{background:repeating-linear-gradient(135deg,rgba(217,145,15,.85) 0 3px,rgba(245,158,11,.40) 3px 6px);box-shadow:inset 0 0 0 1px rgba(217,145,15,.5)}
 .rtCell.blocked{background:repeating-linear-gradient(135deg,rgba(108,124,146,.62) 0 3px,rgba(108,124,146,.22) 3px 6px);box-shadow:inset 0 0 0 1px rgba(108,124,146,.45)}
 .rtCell.past{background:rgba(120,135,155,.16);box-shadow:none}
-.rtTicks{display:flex;justify-content:space-between;gap:2px;font-size:9px;font-weight:700;color:var(--ink-3);line-height:1;margin:0 0 4px}
-.rtTicks i{font-style:normal;font-variant-numeric:tabular-nums;letter-spacing:0}
+.rtTicks{display:grid;column-gap:0;font-size:9px;font-weight:700;color:var(--ink-3);line-height:1;margin:0 0 4px}
+.rtTicks i{font-style:normal;font-variant-numeric:tabular-nums;letter-spacing:0;white-space:nowrap}
 .rtFoot{font-size:10.5px;color:var(--ink-3);font-weight:700;font-variant-numeric:tabular-nums}
 .rtFoot b{font-weight:800;color:var(--brand-strong)}
 .rtLegend{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:flex-end;margin:7px 16px 0;font-size:9.8px;font-weight:700;color:var(--ink-3)}

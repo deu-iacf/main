@@ -242,18 +242,27 @@ window.HubViews.home = (function () {
     return (Math.round(n * step / 60 * 10) / 10) + '시간';
   }
 
-  /* 운영 시간 눈금 — 시작 · 3시간 간격 · 종료 (09 / 12 / 15 / 18) */
-  function tickLabels(conf) {
+  /* 운영 시간 눈금 — 시작 · 3시간 간격 · 종료 (09 / 12 / 15 / 18). 칸과 같은 열에 맞춘다 */
+  function tickLabels(conf, slotCount) {
     var open = conf ? C.timeToMin(conf.open) : null;
     var close = conf ? C.timeToMin(conf.close) : null;
     if (open == null) open = 9 * 60;
     if (close == null || close <= open) close = 18 * 60;
+    var step = conf && conf.slotMin >= 15 ? conf.slotMin : 30;
+    var n = slotCount || Math.max(1, Math.round((close - open) / step));
     var marks = [open];
     for (var t = open + 3 * 60; t < close; t += 3 * 60) marks.push(t);
     marks.push(close);
     var out = [];
-    for (var i = 0; i < marks.length; i++) out.push('<i>' + pad2(Math.floor(marks[i] / 60)) + '</i>');
-    return '<span class="rtTicks" aria-hidden="true">' + out.join('') + '</span>';
+    for (var i = 0; i < marks.length; i++) {
+      var col = Math.round((marks[i] - open) / step) + 1;
+      var last = marks[i] === close;
+      if (col > n) col = n;
+      out.push('<i style="grid-column:' + col + ';justify-self:' + (last ? 'end' : 'start') + '">' +
+        pad2(Math.floor(marks[i] / 60)) + '</i>');
+    }
+    return '<span class="rtTicks" style="grid-template-columns:repeat(' + n + ',minmax(0,1fr))" aria-hidden="true">' +
+      out.join('') + '</span>';
   }
 
   /* 칸 하나하나 — 상태별 색과 시간 툴팁 */
@@ -301,8 +310,8 @@ window.HubViews.home = (function () {
         '<button class="roomTile" type="button" data-go="rooms" aria-label="' + U.esc(aria) + '">' +
         '<span class="rtTop"><b>' + U.esc(r.floor) + '</b><span>' + U.esc(r.name) + '</span></span>' +
         '<span class="rtNum">' + r.free + '<i>/' + r.total + '칸</i></span>' +
-        '<span class="rtCells">' + info.cells.join('') + '</span>' +
-        tickLabels(conf) +
+        '<span class="rtCells" style="grid-template-columns:repeat(' + (info.cells.length || 1) + ',minmax(0,1fr))">' + info.cells.join('') + '</span>' +
+        tickLabels(conf, info.cells.length) +
         '<span class="rtFoot"><b>예약 ' + slotHours(info.booked, info.step) + '</b> · 불가 ' + slotHours(info.blocked, info.step) + '</span>' +
         '</button>'
       );
