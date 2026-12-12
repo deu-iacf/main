@@ -441,7 +441,7 @@ window.HubViews.home = (function () {
     var extra = '<button class="scTile" type="button" data-go="family">' +
       '<span class="scIcon" aria-hidden="true">🤝</span>' +
       '<span class="scTxt"><b>가족회사</b><i>가입 안내 · 협약 기업</i></span></button>';
-    if (s && s.role === 'admin') {
+    if (window.HubAuth.isAdmin()) {
       extra += '<button class="scTile admin" type="button" data-go="admin">' +
         '<span class="scIcon" aria-hidden="true">⚙️</span>' +
         '<span class="scTxt"><b>관리자 콘솔</b><i>예약 승인 · 호실 · 자료 관리</i></span></button>';

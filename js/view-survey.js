@@ -22,7 +22,7 @@ window.HubViews.survey = (function () {
   var state = { item: '' };
   var pulled = false;
 
-  function admin() { return window.HubAuth.isAdmin(); }
+  function admin() { return window.HubAuth.can('planning'); }
   function doc() {
     var d = D.open(KEY);
     if (!d || !Array.isArray(d.years) || !Array.isArray(d.items)) return { years: [], yearLabels: [], items: [] };

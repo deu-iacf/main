@@ -151,7 +151,7 @@ window.HubViews.family = (function () {
 
   function render(root) {
     rootEl = root;
-    var admin = window.HubAuth.isAdmin();
+    var admin = window.HubAuth.can('family');
     root.innerHTML =
       '<div class="pageHead">' +
       '<div class="pageHeadTop"><h1 class="pageTitle">가족회사</h1><p class="eyebrow">FAMILY COMPANY</p></div>' +

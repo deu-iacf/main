@@ -60,28 +60,44 @@
 
   /* ---------------- 계정 표시 ---------------- */
   var accountMenuBound = false;
+  function roleLabel(s) {
+    if (!s) return '';
+    return A.isAdmin() ? '관리자' : '교직원';
+  }
+  function permSummary(s) {
+    if (!s || A.isAdmin()) return '';
+    var p = A.perms(), out = [];
+    for (var i = 0; i < A.PERM_KEYS.length; i++) {
+      var k = A.PERM_KEYS[i];
+      if (p[k]) out.push(A.PERM_LABEL[k] || k);
+    }
+    return out.length ? out.join(' · ') : '조회 권한만 있습니다.';
+  }
+  /* 상단 오른쪽 — 로그인 전에는 아무것도 두지 않고(로그인은 홈 웰컴 바의 버튼),
+     로그인한 계정만 이름·역할·로그아웃 메뉴를 보인다. 관리자에게는 관리자 콘솔로 가는 길을 준다. */
   function renderAccount() {
     var box = $('accountBox');
     var badge = $('navAdmin');
     var s = A.current();
-    if (badge) badge.classList.toggle('hide', !A.isAdmin());
+    if (badge) badge.classList.add('hide');   /* 예전 캐시에 남은 관리자 배지는 감춘다 */
     if (!box) return;
 
     if (!s) {
-      box.innerHTML = '<button class="btn sm primary" type="button" id="btnLogin">로그인</button>';
-      var b = $('btnLogin');
-      if (b) b.addEventListener('click', function () { openLogin(''); });
+      box.innerHTML = '';
     } else {
       var initial = U.esc((s.name || '?').slice(0, 1));
+      var isAdm = A.isAdmin();
+      var pm = permSummary(s);
       box.innerHTML =
         '<button class="accountBtn" type="button" id="btnAccount" aria-haspopup="true" aria-expanded="false">' +
         '<span class="avatar" aria-hidden="true">' + initial + '</span>' +
-        '<span class="accTxt"><b>' + U.esc(s.name) + '</b><i>' + (s.role === 'admin' ? '관리자' : '교직원') + '</i></span>' +
+        '<span class="accTxt"><b>' + U.esc(s.name) + '</b><i>' + roleLabel(s) + '</i></span>' +
         '</button>' +
         '<div class="accMenu" id="accMenu" hidden>' +
         '<p class="accMail">' + U.esc(s.email) + '</p>' +
         '<p class="accVia">' + (s.via === 'google' ? '구글 계정 로그인' : '체험용 로그인') + '</p>' +
-        (s.role === 'admin' ? '<button class="btn sm ghost block" type="button" id="btnAdminGo" style="margin-bottom:6px">관리자 콘솔</button>' : '') +
+        '<p class="accVia">' + (isAdm ? '권한 · 모든 영역' : '권한 · ' + U.esc(pm)) + '</p>' +
+        (isAdm ? '<button class="btn sm ghost block" type="button" id="btnAdminGo" style="margin-bottom:6px">관리자 콘솔 · 권한 관리</button>' : '') +
         '<button class="btn sm ghost block" type="button" id="btnLogout">로그아웃</button>' +
         '</div>';
       var acc = $('btnAccount'), menu = $('accMenu');
@@ -424,6 +440,13 @@
       var coll = e && e.detail ? e.detail.collection : '';
       if (current === 'home' && (coll === 'projects' || coll === 'faqs' || coll === 'apps')) mountView('home');
       if (current === 'apps' && coll === 'apps') mountView('apps');
+      /* 관리자가 권한을 바꾸면 이번 방문의 역할·상단 표시를 다시 읽는다 */
+      if (coll === 'permissions') {
+        try { A.refreshSession(); } catch (err) {}
+        renderAccount();
+        /* 회의실·관리자 화면은 스스로 다시 그리므로 여기서 통째로 다시 붙이지 않는다 */
+        if (current !== 'rooms' && current !== 'admin') { mountView(current); showView(current); }
+      }
     });
     /* 실태조사·재무회계·발전지표 문서(구글 시트 앱_설정)가 바뀌면 그 화면만 다시 그린다 */
     window.addEventListener('hubdoc:changed', function (e) {

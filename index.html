@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#0b2447">
 <title>산학협력단 WORKSPACE</title>
 <link rel="icon" type="image/png" href="./assets/deu-mark.png">
-<link rel="stylesheet" href="./css/hub.css?v=20261212r">
+<link rel="stylesheet" href="./css/hub.css?v=20261212s">
 </head>
 <body>
 
@@ -35,9 +35,6 @@
     </nav>
 
     <div class="headRight">
-      <button class="adminBadge hide" type="button" id="navAdmin" data-view="admin" aria-label="관리자 콘솔">
-        <span aria-hidden="true">👑</span> 관리자
-      </button>
       <div class="account" id="accountBox"></div>
     </div>
   </div>
@@ -73,18 +70,11 @@
     <button class="xBtn" id="loginClose" type="button" aria-label="닫기">✕</button>
     <p class="eyebrow">동의대학교 산학협력단</p>
     <h2 id="loginTitle">동의대 계정으로 로그인</h2>
-    <p class="sheetSub"><b>@g.deu.ac.kr</b>(또는 <b>@deu.ac.kr</b>)로 등록된 구성원만 이용할 수 있습니다. 관리자(원진희 팀장)는 모든 기능을 사용할 수 있습니다.</p>
+    <p class="sheetSub"><b>@g.deu.ac.kr</b>(또는 <b>@deu.ac.kr</b>)로 등록된 구성원만 이용할 수 있습니다. 계정별 권한은 관리자가 관리자 콘솔의 <b>권한 관리</b>에서 부여합니다.</p>
 
     <div class="googleBox" id="googleLoginBox"></div>
     <p class="note" id="googleNote"></p>
-
-    <div class="divider"><span>미리보기 · 체험용 전환</span></div>
-    <div class="demoGrid" id="demoGrid">
-      <button type="button" class="demoBtn" data-demo="admin"><span aria-hidden="true">👑</span><b>관리자</b><small>원진희 팀장</small></button>
-      <button type="button" class="demoBtn" data-demo="user"><span aria-hidden="true">👤</span><b>일반 교직원</b><small>@g.deu.ac.kr</small></button>
-      <button type="button" class="demoBtn danger" data-demo="outsider"><span aria-hidden="true">🚫</span><b>외부 계정</b><small>@gmail.com</small></button>
-    </div>
-    <p class="note">체험용 전환은 화면 확인용이며, 실제 자료는 학교 계정으로 로그인했을 때와 똑같이 이 브라우저에 저장됩니다.</p>
+    <p class="note">로그인하지 않으면 화면을 보기만 할 수 있고, 관리 기능(수정·삭제·관리자 콘솔)은 열리지 않습니다.</p>
     <p class="loginMsg" id="loginMsg" role="alert"></p>
   </div>
 </div>
@@ -102,29 +92,29 @@
 
 <div id="toast" role="status"></div>
 
-<script src="./js/config.js?v=20261212r"></script>
-<script src="./js/auth.js?v=20261212r"></script>
+<script src="./js/config.js?v=20261212s"></script>
+<script src="./js/auth.js?v=20261212s"></script>
 <script src="./js/api.js"></script>
-<script src="./js/store.js?v=20261212r"></script>
+<script src="./js/store.js?v=20261212s"></script>
 <script src="./js/ui.js"></script>
 <script src="./js/charts.js"></script>
-<script src="./js/hub-docs.js?v=20261212r"></script>
+<script src="./js/hub-docs.js?v=20261212s"></script>
 <!-- 엑셀 읽기/쓰기 : 공식 SheetJS CDN (막힌 환경에서는 hub-excel.js 가 CSV·내장 해석으로 동작) -->
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 <script src="./js/hub-excel.js"></script>
 <script src="./js/rooms-core.js"></script>
-<script src="./js/rooms.js?v=20261212r"></script>
-<script src="./js/view-home.js?v=20261212r"></script>
-<script src="./js/view-projects.js?v=20261212r"></script>
-<script src="./js/view-survey.js?v=20261212r"></script>
-<script src="./js/view-finance.js?v=20261212r"></script>
-<script src="./js/view-kpi.js?v=20261212r"></script>
-<script src="./js/view-planning.js?v=20261212r"></script>
-<script src="./js/view-apps.js?v=20261212r"></script>
-<script src="./js/view-apps-hub.js?v=20261212r"></script>
-<script src="./js/view-meals.js?v=20261212r"></script>
-<script src="./js/view-forms.js?v=20261212r"></script>
-<script src="./js/view-family.js?v=20261212r"></script>
-<script src="./js/hub.js?v=20261212r"></script>
+<script src="./js/rooms.js?v=20261212s"></script>
+<script src="./js/view-home.js?v=20261212s"></script>
+<script src="./js/view-projects.js?v=20261212s"></script>
+<script src="./js/view-survey.js?v=20261212s"></script>
+<script src="./js/view-finance.js?v=20261212s"></script>
+<script src="./js/view-kpi.js?v=20261212s"></script>
+<script src="./js/view-planning.js?v=20261212s"></script>
+<script src="./js/view-apps.js?v=20261212s"></script>
+<script src="./js/view-apps-hub.js?v=20261212s"></script>
+<script src="./js/view-meals.js?v=20261212s"></script>
+<script src="./js/view-forms.js?v=20261212s"></script>
+<script src="./js/view-family.js?v=20261212s"></script>
+<script src="./js/hub.js?v=20261212s"></script>
 </body>
 </html>

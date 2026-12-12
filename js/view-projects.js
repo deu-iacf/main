@@ -1262,7 +1262,7 @@ window.HubViews.projects = (function () {
 
   function render(root) {
     rootEl = root;
-    var admin = window.HubAuth.isAdmin();
+    var admin = window.HubAuth.can('projects');
     var tabs = [
       { key: 'list', label: '공모 목록' },
       { key: 'std', label: '집행·정산 기준' },

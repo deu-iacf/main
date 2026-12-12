@@ -580,6 +580,33 @@ body::before{
   border:1px solid var(--line-strong);border-radius:9px;padding:7px 9px;min-height:36px;
 }
 .adminCount{margin-left:auto;font-size:11.5px;color:var(--ink-3);font-weight:700}
+/* 권한 관리 */
+.permH4{margin:16px 0 8px;font-size:12.5px;font-weight:800;color:var(--ink-2);display:flex;align-items:center;gap:8px}
+.permH4 .adminCount{margin-left:0}
+.permRow{border:1px solid var(--line);border-radius:13px;padding:12px 13px;background:var(--surface-2);margin:0 0 8px}
+.permRow.locked{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.permHead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.permWho{min-width:0}
+.permWho b{display:block;font-size:13px;font-weight:800;word-break:break-all}
+.permWho small{display:block;margin-top:2px;font-size:11px;color:var(--ink-3)}
+.permTools{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.permSel select{
+  font:inherit;font-size:12px;color:var(--ink);background:var(--surface);
+  border:1px solid var(--line-strong);border-radius:8px;padding:5px 8px;min-height:32px;
+}
+.permTag{font-size:10.5px;font-weight:800;border-radius:999px;padding:3px 9px;white-space:nowrap}
+.permTag.adm{background:var(--brand-soft);color:var(--brand-ink,var(--brand))}
+.permNote{margin:8px 0 0;font-size:11.5px;color:var(--ink-3)}
+.permGrid{display:grid;gap:6px 12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));margin-top:10px}
+.permChk{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--ink-2);cursor:pointer}
+.permChk input{width:16px;height:16px;accent-color:var(--brand);margin:0;flex:0 0 auto}
+.permAdd{margin-top:16px;padding-top:14px;border-top:1px dashed var(--line)}
+.permAddFlds{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));margin-bottom:10px}
+.permAddFlds .fld span{font-size:11px;font-weight:700;color:var(--ink-3);margin-bottom:4px;display:block}
+.permAddFlds input,.permAddFlds select{
+  width:100%;font:inherit;font-size:12.5px;color:var(--ink);background:var(--surface-2);
+  border:1px solid var(--line-strong);border-radius:9px;padding:8px 9px;min-height:38px;min-width:0;
+}
 .blockForm{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
 .blockForm select,.blockForm input{
   font:inherit;font-size:12.5px;color:var(--ink);background:var(--surface-2);

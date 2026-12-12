@@ -184,7 +184,7 @@ window.HubViews.notices = (function () {
 
   function paint(root) {
     rootEl = root;
-    var admin = window.HubAuth.isAdmin();
+    var admin = window.HubAuth.can('notices');
     root.innerHTML = headHtml() + scheduleHtml() + noticeHtml(admin) + faqMovedHtml();
   }
 

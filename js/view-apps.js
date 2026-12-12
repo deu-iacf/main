@@ -106,7 +106,7 @@ window.HubViews.apps = (function () {
 
   function render(root) {
     rootEl = root;
-    var admin = window.HubAuth.isAdmin();
+    var admin = window.HubAuth.can('apps');
     var list = appList();
     var cards = [];
     for (var i = 0; i < list.length; i++) cards.push(cardHtml(list[i], admin));

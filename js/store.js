@@ -10,7 +10,7 @@
 window.HubStore = (function () {
   'use strict';
 
-  var COLLECTIONS = ['projects', 'companies', 'restaurants', 'forms', 'notices', 'faqs', 'apps'];
+  var COLLECTIONS = ['projects', 'companies', 'restaurants', 'forms', 'notices', 'faqs', 'apps', 'permissions'];
 
   function cfg() { return window.WEB_HUB_CONFIG || {}; }
   function seeds(coll) {

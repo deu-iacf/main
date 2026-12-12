@@ -117,7 +117,7 @@ window.HubViews.forms = (function () {
 
   function render(root) {
     rootEl = root;
-    var admin = window.HubAuth.isAdmin();
+    var admin = window.HubAuth.can('forms');
     root.innerHTML =
       '<div class="pageHead">' +
       '<div class="pageHeadTop"><h1 class="pageTitle">서식·규정</h1><p class="eyebrow">FORMS &amp; RULES</p></div>' +

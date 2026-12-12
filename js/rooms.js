@@ -199,7 +199,7 @@ window.RoomsApp = (function () {
   /* ---------------- 그리기 : 뼈대 ---------------- */
   function renderShell() {
     var s = state;
-    var adminHidden = window.HubAuth.isAdmin() ? '' : ' hidden';
+    var adminHidden = window.HubAuth.can('rooms') ? '' : ' hidden';
     rootEl.innerHTML = [
       '<div class="roomsApp">',
       '  <button class="backLink" type="button" data-act="go-home">← 워크스페이스로</button>',
@@ -799,6 +799,8 @@ window.RoomsApp = (function () {
       ['drive', '드라이브 연결'],
       ['apps', '앱 관리']
     ];
+    /* 계정별 권한 부여는 관리자만 — 관리자 콘솔의 '권한 관리' 탭 */
+    if (window.HubAuth.isAdmin()) tabs.push(['perms', '권한 관리']);
     var html = [];
     for (var i = 0; i < tabs.length; i++) {
       var on = state.adminTab === tabs[i][0];
@@ -816,6 +818,7 @@ window.RoomsApp = (function () {
     else if (state.adminTab === 'blocks') { box.innerHTML = adminBlocksHtml(); buildBlockTimes(); }
     else if (state.adminTab === 'rooms') box.innerHTML = adminRoomsHtml();
     else if (state.adminTab === 'drive') box.innerHTML = adminDriveHtml();
+    else if (state.adminTab === 'perms') box.innerHTML = adminPermsHtml();
     else box.innerHTML = adminAppsHtml();
     updatePendingBadge();
   }
@@ -1014,13 +1017,146 @@ window.RoomsApp = (function () {
     ].join('\n');
   }
 
+  /* ---------------- 관리자 : 권한 관리 ---------------- */
+  function permRecs() {
+    try { return (window.HubStore && window.HubStore.list) ? (window.HubStore.list('permissions') || []) : []; }
+    catch (e) { return []; }
+  }
+  function permFind(email) {
+    var e = String(email || '').trim().toLowerCase();
+    var l = permRecs();
+    for (var i = 0; i < l.length; i++) if (String(l[i].email || l[i].id || '').toLowerCase() === e) return l[i];
+    return null;
+  }
+  function permSave(rec) {
+    try {
+      rec.updatedAt = C.isoNow();
+      window.HubStore.save('permissions', rec);
+      return true;
+    } catch (e) { return false; }
+  }
+  function permKeyBoxes(email, p) {
+    var A = window.HubAuth, html = [];
+    for (var i = 0; i < A.PERM_KEYS.length; i++) {
+      var k = A.PERM_KEYS[i];
+      html.push('<label class="permChk"><input type="checkbox" data-act="perm-toggle" data-email="' + esc(email) + '" data-key="' + esc(k) + '"' +
+        (p[k] ? ' checked' : '') + '><span>' + esc(A.PERM_LABEL[k] || k) + '</span></label>');
+    }
+    return '<div class="permGrid">' + html.join('') + '</div>';
+  }
+
+  function adminPermsHtml() {
+    var A = window.HubAuth;
+    var admins = ((window.WEB_HUB_CONFIG || {}).ADMIN_EMAILS || []);
+    var recs = permRecs();
+    var html = [];
+
+    html.push('<div class="card adminCard pad">');
+    html.push('  <h3 class="adminH3">@g.deu.ac.kr 계정과 권한</h3>');
+    html.push('  <p class="adminHelp">동의대 계정을 등록하고 영역별 관리 권한을 줍니다. 권한이 없으면 그 화면은 보기만 할 수 있고, 수정·삭제·관리자 콘솔은 열리지 않습니다. 권한을 “관리자”로 올리면 모든 영역을 관리할 수 있습니다.</p>');
+
+    html.push('  <h4 class="permH4">기본 관리자</h4>');
+    for (var i = 0; i < admins.length; i++) {
+      html.push('<div class="permRow locked"><div class="permWho"><b>' + esc(admins[i]) + '</b>' +
+        '<small>설정(config.js)에 등록된 관리자 · 모든 권한</small></div><span class="permTag adm">관리자 고정</span></div>');
+    }
+
+    html.push('  <h4 class="permH4">등록한 계정 <span class="adminCount">' + recs.length + '건</span></h4>');
+    if (!recs.length) {
+      html.push('<p class="empty">아직 등록한 계정이 없습니다. 아래에서 @g.deu.ac.kr 계정을 등록해 권한을 주세요.</p>');
+    }
+    for (var j = 0; j < recs.length; j++) {
+      var r = recs[j];
+      var email = String(r.email || r.id || '');
+      var isAdm = (String(r.role || 'user').toLowerCase() === 'admin');
+      var p = A.permsOf(email);
+      html.push('<div class="permRow">');
+      html.push('  <div class="permHead">');
+      html.push('    <div class="permWho"><b>' + esc(email) + '</b><small>' + esc(r.name || '이름 미등록') +
+        (r.updatedAt ? ' · ' + esc(C.shortLabel(String(r.updatedAt).slice(0, 10))) + ' 변경' : '') + '</small></div>');
+      html.push('    <div class="permTools">');
+      html.push('      <label class="permSel"><span class="srOnly">역할</span><select data-act="perm-role" data-email="' + esc(email) + '">' +
+        '<option value="user"' + (isAdm ? '' : ' selected') + '>교직원</option>' +
+        '<option value="admin"' + (isAdm ? ' selected' : '') + '>관리자</option></select></label>');
+      html.push('      <button class="miniBtn danger" type="button" data-act="perm-del" data-email="' + esc(email) + '">삭제</button>');
+      html.push('    </div>');
+      html.push('  </div>');
+      html.push(isAdm ? '<p class="permNote">관리자 · 모든 영역을 관리할 수 있습니다.</p>' : permKeyBoxes(email, p));
+      html.push('</div>');
+    }
+
+    html.push('  <div class="permAdd">');
+    html.push('    <div class="permAddFlds">');
+    html.push('      <label class="fld"><span>계정</span><input type="email" id="rmPaEmail" placeholder="name@g.deu.ac.kr" autocomplete="off"></label>');
+    html.push('      <label class="fld"><span>이름</span><input type="text" id="rmPaName" placeholder="예: 홍길동" autocomplete="off"></label>');
+    html.push('      <label class="fld"><span>역할</span><select id="rmPaRole"><option value="user">교직원</option><option value="admin">관리자</option></select></label>');
+    html.push('    </div>');
+    html.push('    <button class="btn sm primary" type="button" data-act="perm-add">계정 등록</button>');
+    html.push('    <p class="adminHelp">@g.deu.ac.kr · @deu.ac.kr 계정만 등록됩니다. 교직원으로 등록한 뒤 위 체크박스로 영역별 권한을 주세요.</p>');
+    html.push('  </div>');
+    html.push('</div>');
+    return html.join('\n');
+  }
+
+  function permAdd() {
+    var A = window.HubAuth;
+    var email = String(($('rmPaEmail') || {}).value || '').trim().toLowerCase();
+    var name = String(($('rmPaName') || {}).value || '').trim();
+    var role = String(($('rmPaRole') || {}).value || 'user');
+    if (!email || email.indexOf('@') < 1) { toast('계정(이메일)을 입력해 주세요.'); return; }
+    if (!A.domainAllowed(email)) { toast('@g.deu.ac.kr 또는 @deu.ac.kr 계정만 등록할 수 있습니다.'); return; }
+    if (permFind(email)) { toast('이미 등록된 계정입니다.'); return; }
+    var rec = { id: email, email: email, name: name, role: role, perms: A.permAll(role === 'admin') };
+    if (!permSave(rec)) { toast('권한을 저장하지 못했습니다.'); return; }
+    renderAdmin();
+    toast(name ? name + ' 계정을 등록했습니다.' : email + ' 계정을 등록했습니다.');
+  }
+
+  function permToggle(email, key, on) {
+    var rec = permFind(email);
+    if (!rec) return;
+    if (String(rec.role || 'user').toLowerCase() === 'admin') return;  /* 관리자는 항상 모든 권한 */
+    rec.perms = rec.perms || {};
+    rec.perms[key] = !!on;
+    if (!permSave(rec)) { toast('권한을 저장하지 못했습니다.'); return; }
+    toast((window.HubAuth.PERM_LABEL[key] || key) + (on ? ' 권한을 주었습니다.' : ' 권한을 해제했습니다.'));
+  }
+
+  function permSetRole(email, role) {
+    var rec = permFind(email);
+    if (!rec) return;
+    rec.role = (role === 'admin') ? 'admin' : 'user';
+    rec.perms = window.HubAuth.permAll(rec.role === 'admin');
+    if (!permSave(rec)) { toast('역할을 저장하지 못했습니다.'); return; }
+    renderAdmin();
+    toast(rec.role === 'admin' ? '관리자로 바꿨습니다.' : '교직원으로 바꿨습니다.');
+  }
+
+  function permDelete(email) {
+    var rec = permFind(email);
+    if (!rec) return;
+    showModal({
+      title: '이 계정의 권한을 지울까요?',
+      bodyHtml: '<p class="modalLead"><b>' + esc(email) + '</b> 계정의 권한 기록을 지웁니다.</p><p class="modalNote">지우면 이 계정은 조회만 할 수 있습니다. @g.deu.ac.kr 계정 자체가 지워지는 것은 아닙니다.</p>',
+      actions: [
+        { label: '닫기', value: 'no' },
+        { label: '삭제', value: 'yes', kind: 'danger', primary: true }
+      ]
+    }).then(function (r) {
+      if (r.value !== 'yes') return;
+      try { window.HubStore.remove('permissions', rec.id || email); } catch (e) {}
+      renderAdmin();
+      toast('권한 기록을 삭제했습니다.');
+    });
+  }
+
   function renderRole() {
     var n = $('rmRole');
     if (!n) return;
     var s = window.HubAuth.current();
     if (!s) { n.textContent = ''; n.hidden = true; return; }
     n.hidden = false;
-    n.textContent = (s.role === 'admin' ? '👑 관리자' : '👤 교직원') + ' · ' + s.name;
+    n.textContent = (window.HubAuth.isAdmin() ? '👑 관리자' : '👤 교직원') + ' · ' + s.name;
   }
 
   function renderAll() {
@@ -1030,7 +1166,7 @@ window.RoomsApp = (function () {
     renderBoard();
     renderForm();
     renderMy();
-    if (window.HubAuth.isAdmin() && state.pane === 'admin') renderAdmin();
+    if (window.HubAuth.can('rooms') && state.pane === 'admin') renderAdmin();
     updatePendingBadge();
   }
 
@@ -1260,9 +1396,11 @@ window.RoomsApp = (function () {
       if (window.__HUB && typeof window.__HUB.route === 'function') window.__HUB.route('home', true);
       else { try { location.href = '../../index.html'; } catch (e) {} }
     } else if (act === 'gate-admin') {
-      if (window.HubAuth.demo('admin').ok) remount();
+      if (window.HubAuth.isAdmin()) { remount(); return; }
+      toast('관리자 계정으로 로그인해 주세요.');
     } else if (act === 'gate-user') {
-      if (window.HubAuth.demo('user').ok) remount();
+      if (window.HubAuth.isSignedIn()) { remount(); return; }
+      toast('@g.deu.ac.kr 계정으로 로그인해 주세요.');
     } else if (act === 'room-tab') {
       state.view = hit.getAttribute('data-room');
       if (state.view !== 'all') state.draft.roomId = state.view;
@@ -1317,6 +1455,10 @@ window.RoomsApp = (function () {
       driveSave();
     } else if (act === 'drive-clear') {
       driveClear();
+    } else if (act === 'perm-add') {
+      permAdd();
+    } else if (act === 'perm-del') {
+      permDelete(hit.getAttribute('data-email'));
     }
   }
 
@@ -1325,6 +1467,14 @@ window.RoomsApp = (function () {
     if (!t) return;
     if (t.getAttribute && t.getAttribute('data-act') === 'app-toggle') {
       toggleApp(t.getAttribute('data-app'), t.checked);
+      return;
+    }
+    if (t.getAttribute && t.getAttribute('data-act') === 'perm-toggle') {
+      permToggle(t.getAttribute('data-email'), t.getAttribute('data-key'), t.checked);
+      return;
+    }
+    if (t.getAttribute && t.getAttribute('data-act') === 'perm-role') {
+      permSetRole(t.getAttribute('data-email'), t.value);
       return;
     }
     if (!t.id) return;
@@ -1481,11 +1631,7 @@ window.RoomsApp = (function () {
       '  <h2 class="secTitle">회의실 예약</h2>',
       '  <p class="gateLead">동의대학교 산학협력단 구성원만 이용할 수 있습니다.<br><b>@g.deu.ac.kr</b> 계정으로 로그인해 주세요.</p>',
       '  <div class="gateGoogle" id="rmGateGoogle"></div>',
-      '  <p class="gateNote" id="rmGateNote">' + (clientId ? '' : '구글 로그인은 GOOGLE_CLIENT_ID 설정 후 사용할 수 있습니다. 아래 체험용 전환으로 화면을 확인할 수 있습니다.') + '</p>',
-      '  <div class="demoGrid">',
-      '    <button type="button" class="demoBtn" data-act="gate-admin"><span>👑</span><b>관리자</b><small>원진희 팀장</small></button>',
-      '    <button type="button" class="demoBtn" data-act="gate-user"><span>👤</span><b>일반 교직원</b><small>@g.deu.ac.kr</small></button>',
-      '  </div>',
+      '  <p class="gateNote" id="rmGateNote">' + (clientId ? '' : '구글 로그인은 GOOGLE_CLIENT_ID 설정 후 사용할 수 있습니다.') + '</p>',
       '  <p class="gateMsg" id="rmGateMsg"></p>',
       back,
       '</div>'
@@ -1494,7 +1640,7 @@ window.RoomsApp = (function () {
     if (clientId) {
       window.HubAuth.renderGoogleButton($('rmGateGoogle'), {
         onProfile: function (p, token) { var r = window.HubAuth.signIn(p, 'google', token); if (r.ok) remount(); else gateMsg(r.message); },
-        onFail: function () { gateMsg('구글 로그인을 불러오지 못했습니다. 체험용 전환을 이용해 주세요.'); }
+        onFail: function () { gateMsg('구글 로그인을 불러오지 못했습니다.'); }
       });
     }
   }
@@ -1514,7 +1660,7 @@ window.RoomsApp = (function () {
     bind();
     if (lastOpts.mode === 'admin') state.pane = 'admin';
     else if (lastOpts.mode === 'rooms') state.pane = 'rooms';
-    if (!window.HubAuth.isAdmin()) state.pane = 'rooms';
+    if (!window.HubAuth.can('rooms')) state.pane = 'rooms';
 
     renderShell();
     refreshLocal();

@@ -49,6 +49,66 @@ window.HubAuth = (function () {
     return false;
   }
 
+  /* ---------- 계정별 권한 (관리자 콘솔 > 권한 관리) ----------
+     · 기본 관리자(config.ADMIN_EMAILS)는 언제나 모든 권한을 가집니다.
+     · 그 밖의 @g.deu.ac.kr 계정은 관리자 콘솔에서 등록한 권한만 가집니다.
+     · 권한 기록은 HubStore 'permissions' 자료에 저장됩니다(구글 시트 연결 시 함께).
+       레코드 모양 : { id: 이메일, email, name, role: 'admin'|'user', perms: { rooms, projects, forms, planning, family, apps, notices } } */
+  var PERM_KEYS = ['rooms', 'projects', 'forms', 'planning', 'family', 'apps', 'notices'];
+  var PERM_LABEL = {
+    rooms: '회의실 승인·호실 설정',
+    projects: '공고·FAQ 관리',
+    forms: '서식·규정 관리',
+    planning: '기획·성과 관리',
+    family: '가족회사 관리',
+    apps: '앱 관리',
+    notices: '공지·일정 관리'
+  };
+
+  function permAll(on) {
+    var o = {};
+    for (var i = 0; i < PERM_KEYS.length; i++) o[PERM_KEYS[i]] = !!on;
+    return o;
+  }
+  function permRecords() {
+    try {
+      var st = window.HubStore;
+      if (!st || typeof st.list !== 'function') return [];
+      var l = st.list('permissions');
+      return Array.isArray(l) ? l : [];
+    } catch (e) { return []; }
+  }
+  function permRecord(email) {
+    var e = lower(email);
+    if (!e) return null;
+    var l = permRecords();
+    for (var i = 0; i < l.length; i++) {
+      if (lower(l[i].email || l[i].id) === e) return l[i];
+    }
+    return null;
+  }
+  function roleOf(email) {
+    var e = lower(email);
+    if (!e) return '';
+    if (adminEmail(e)) return 'admin';
+    var r = permRecord(e);
+    return (r && lower(r.role) === 'admin') ? 'admin' : 'user';
+  }
+  function permsOf(email) {
+    var e = lower(email);
+    if (!e) return permAll(false);
+    if (roleOf(e) === 'admin') return permAll(true);
+    var r = permRecord(e);
+    var out = permAll(false);
+    if (r && r.perms) {
+      for (var k in r.perms) {
+        if (!Object.prototype.hasOwnProperty.call(r.perms, k)) continue;
+        if (PERM_KEYS.indexOf(k) >= 0) out[k] = !!r.perms[k];
+      }
+    }
+    return out;
+  }
+
   /* 어떤 계정으로 로그인할 수 있는지 결정한다.
      → { ok:true, role:'admin'|'user' } 또는 { ok:false, code:'domain'|'invalid', message } */
   function evaluate(email) {
@@ -70,7 +130,7 @@ window.HubAuth = (function () {
       email: ev.email,
       name: trim(p.name) || ev.email.split('@')[0],
       picture: trim(p.picture),
-      role: ev.role,
+      role: roleOf(ev.email),
       via: via || 'google',
       at: new Date().toISOString()
     };
@@ -106,7 +166,22 @@ window.HubAuth = (function () {
 
   function current() { return session; }
   function isSignedIn() { return !!session; }
-  function isAdmin() { return !session || session.role === 'admin'; }
+  /* 로그인하지 않은 상태에서는 관리자 기능을 열지 않는다.
+     로그인한 계정도 ADMIN_EMAILS 이거나 관리자 콘솔에서 역할을 '관리자' 로 받은 경우만 관리자다. */
+  function isAdmin() { return !!session && roleOf(session.email) === 'admin'; }
+  /* 관리 영역별 권한 — 로그인하지 않으면 모두 false (조회만 가능) */
+  function can(key) {
+    if (!session) return false;
+    var p = permsOf(session.email);
+    return !!p[key];
+  }
+  function perms() { return permsOf(session ? session.email : ''); }
+  /* 관리자가 권한을 바꿨을 때 이번 방문의 세션 역할을 다시 읽는다 */
+  function refreshSession() {
+    if (!session) return;
+    var r = roleOf(session.email);
+    if (r !== session.role) { session.role = r; notify(); }
+  }
   function canUseCloud() { return !!(session && session.via === 'google' && idToken); }
 
   function signIn(profile, via, token) {
@@ -317,6 +392,16 @@ window.HubAuth = (function () {
     current: current,
     isSignedIn: isSignedIn,
     isAdmin: isAdmin,
+    can: can,
+    perms: perms,
+    permsOf: permsOf,
+    permRecord: permRecord,
+    permRecords: permRecords,
+    roleOf: roleOf,
+    permAll: permAll,
+    PERM_KEYS: PERM_KEYS,
+    PERM_LABEL: PERM_LABEL,
+    refreshSession: refreshSession,
     canUseCloud: canUseCloud,
     evaluate: evaluate,
     domainOf: domainOf,

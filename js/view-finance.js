@@ -23,7 +23,7 @@ window.HubViews.finance = (function () {
   var state = { filter: '전체', q: '' };
   var pulled = false;
 
-  function admin() { return window.HubAuth.isAdmin(); }
+  function admin() { return window.HubAuth.can('planning'); }
   function doc() {
     var d = D.open(KEY);
     if (!d || !Array.isArray(d.accounts)) {
