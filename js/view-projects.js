@@ -54,6 +54,14 @@ window.HubViews.projects = (function () {
     });
   }
 
+  /* 유형·기관 드롭다운 옵션 (건수를 함께 보여 준다) */
+  function selectOpts(opts, active) {
+    return opts.map(function (o) {
+      return '<option value="' + U.esc(o.k) + '"' + (o.k === active ? ' selected' : '') + '>' +
+        U.esc(o.label) + ' (' + o.n + ')</option>';
+    }).join('');
+  }
+
   function chipsHtml(items, active, attr) {
     return items.map(function (c) {
       return '<button type="button" class="fChip mini' + (c.key === active ? ' on' : '') + '" data-' +
@@ -81,6 +89,9 @@ window.HubViews.projects = (function () {
       '<span class="projBarIcon" aria-hidden="true">📡</span>' +
       '<div><b>마지막 갱신 ' + U.esc(i.label || i.updated || '—') + '</b>' +
       '<i>' + U.esc(i.updated || '') + ' 수집 · ' + U.esc(i.source || '') + '</i></div>' +
+      '<button class="guideBtn" type="button" data-guide="1" aria-haspopup="dialog" ' +
+      'title="공모 목록을 어떻게 모으고 어디에 저장하며, 직접 등록은 어떻게 하는지">' +
+      '<span aria-hidden="true">📖</span> 수집·저장·등록 안내</button>' +
       '</div>' +
       '<div class="projStats">' +
       '<span><b>' + all.length + '</b>건 전체</span>' +
@@ -97,32 +108,165 @@ window.HubViews.projects = (function () {
     var all = S.list('projects');
     var filterOn = hasFilter();
 
-    var catChips = [{ key: 'all', label: '유형 전체', count: all.length }];
+    var catOpts = [{ k: 'all', label: '유형 전체', n: all.length }];
     CATS.forEach(function (cat) {
       var n = all.filter(function (p) { return p.cat === cat; }).length;
-      if (n) catChips.push({ key: cat, label: cat, count: n });
+      if (n || state.cat === cat) catOpts.push({ k: cat, label: cat, n: n });
     });
-    var typeChips = [{ key: 'all', label: '기관 전체', count: all.length }];
+    var typeOpts = [{ k: 'all', label: '기관 전체', n: all.length }];
     TYPES.forEach(function (type) {
       var n = all.filter(function (p) { return p.type === type; }).length;
-      if (n) typeChips.push({ key: type, label: type, count: n });
+      if (n || state.type === type) typeOpts.push({ k: type, label: type, n: n });
     });
 
     var body = state.view === 'table' ? tableHtml(list, admin) : cardHtml(list, admin);
 
-    var filterHtml = U.filterBar(catChips, state.cat, state.q, '공고명·기관·규모 검색',
-      '<div class="subFilters typeRow">' + chipsHtml(typeChips, state.type, 'type') +
+    var toolbar =
+      '<div class="projToolbar">' +
+      '<div class="ptRow ptTop">' +
+      '<label class="searchBox ptSearch"><span aria-hidden="true">🔎</span>' +
+      '<input type="search" data-search="1" value="' + U.esc(state.q) + '" placeholder="공고명·기관·규모 검색" aria-label="공고 검색"></label>' +
+      '<label class="ptSel"><span class="ptSelTag">유형</span>' +
+      '<select data-pcat="1" aria-label="유형 선택">' + selectOpts(catOpts, state.cat) + '</select></label>' +
+      '<label class="ptSel"><span class="ptSelTag">기관</span>' +
+      '<select data-ptype="1" aria-label="기관 선택">' + selectOpts(typeOpts, state.type) + '</select></label>' +
+      '<button type="button" class="fChip mini ptToggle' + (state.soon ? ' on' : '') + '" data-soon="1" aria-pressed="' + (state.soon ? 'true' : 'false') + '">⏰ 마감 14일 이내</button>' +
+      (filterOn ? '<button type="button" class="fChip mini reset" data-preset="1">🔄 전체 보기</button>' : '') +
+      '</div>' +
+      '<div class="ptRow ptBottom">' +
+      '<span class="ptCount"><b>' + list.length + '</b>건 표시<i>전체 ' + all.length + '건</i></span>' +
       '<span class="spacer"></span>' +
       '<span class="viewToggle" role="group" aria-label="보기 방식">' +
       '<button type="button" class="fChip mini' + (state.view === 'card' ? ' on' : '') + '" data-pview="card" aria-pressed="' + (state.view === 'card') + '">🗂 카드 보기</button>' +
       '<button type="button" class="fChip mini' + (state.view === 'table' ? ' on' : '') + '" data-pview="table" aria-pressed="' + (state.view === 'table') + '">📋 전체 목록보기</button>' +
       '</span>' +
-      '<button type="button" class="fChip mini' + (state.soon ? ' on' : '') + '" data-soon="1">⏰ 마감 14일 이내</button>' +
-      (filterOn ? '<button type="button" class="fChip mini reset" data-preset="1">🔄 전체 보기</button>' : '') +
-      (admin ? '<button class="btn sm primary" type="button" data-add="project">+ 공고 등록</button>' : '') +
-      '</div>');
+      (admin ? '<button class="btn sm primary ptAdd" type="button" data-add="project">+ 공고 등록</button>' : '') +
+      '</div>' +
+      '</div>';
 
-    return projectBar(all) + filterHtml + body;
+    return projectBar(all) + toolbar + body;
+  }
+
+  /* =========================================================
+     수집·저장·등록 안내 팝업
+     ---------------------------------------------------------
+     · ① 아침 스캔 자동 수집 기준 ② 저장 위치(GitHub / 구글 시트)
+     · ③ 화면에서 직접 등록·수정하는 절차
+     ========================================================= */
+  var GUIDE_SOURCES = [
+    '교육부', '과학기술정보통신부', '한국연구재단(NRF)', 'IRIS', '기업마당',
+    '고용노동부', 'KOTRA', '부산테크노파크(부산TP)', '부산시', '대학·산단 공고'
+  ];
+
+  function guideHtml() {
+    var chips = GUIDE_SOURCES.map(function (s) {
+      return '<span>' + U.esc(s) + '</span>';
+    }).join('');
+
+    return '<button class="xBtn" type="button" data-guide-close aria-label="닫기">✕</button>' +
+      '<div class="gHead">' +
+      '<span class="gIcon" aria-hidden="true">📖</span>' +
+      '<div class="gHeadTxt">' +
+      '<h2 id="projGuideTitle">공모 목록 수집 · 저장 · 등록 안내</h2>' +
+      '<p>이 목록이 어떻게 채워지고, 어디에 저장되고, 직접 등록은 어떻게 하는지 한 번에 봅니다.</p>' +
+      '</div></div>' +
+
+      '<div class="gBody">' +
+
+      /* ① 자동 수집 */
+      '<section class="gSec">' +
+      '<div class="gSecHead"><span class="gNo" aria-hidden="true">1</span><div>' +
+      '<h3>연구과제 목록을 가져오는 방법 — 자동 수집 기준</h3>' +
+      '<p>매일 오전 <b>06:50</b> 정기 스캔에서 아래 기관의 접수 중·신규 공고를 모읍니다.</p>' +
+      '</div></div>' +
+      '<div class="gChips">' + chips + '</div>' +
+      '<ul class="gRules">' +
+      '<li><b>마감 정리</b><span>마감일이 지난 공고는 다음 스캔에서 자동으로 목록에서 빠집니다.</span></li>' +
+      '<li><b>중복 제외</b><span>기존 목록과 제목·원문 주소가 겹치는 공고는 빼고, 신규 R&amp;D·지원사업만 반영합니다.</span></li>' +
+      '<li><b>D-day 자동 계산</b><span>D-day는 접속한 당일 날짜로 계산합니다. 원문에서 확인되지 않은 신청기간·지원규모는 임의로 추정하지 않고 <em>확인 필요</em>로 표시합니다.</span></li>' +
+      '</ul></section>' +
+
+      /* ② 저장 구조 */
+      '<section class="gSec">' +
+      '<div class="gSecHead"><span class="gNo" aria-hidden="true">2</span><div>' +
+      '<h3>공모 리스트가 저장되는 곳</h3>' +
+      '<p>누가 등록했느냐에 따라 저장 위치가 나뉩니다.</p>' +
+      '</div></div>' +
+      '<div class="gStore">' +
+      '<article class="gStoreCard">' +
+      '<span class="gBadge">자동 수집 기본 목록</span>' +
+      '<span class="gStoreWhere">GitHub · <code>js/config.js</code></span>' +
+      '<h4>deu-iacf/main 저장소</h4>' +
+      '<p>아침 스캔에서 확인한 공고가 <code>SEED.projects</code>에 담겨 배포됩니다. <b>별도 로그인 없이도</b> 모든 접속자가 화면을 열면 바로 최신 목록을 봅니다.</p>' +
+      '<p class="gStoreFoot">갱신: 06:50 스캔 → GitHub 푸시 → 캐시 버전 갱신 → 화면 반영</p>' +
+      '</article>' +
+      '<article class="gStoreCard">' +
+      '<span class="gBadge alt">화면에서 등록·수정한 공고</span>' +
+      '<span class="gStoreWhere">Google Sheets · <code>동의산단 AI 워크스페이스 DB</code></span>' +
+      '<h4>학교 계정의 구글 스프레드시트</h4>' +
+      '<p>관리자(<b>jhwon@g.deu.ac.kr</b>)가 로그인 후 화면에서 등록·수정·삭제한 공고는 시트에 <b>실시간 저장</b>되어 여러 사용자가 함께 봅니다.</p>' +
+      '<p class="gStoreFoot">등록·수정·삭제는 관리자만 할 수 있습니다.</p>' +
+      '</article>' +
+      '</div>' +
+      '<p class="gNote"><b>참고</b> — 드라이브(구글 시트) 연결이 없거나 <b>체험 모드</b>로 볼 때는 지금 쓰는 브라우저의 <code>localStorage</code>에 임시로 저장됩니다. 그 브라우저 밖에서는 보이지 않고, 직접 등록한 공고는 이후 자동 갱신에서도 지워지지 않습니다.</p>' +
+      '</section>' +
+
+      /* ③ 직접 등록 */
+      '<section class="gSec">' +
+      '<div class="gSecHead"><span class="gNo" aria-hidden="true">3</span><div>' +
+      '<h3>공고를 직접 등록·수정하는 방법</h3>' +
+      '<p>관리자 계정으로 로그인하면 등록·수정 버튼이 나타납니다.</p>' +
+      '</div></div>' +
+      '<ol class="gSteps">' +
+      '<li><span class="gStepNo" aria-hidden="true">1</span><div>' +
+      '<b>로그인</b>' +
+      '<p>오른쪽 위 <span class="gKey">로그인</span>에서 학교 계정(<b>@g.deu.ac.kr</b> 관리자 계정)으로 들어갑니다. 시연할 때는 로그인 창의 <b>체험용 전환 → 👑 관리자</b>를 쓰면 됩니다.</p>' +
+      '</div></li>' +
+      '<li><span class="gStepNo" aria-hidden="true">2</span><div>' +
+      '<b>공고 등록</b>' +
+      '<p>목록 필터 줄 오른쪽 <span class="gKey">+ 공고 등록</span>을 눌러 <b>공고명 · 구분(과제·사업·채용·입찰) · 기관 유형(정부·지자체·교내·민간) · 소관기관 · 마감일 · 지원규모 · 원문 링크 · 메모</b>를 입력해 저장합니다.</p>' +
+      '</div></li>' +
+      '<li><span class="gStepNo" aria-hidden="true">3</span><div>' +
+      '<b>수정 · 삭제</b>' +
+      '<p>내용을 고치거나 공고를 내릴 때는 각 항목의 <span class="gKey">수정</span> · <span class="gKey danger">삭제</span> 버튼을 씁니다. 카드 보기와 전체 목록보기 어디서든 같은 버튼이 있습니다.</p>' +
+      '</div></li>' +
+      '</ol></section>' +
+
+      '</div>' +
+      '<div class="gFoot"><span>문의 · 산학협력단 산학기획팀 051-890-2401</span>' +
+      '<button class="btn sm primary" type="button" data-guide-close>확인</button></div>';
+  }
+
+  function closeGuide() {
+    var m = document.getElementById('projGuide');
+    if (!m) return;
+    m.classList.remove('on');
+    m.setAttribute('aria-hidden', 'true');
+  }
+
+  function openGuide() {
+    var m = document.getElementById('projGuide');
+    if (!m) {
+      m = document.createElement('div');
+      m.className = 'modal gmodal';
+      m.id = 'projGuide';
+      m.setAttribute('role', 'dialog');
+      m.setAttribute('aria-modal', 'true');
+      m.setAttribute('aria-labelledby', 'projGuideTitle');
+      m.setAttribute('aria-hidden', 'true');
+      m.innerHTML = '<div class="sheet gsheet">' + guideHtml() + '</div>';
+      document.body.appendChild(m);
+      m.addEventListener('click', function (e) {
+        if (e.target === m || (e.target.closest && e.target.closest('[data-guide-close]'))) closeGuide();
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && m.classList.contains('on')) closeGuide();
+      });
+    }
+    m.classList.add('on');
+    m.setAttribute('aria-hidden', 'false');
+    var x = m.querySelector('.xBtn');
+    if (x) x.focus();
   }
 
   /* 필터·검색어가 하나라도 걸려 있는지 */
@@ -1016,6 +1160,7 @@ window.HubViews.projects = (function () {
     root.addEventListener('click', function (e) {
       var t = e.target.closest ? e.target : null;
       if (!t) return;
+      if (t.closest('[data-guide]')) { openGuide(); return; }
       var tab = t.closest('[data-tab]');
       if (tab) { state.tab = tab.getAttribute('data-tab'); render(root); return; }
       var f = t.closest('[data-filter]');
@@ -1059,6 +1204,16 @@ window.HubViews.projects = (function () {
     root.addEventListener('change', function (e) {
       var el = e.target;
       if (!el || !el.getAttribute) return;
+      if (el.getAttribute('data-pcat')) {
+        state.cat = el.value || 'all';
+        render(root);
+        return;
+      }
+      if (el.getAttribute('data-ptype')) {
+        state.type = el.value || 'all';
+        render(root);
+        return;
+      }
       if (state.tab === 'calc' && (el.id === 'calcRule' || el.id === 'calcBasis')) {
         readCalc(root);
       }
