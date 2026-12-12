@@ -1223,7 +1223,7 @@ window.HubViews.projects = (function () {
      ========================================================= */
   var AW_KINDS = ['정부R&D', '지자체', '민간·산학', '기타'];
   var AW_STATUS = ['진행중', '협약대기', '완료'];
-  var AW_CSV_HEAD = ['연도', '구분', '사업명(과제명)', '지원기관', '연구책임자', '사업시작일', '사업종료일', '연구비(백만원)', '간접비(백만원)', '진행상태', '원문 링크', '비고'];
+  var AW_CSV_HEAD = ['연도', '구분', '사업명(과제명)', '지원기관', '연구책임자', '사업기간', '사업시작일', '사업종료일', '연구비(백만원)', '간접비(백만원)', '진행상태', '원문 링크', '비고'];
   var AW_COLS = {
     year: ['연도', '회계연도', 'year'],
     kind: ['구분', '사업구분', 'kind'],
@@ -1289,6 +1289,11 @@ window.HubViews.projects = (function () {
     if (s) return s + ' ~';
     if (e) return '~ ' + e;
     return awText(a.period) || '—';
+  }
+  /* CSV로 내보낼 때는 빈 기간을 '—' 대신 빈 칸으로 둔다 */
+  function awPeriodText(a) {
+    var t = awPeriod(a);
+    return t === '—' ? '' : t;
   }
   function awComma(n) {
     if (n == null || !isFinite(n)) return '—';
@@ -1397,9 +1402,9 @@ window.HubViews.projects = (function () {
       card('2026 본예산 · 연구수익', awFmt1(f.rev26), '억원',
         '간접비 수익 <b>' + awFmt1(f.ind26) + '억원</b>', '2026회계연도 본예산 (실적 아님)') +
       card('등록된 수주 과제', String(sum.n), '건',
-        '총사업비 <b>' + (eok == null ? '—' : awEok(sum.amount)) + '억원</b> · 간접비 <b>' + (sum.indirect == null ? '—' : awEok(sum.indirect)) + '억원</b>',
+        '총사업비 <b>' + (eok == null ? '—' : awEok(sum.amount) + '억원') + '</b> · 간접비 <b>' + (sum.indirect == null ? '—' : awEok(sum.indirect) + '억원') + '</b>',
         '아래 목록에 등록된 자료만 집계') +
-      card('등록 합계 ÷ 2025 결산 연구수익', share == null ? '—' : awFmt1(share), '%',
+      card('등록 합계 ÷ 2025 결산 연구수익', share == null ? '—' : awFmt1(share), share == null ? '' : '%',
         '등록 총사업비 기준 비중', '등록 자료가 일부일 수 있습니다') +
       '</div>' +
       '<p class="projBarNote">요약 카드의 2025 결산(' + awFmt1(f.rev25) + '억)·2026 본예산(' + awFmt1(f.rev26) + '억) 수치는 <b>실태조사·결산 공시값</b>이고, 등록 합계는 <b>아래 목록에 등록된 과제만</b> 더한 값입니다. 등록된 과제가 없으면 합계는 0건입니다.</p>' +
@@ -1545,8 +1550,8 @@ window.HubViews.projects = (function () {
     rec.title = awText(v.title);
     rec.agency = awText(v.agency);
     rec.pi = awText(v.pi);
-    rec.start = awDate(v.start) || awText(v.start);
-    rec.end = awDate(v.end) || awText(v.end);
+    rec.start = awDate(v.start);
+    rec.end = awDate(v.end);
     rec.amount = awMoney(v.amount);
     rec.indirect = awMoney(v.indirect);
     rec.status = awText(v.status) || '진행중';
@@ -1615,7 +1620,7 @@ window.HubViews.projects = (function () {
     list.forEach(function (a) {
       rows.push([
         a.year || '', awKindOf(a.kind), a.title || '', a.agency || '', a.pi || '',
-        awDot(a.start), awDot(a.end), awMoney(a.amount), awMoney(a.indirect),
+        awPeriodText(a), awDot(a.start), awDot(a.end), awMoney(a.amount), awMoney(a.indirect),
         a.status || '', a.link || '', a.note || ''
       ]);
     });
@@ -1754,7 +1759,7 @@ window.HubViews.projects = (function () {
         var go = sheet.querySelector('[data-awimpgo]');
         var plan = null;
         var say = function (text, ok) {
-          msg.className = 'fErr' + (ok ? ' awImpOk' : ' on');
+          msg.className = 'fErr on' + (ok ? ' awImpOk' : '');
           msg.textContent = text;
         };
         if (fileEl) fileEl.addEventListener('change', function () {
