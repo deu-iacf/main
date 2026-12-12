@@ -46,7 +46,7 @@ window.HubViews.apps = (function () {
       { key: 'icon', label: '아이콘(이모지)', placeholder: '예: 🧮', hint: '이모지 하나를 붙여 넣으세요.' },
       { key: 'desc', label: '설명', type: 'textarea', rows: 2, required: true },
       { key: 'url', label: '주소(URL)', placeholder: './apps/새앱/index.html 또는 https://', hint: '워크스페이스 화면과 연결하려면 아래 화면 키를 대신 채우세요.' },
-      { key: 'view', label: '워크스페이스 화면 키', type: 'select', options: ['', 'home', 'projects', 'family', 'rooms', 'meals', 'lunch', 'forms', 'notices'] },
+      { key: 'view', label: '워크스페이스 화면 키', type: 'select', options: ['', 'home', 'projects', 'planning', 'family', 'rooms', 'meals', 'lunch', 'forms'] },
       { key: 'tags', label: '태그', placeholder: '쉼표로 구분: 계산, 자동화' }
     ];
   }

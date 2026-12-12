@@ -1,5 +1,11 @@
 /* =========================================================
-   공지·일정 — 산단 공지 · D-Day 일정 · FAQ
+   공지·일정 — 산단 공지 · D-Day 일정
+   ---------------------------------------------------------
+   ※ 2026-12-12 사용자 요청으로 상단 메뉴에서 숨겼습니다 (index.html·hub.js 에서
+     화면을 빼고, #/notices 주소는 연구과제 도우미의 자주 묻는 페이지 탭으로 보냅니다).
+     이 파일은 화면을 되살릴 때를 위해 남겨 둔 소스입니다.
+   ※ 자주 묻는 질문(목록·태그 필터·관리자 등록/수정/삭제)은
+     js/view-projects.js 의 5번째 서브탭으로 옮겼습니다.
    ========================================================= */
 window.HubViews = window.HubViews || {};
 
@@ -119,24 +125,9 @@ window.HubViews.notices = (function () {
       '</div><div class="noticeList">' + rows.join('') + '</div></section>';
   }
 
-  function faqHtml(admin) {
-    var list = S.list('faqs');
-    var rows = [];
-    for (var i = 0; i < list.length; i++) {
-      var f = list[i];
-      rows.push('<details class="faqItem">' +
-        '<summary><span class="q">Q</span><span>' + U.esc(f.q) + '</span>' +
-        (f.tag ? '<span class="faqTag">' + U.esc(f.tag) + '</span>' : '') + '</summary>' +
-        '<div class="faqBody"><p>' + U.esc(f.a) + '</p>' +
-        (admin ? '<div class="rowBtns"><button class="miniBtn" type="button" data-fedit="' + U.esc(f.id) + '">수정</button>' +
-          '<button class="miniBtn danger" type="button" data-fdel="' + U.esc(f.id) + '">삭제</button></div>' : '') +
-        '</div></details>');
-    }
-    if (!rows.length) rows.push(U.empty('❓', '등록된 FAQ가 없습니다', ''));
-    return '<section class="homeSection"><div class="secHead"><h2>자주 묻는 질문</h2><p>워크스페이스 사용법과 산단 실무 안내</p>' +
-      '<span class="spacer"></span>' +
-      (admin ? '<button class="btn sm primary" type="button" data-add="faq">+ FAQ 등록</button>' : '') +
-      '</div><div class="faqList">' + rows.join('') + '</div></section>';
+  function faqMovedHtml() {
+    return U.banner('note', '자주 묻는 질문은 <b>연구과제 도우미</b>의 [자주 묻는 질문] 탭으로 옮겼습니다. ' +
+      '<button class="miniBtn" type="button" data-ptab="faq">자주 묻는 질문 열기</button>');
   }
 
   function noticeFields() {
@@ -187,39 +178,6 @@ window.HubViews.notices = (function () {
       rerender();
     });
   }
-  function faqForm(title, sub, v) {
-    return U.form(title, sub, [
-      { key: 'q', label: '질문', required: true },
-      { key: 'a', label: '답변', type: 'textarea', rows: 4, required: true },
-      { key: 'tag', label: '분류', placeholder: '예: 회의실, 서식' }
-    ], v || {}, '저장');
-  }
-  function addFaq() {
-    faqForm('FAQ 등록', '').then(function (v) {
-      if (!v) return;
-      S.save('faqs', v);
-      U.toast('FAQ를 등록했습니다.');
-      rerender();
-    });
-  }
-  function editFaq(id) {
-    var f = S.get('faqs', id);
-    if (!f) return;
-    faqForm('FAQ 수정', '', f).then(function (v) {
-      if (!v) return;
-      v.id = id;
-      S.save('faqs', v);
-      U.toast('수정했습니다.');
-      rerender();
-    });
-  }
-  function delFaq(id) {
-    U.confirm('FAQ 삭제', '이 질문을 지웁니다.', '삭제').then(function (ok) {
-      if (!ok) return;
-      S.remove('faqs', id);
-      rerender();
-    });
-  }
 
   var rootEl = null;
   function rerender() { if (rootEl) paint(rootEl); }
@@ -227,7 +185,7 @@ window.HubViews.notices = (function () {
   function paint(root) {
     rootEl = root;
     var admin = window.HubAuth.isAdmin();
-    root.innerHTML = headHtml() + scheduleHtml() + noticeHtml(admin) + faqHtml(admin);
+    root.innerHTML = headHtml() + scheduleHtml() + noticeHtml(admin) + faqMovedHtml();
   }
 
   /* 같은 조건(state.q 그대로)으로 자료를 다시 읽어 목록을 다시 그립니다.
@@ -242,7 +200,6 @@ window.HubViews.notices = (function () {
     var jobs = [];
     if (cloudOn()) {
       jobs.push(S.pullCloud('notices'));
-      jobs.push(S.pullCloud('faqs'));
     }
     Promise.all(jobs).then(function (res) {
       var ok = false, failed = false;
@@ -291,15 +248,10 @@ window.HubViews.notices = (function () {
       if (!t || !t.closest) return;
       if (t.closest('[data-refresh]')) { refresh(root); return; }
       if (t.closest('[data-add="notice"]')) { addNotice(); return; }
-      if (t.closest('[data-add="faq"]')) { addFaq(); return; }
       var ed = t.closest('[data-edit]');
       if (ed) { editNotice(ed.getAttribute('data-edit')); return; }
       var dl = t.closest('[data-del]');
       if (dl) { delNotice(dl.getAttribute('data-del')); return; }
-      var fe = t.closest('[data-fedit]');
-      if (fe) { editFaq(fe.getAttribute('data-fedit')); return; }
-      var fd = t.closest('[data-fdel]');
-      if (fd) { delFaq(fd.getAttribute('data-fdel')); return; }
     });
     root.addEventListener('input', function (e) {
       var el = e.target;

@@ -1,10 +1,11 @@
 /* =========================================================
-   연구과제 도우미 — 공모 목록 · 집행·정산 기준 · 협약·변경·정산 · 간이 계산기
+   연구과제 도우미 — 공모 목록 · 집행·정산 기준 · 협약·변경·정산 · 간이 계산기 · 자주 묻는 질문
    ---------------------------------------------------------
    · 공모 목록 : config.js SEED.projects (아침 스캔에서 확인된 실제 공고)
    · 간이 계산기 : 간접비(「연구비관리규정」 별표1) + 인건비 + 참여율·단가 기준표
    · 집행·정산 기준 : 「연구비관리세부지침」 별표1~5 + 「연구비관리규정」 비목별 기준
    · 협약·변경·정산 : 규정 제7~26조 단계별 서류·결재선·기한
+   · 자주 묻는 질문 : 2026-12-12 공지·일정 화면에서 옮겨 온 FAQ (태그 필터 · 아코디언 · 관리자 등록/수정/삭제)
    ========================================================= */
 window.HubViews = window.HubViews || {};
 
@@ -18,7 +19,8 @@ window.HubViews.projects = (function () {
     tab: 'list',
     view: 'card',            /* card = 카드 보기 · table = 📋 전체 목록보기 */
     cat: 'all', type: 'all', soon: false, q: '',
-    stdCat: 'all', stdQ: '', stdDeny: false
+    stdCat: 'all', stdQ: '', stdDeny: false,
+    faqTag: 'all', faqQ: ''
   };
 
   var CATS = ['과제', '사업', '채용', '입찰'];          /* 무엇을 뽑는 공고인가 */
@@ -1094,6 +1096,120 @@ window.HubViews.projects = (function () {
   }
 
   /* =========================================================
+     5) 자주 묻는 질문 — 공지·일정 화면에서 옮겨 온 FAQ
+     ---------------------------------------------------------
+     · 자료는 그대로 HubStore('faqs')를 쓴다 (config.js SEED.faqs · 구글 시트 FAQ 탭)
+     · 태그 필터 + 검색 + 아코디언, 관리자는 등록·수정·삭제
+     ========================================================= */
+  function faqAll() {
+    return S.list('faqs').filter(function (f) { return f && f.q; });
+  }
+  function faqTagOf(f) { return String((f && f.tag) || '').trim(); }
+  function faqTags() {
+    var list = faqAll(), out = [], seen = {};
+    for (var i = 0; i < list.length; i++) {
+      var t = faqTagOf(list[i]);
+      if (!t || seen[t]) continue;
+      seen[t] = true; out.push(t);
+    }
+    return out;
+  }
+  function faqFiltered() {
+    var q = state.faqQ.trim().toLowerCase();
+    return faqAll().filter(function (f) {
+      var t = faqTagOf(f);
+      if (state.faqTag === 'none') { if (t) return false; }
+      else if (state.faqTag !== 'all' && t !== state.faqTag) return false;
+      if (!q) return true;
+      return (f.q + ' ' + (f.a || '') + ' ' + t).toLowerCase().indexOf(q) >= 0;
+    });
+  }
+  function faqFilterOn() {
+    return state.faqTag !== 'all' || !!(state.faqQ && state.faqQ.trim());
+  }
+
+  function faqHtml(admin) {
+    var all = faqAll();
+    var list = faqFiltered();
+    var chips = [{ key: 'all', label: '전체', count: all.length }];
+    faqTags().forEach(function (t) {
+      var n = all.filter(function (f) { return faqTagOf(f) === t; }).length;
+      chips.push({ key: t, label: t, count: n });
+    });
+    var noTag = all.filter(function (f) { return !faqTagOf(f); }).length;
+    if (noTag) chips.push({ key: 'none', label: '분류 없음', count: noTag });
+
+    var rows = list.map(function (f) {
+      var t = faqTagOf(f);
+      return '<details class="faqItem">' +
+        '<summary><span class="q">Q</span><span>' + U.esc(f.q) + '</span>' +
+        (t ? '<span class="faqTag">' + U.esc(t) + '</span>' : '') + '</summary>' +
+        '<div class="faqBody"><p>' + U.esc(f.a) + '</p>' +
+        (admin ? '<div class="rowBtns"><button class="miniBtn" type="button" data-fedit="' + U.esc(f.id) + '">수정</button>' +
+          '<button class="miniBtn danger" type="button" data-fdel="' + U.esc(f.id) + '">삭제</button></div>' : '') +
+        '</div></details>';
+    }).join('');
+    if (!rows) {
+      rows = faqFilterOn()
+        ? U.empty('🔎', '조건에 맞는 질문이 없습니다', '분류를 전체로 바꾸거나 검색어를 줄여 보세요.')
+        : U.empty('❓', '등록된 FAQ가 없습니다', admin ? '아래 [＋ FAQ 등록]으로 첫 질문을 넣어 보세요.' : '');
+    }
+
+    return '<section class="stdBar">' +
+      '<div class="stdBarTop"><span aria-hidden="true">❓</span><div>' +
+      '<b>자주 묻는 질문</b>' +
+      '<i>워크스페이스 사용법과 산단 실무 안내 · 공지·일정 화면에서 옮겨 왔습니다</i></div></div>' +
+      '<p class="stdBarNote">질문을 누르면 답변이 펼쳐집니다. 분류를 눌러 주제별로 모아 보고, 궁금한 낱말로 바로 찾을 수도 있습니다.</p>' +
+      '</section>' +
+      '<div class="filterBar" role="group" aria-label="FAQ 분류 필터">' +
+      chipsHtml(chips, state.faqTag, 'faqtag') +
+      '<span class="spacer"></span>' +
+      '<label class="searchBox"><span aria-hidden="true">🔎</span>' +
+      '<input type="search" data-faqsearch="1" value="' + U.esc(state.faqQ) + '" placeholder="질문·답변·분류 검색" aria-label="FAQ 검색"></label>' +
+      (admin ? '<button class="btn sm primary" type="button" data-add="faq">+ FAQ 등록</button>' : '') +
+      '</div>' +
+      '<p class="tableNote">' + (faqFilterOn() ? '<b>' + list.length + '</b>건 표시 · 전체 ' + all.length + '건' : '질문 <b>' + all.length + '</b>건') + '</p>' +
+      '<div class="faqList">' + rows + '</div>';
+  }
+
+  function faqForm(title, sub, v) {
+    return U.form(title, sub, [
+      { key: 'q', label: '질문', required: true },
+      { key: 'a', label: '답변', type: 'textarea', rows: 4, required: true },
+      { key: 'tag', label: '분류', placeholder: '예: 회의실, 서식' }
+    ], v || {}, '저장');
+  }
+  function addFaq() {
+    faqForm('FAQ 등록', '연구과제 도우미의 자주 묻는 질문에 추가합니다.').then(function (v) {
+      if (!v) return;
+      S.save('faqs', v);
+      U.toast('FAQ를 등록했습니다.');
+      rerender();
+    });
+  }
+  function editFaq(id) {
+    var f = S.get('faqs', id);
+    if (!f) return;
+    faqForm('FAQ 수정', f.q, f).then(function (v) {
+      if (!v) return;
+      v.id = id;
+      S.save('faqs', v);
+      U.toast('수정했습니다.');
+      rerender();
+    });
+  }
+  function delFaq(id) {
+    var f = S.get('faqs', id);
+    if (!f) return;
+    U.confirm('FAQ 삭제', '“' + f.q + '”을(를) 지웁니다.', '삭제').then(function (ok) {
+      if (!ok) return;
+      S.remove('faqs', id);
+      U.toast('삭제했습니다.');
+      rerender();
+    });
+  }
+
+  /* =========================================================
      관리자 입력 (공모 등록·수정)
      ========================================================= */
   function projectFields() {
@@ -1151,7 +1267,8 @@ window.HubViews.projects = (function () {
       { key: 'list', label: '공모 목록' },
       { key: 'std', label: '집행·정산 기준' },
       { key: 'step', label: '협약·변경·정산' },
-      { key: 'calc', label: '간이 계산기' }
+      { key: 'calc', label: '간이 계산기' },
+      { key: 'faq', label: '자주 묻는 질문' }
     ];
     var tabHtml = tabs.map(function (t) {
       return '<button type="button" class="seg' + (state.tab === t.key ? ' on' : '') + '" data-tab="' + t.key + '">' + t.label + '</button>';
@@ -1161,11 +1278,12 @@ window.HubViews.projects = (function () {
     if (state.tab === 'list') body = listHtml(admin);
     else if (state.tab === 'calc') body = calcHtml();
     else if (state.tab === 'std') body = stdHtml();
+    else if (state.tab === 'faq') body = faqHtml(admin);
     else body = stepHtml();
 
     root.innerHTML =
       '<div class="pageHead pageHeadInline"><p class="eyebrow">PROJECTS</p><h1 class="pageTitle">연구과제 도우미</h1>' +
-      '<p class="pageSub">공모 확인부터 접수·집행·정산까지 실무 기준으로 정리했습니다.</p></div>' +
+      '<p class="pageSub">공모 확인부터 접수·집행·정산, 자주 묻는 질문까지 실무 기준으로 정리했습니다.</p></div>' +
       '<div class="segTabs2">' + tabHtml + '</div>' + body;
 
     if (state.tab === 'calc') readCalc(root);
@@ -1194,11 +1312,18 @@ window.HubViews.projects = (function () {
       var sc = t.closest('[data-stdcat]');
       if (sc) { state.stdCat = sc.getAttribute('data-stdcat'); render(root); return; }
       if (t.closest('[data-stddeny]')) { state.stdDeny = !state.stdDeny; render(root); return; }
+      var fq = t.closest('[data-faqtag]');
+      if (fq) { state.faqTag = fq.getAttribute('data-faqtag'); render(root); return; }
       if (t.closest('[data-add="project"]')) { addProject(); return; }
+      if (t.closest('[data-add="faq"]')) { addFaq(); return; }
       var ed = t.closest('[data-edit]');
       if (ed) { editProject(ed.getAttribute('data-edit')); return; }
       var dl = t.closest('[data-del]');
       if (dl) { delProject(dl.getAttribute('data-del')); return; }
+      var fe = t.closest('[data-fedit]');
+      if (fe) { editFaq(fe.getAttribute('data-fedit')); return; }
+      var fd = t.closest('[data-fdel]');
+      if (fd) { delFaq(fd.getAttribute('data-fdel')); return; }
     });
 
     root.addEventListener('input', function (e) {
@@ -1211,6 +1336,11 @@ window.HubViews.projects = (function () {
       if (el && el.getAttribute && el.getAttribute('data-stdsearch') === '1') {
         state.stdQ = el.value;
         refocus(root, '[data-stdsearch="1"]', el.selectionStart);
+        return;
+      }
+      if (el && el.getAttribute && el.getAttribute('data-faqsearch') === '1') {
+        state.faqQ = el.value;
+        refocus(root, '[data-faqsearch="1"]', el.selectionStart);
         return;
       }
       if (state.tab === 'calc') readCalc(root);
@@ -1244,5 +1374,17 @@ window.HubViews.projects = (function () {
     }
   }
 
-  return { render: render, bind: bind };
+  return {
+    render: render,
+    bind: bind,
+    /* 다른 화면(홈·예전 #/notices 주소)에서 서브탭을 지정해 불러올 때 쓴다.
+       redraw=false 이면 다음 render에서 그 탭이 열린다. */
+    setTab: function (key, redraw) {
+      if (['list', 'std', 'step', 'calc', 'faq'].indexOf(key) < 0) return false;
+      state.tab = key;
+      if (redraw !== false && rootEl) render(rootEl);
+      return true;
+    },
+    currentTab: function () { return state.tab; }
+  };
 })();

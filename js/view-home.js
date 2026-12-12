@@ -2,9 +2,11 @@
    홈 — 포털형 대시보드
    ---------------------------------------------------------
    1단 : 슬림 웰컴 바(오늘 날짜 · 제목 · 로그인 · 요약 알약 3종, 관리자 콘솔은 우측 상단)
-   2단 : 핵심 업무 2컬럼 (산단 공지·마감 임박 공고 / 오늘의 회의실·예약)
+   2단 : 핵심 업무 2컬럼 (마감 임박 공고·자주 묻는 질문 / 오늘의 회의실·예약)
    3단 : 산단 경영·실적 하이라이트 4장
    4단 : 주요 업무 바로가기 3×2 그리드 (+ 가족회사)
+   ※ 2026-12-12 공지·일정 메뉴를 숨기면서, 홈의 공지 탭은 연구과제 도우미의
+     자주 묻는 질문 탭으로 바꿨습니다. 공고·FAQ 모두 연구과제 도우미 안으로 보냅니다.
    ========================================================= */
 window.HubViews = window.HubViews || {};
 
@@ -13,7 +15,7 @@ window.HubViews.home = (function () {
 
   var U = window.HubUI;
   var C = window.RoomsCore;
-  var activeTab = 'notice';    /* notice : 산단 공지 / dead : 마감 임박 공고 */
+  var activeTab = 'dead';      /* dead : 마감 임박 공고 / faq : 자주 묻는 질문 */
 
   var WD = ['일', '월', '화', '수', '목', '금', '토'];
 
@@ -82,21 +84,9 @@ window.HubViews.home = (function () {
     return list;
   }
 
-  /* 주요 공지 — 고정(pinned) 먼저, 일정은 마감이 가까운 순, 공지는 최근 순 */
-  function noticeList() {
-    var list = S().list('notices').filter(function (n) { return n && n.title; });
-    list.sort(function (a, b) {
-      var pa = a.pinned ? 0 : 1, pb = b.pinned ? 0 : 1;
-      if (pa !== pb) return pa - pb;
-      var sa = a.kind === '일정', sb = b.kind === '일정';
-      if (sa !== sb) return sa ? -1 : 1;
-      if (sa && sb) {
-        var da = S().dday(a.date), db = S().dday(b.date);
-        if (da != null && db != null && da !== db) return da - db;
-      }
-      return String(b.date || '') > String(a.date || '') ? 1 : (String(b.date || '') < String(a.date || '') ? -1 : 0);
-    });
-    return list;
+  /* 자주 묻는 질문 — 연구과제 도우미의 5번째 탭으로 이동한 목록을 홈에 요약해 보여 준다 */
+  function faqList() {
+    return S().list('faqs').filter(function (f) { return f && f.q; });
   }
 
   function surveyValue(d, id) {
@@ -137,19 +127,19 @@ window.HubViews.home = (function () {
   }
 
   /* 요약 알약 3종 — 산단 공지 → 마감 임박 공고 → 남은 회의실 */
-  function pills(s, st, deadCount, noticeCount) {
+  function pills(s, st, deadCount, faqCount) {
     var roomsHint = st.over ? '<em>내일</em>' : '';
     var total = 0;
     for (var i = 0; i < st.sum.rooms.length; i++) total += st.sum.rooms[i].total;
     return '<div class="wbSide">' +
       adminConsoleBtn(s) +
-      '<button class="wbPill" type="button" data-go="notices">' +
-        '<span class="wbPillK">📢 산단 공지</span>' +
-        '<b>' + noticeCount + '<i>건</i></b>' +
-      '</button>' +
       '<button class="wbPill" type="button" data-go="projects">' +
         '<span class="wbPillK">🔥 마감 임박 공고</span>' +
         '<b>' + deadCount + '<i>건</i></b>' +
+      '</button>' +
+      '<button class="wbPill" type="button" data-ptab="faq">' +
+        '<span class="wbPillK">❓ 자주 묻는 질문</span>' +
+        '<b>' + faqCount + '<i>건</i></b>' +
       '</button>' +
       '<button class="wbPill" type="button" data-go="rooms">' +
         '<span class="wbPillK">🏢 남은 회의실' + roomsHint + '</span>' +
@@ -158,7 +148,7 @@ window.HubViews.home = (function () {
       '</div>';
   }
 
-  function welcome(s, st, deadCount, noticeCount) {
+  function welcome(s, st, deadCount, faqCount) {
     var sub, actions;
     if (s) {
       sub = '<b>' + U.esc(s.name) + '</b>님, 안녕하세요. ' + (st.over ? '내일' : '오늘') +
@@ -177,11 +167,11 @@ window.HubViews.home = (function () {
         '<p class="wbSub">' + sub + '</p>' +
         (actions ? '<div class="wbActions">' + actions + '</div>' : '') +
       '</div>' +
-      pills(s, st, deadCount, noticeCount) +
+      pills(s, st, deadCount, faqCount) +
       '</section>';
   }
 
-  /* ---------------- 2단 : 마감 공고 · 주요 공지 ---------------- */
+  /* ---------------- 2단 : 마감 공고 · 자주 묻는 질문 ---------------- */
 
   function projectRow(p) {
     var inner = '<span class="evDday">' + U.ddayChip(p.deadline) + '</span>' +
@@ -196,18 +186,13 @@ window.HubViews.home = (function () {
     return '<button class="evRow" type="button" data-go="projects">' + inner + '</button>';
   }
 
-  function noticeRow(n) {
-    var inner = '<span class="evDday">' +
-      (n.kind === '일정' && n.date ? U.ddayChip(n.date) : '<span class="tag c-' + U.esc(n.cat || '공지') + '">' + U.esc(n.kind || '공지') + '</span>') +
-      '</span>' +
-      '<span class="evMain"><b>' + (n.pinned ? '<span class="pinMark" aria-label="고정">📌 </span>' : '') + U.esc(n.title) + '</b>' +
+  function faqRow(f) {
+    var inner = '<span class="evDday"><span class="tag">Q</span></span>' +
+      '<span class="evMain"><b>' + U.esc(f.q) + '</b>' +
       '<i class="evMeta">' +
-      (n.team ? '<span class="tag">' + U.esc(n.team) + '</span>' : '') +
-      '<span class="evWhere">' + U.esc(n.date ? S().dateLabel(n.date) : '') + (n.time ? ' ' + U.esc(n.time) : '') + '</span></i></span>';
-    if (n.link) {
-      return '<a class="evRow" href="' + U.esc(n.link) + '" target="_blank" rel="noopener">' + inner + '</a>';
-    }
-    return '<button class="evRow" type="button" data-go="notices">' + inner + '</button>';
+      (f.tag ? '<span class="tag">' + U.esc(f.tag) + '</span>' : '') +
+      '<span class="evWhere">연구과제 도우미 → 자주 묻는 질문</span></i></span>';
+    return '<button class="evRow" type="button" data-ptab="faq">' + inner + '</button>';
   }
 
   function deadlineCard() {
@@ -216,36 +201,36 @@ window.HubViews.home = (function () {
     for (var i = 0; i < list.length && i < 4; i++) rows.push(projectRow(list[i]));
     var body = rows.length ? '<div class="evList">' + rows.join('') + '</div>'
       : '<p class="empty">30일 안에 마감하는 공고가 없습니다. 새 공고는 연구과제 도우미에서 확인하세요.</p>';
-    return panel('dead', body, 'projects', '전체 공고 보기');
+    return panel('dead', body, '<button class="btn ghost sm block" type="button" data-go="projects">전체 공고 보기 →</button>');
   }
 
-  function noticeCard() {
-    var list = noticeList();
+  function faqCard() {
+    var list = faqList();
     var rows = [];
-    for (var i = 0; i < list.length && i < 4; i++) rows.push(noticeRow(list[i]));
+    for (var i = 0; i < list.length && i < 4; i++) rows.push(faqRow(list[i]));
     var body = rows.length ? '<div class="evList">' + rows.join('') + '</div>'
-      : '<p class="empty">등록된 공지가 없습니다.</p>';
-    return panel('notice', body, 'notices', '공지·일정 전체 보기');
+      : '<p class="empty">등록된 질문이 없습니다. 연구과제 도우미에서 확인하세요.</p>';
+    return panel('faq', body, '<button class="btn ghost sm block" type="button" data-ptab="faq">자주 묻는 질문 전체 보기 →</button>');
   }
 
-  function panel(key, body, go, label) {
+  function panel(key, body, more) {
     return '<div class="dashBody' + (activeTab === key ? '' : ' hide') + '" data-home-panel="' + key + '"' + (activeTab === key ? '' : ' hidden') + '>' +
       body +
-      '<div class="dashMore"><button class="btn ghost sm block" type="button" data-go="' + go + '">' + label + ' →</button></div>' +
+      '<div class="dashMore">' + more + '</div>' +
       '</div>';
   }
 
   function workCard() {
     var dead = upcoming();
-    var notices = noticeList();
+    var faqs = faqList();
     return '<section class="card dashCard">' +
       '<div class="dashHead">' +
         '<div class="dashTabs" role="tablist" aria-label="홈 주요 소식">' +
-          '<button class="dashTab' + (activeTab === 'notice' ? ' on' : '') + '" type="button" role="tab" data-home-tab="notice" aria-selected="' + (activeTab === 'notice') + '">📢 산단 공지<i>' + notices.length + '</i></button>' +
           '<button class="dashTab' + (activeTab === 'dead' ? ' on' : '') + '" type="button" role="tab" data-home-tab="dead" aria-selected="' + (activeTab === 'dead') + '">🔥 마감 임박 공고<i>' + dead.length + '</i></button>' +
+          '<button class="dashTab' + (activeTab === 'faq' ? ' on' : '') + '" type="button" role="tab" data-home-tab="faq" aria-selected="' + (activeTab === 'faq') + '">❓ 자주 묻는 질문<i>' + faqs.length + '</i></button>' +
         '</div>' +
       '</div>' +
-      noticeCard() + deadlineCard() +
+      deadlineCard() + faqCard() +
       '</section>';
   }
 
@@ -375,7 +360,8 @@ window.HubViews.home = (function () {
   /* ---------------- 4단 : 주요 업무 바로가기 ---------------- */
 
   function shortcutTile(m) {
-    return '<button class="scTile' + (m.admin ? ' admin' : '') + '" type="button" data-go="' + m.go + '">' +
+    return '<button class="scTile' + (m.admin ? ' admin' : '') + '" type="button" ' +
+      (m.ptab ? 'data-ptab="' + U.esc(m.ptab) + '"' : 'data-go="' + U.esc(m.go) + '"') + '>' +
       '<span class="scIcon" aria-hidden="true">' + m.icon + '</span>' +
       '<span class="scTxt"><b>' + U.esc(m.name) + '</b><i>' + U.esc(m.sub) + '</i></span>' +
       '</button>';
@@ -383,8 +369,8 @@ window.HubViews.home = (function () {
 
   function shortcuts(s) {
     var menus = [
-      { go: 'notices', icon: '📢', name: '공지·일정', sub: 'D-Day 일정 · FAQ' },
-      { go: 'projects', icon: '🧾', name: '연구과제 도우미', sub: '공모 · 계산기 · 체크리스트' },
+      { go: 'projects', icon: '🧾', name: '연구과제 도우미', sub: '공모 · 정산 기준 · 계산기' },
+      { ptab: 'faq', icon: '❓', name: '자주 묻는 질문', sub: '회의실 · 로그인 · 서식 안내' },
       { go: 'planning', icon: '📈', name: '기획·성과', sub: '실태조사 · 재무 · 발전지표' },
       { go: 'forms', icon: '📁', name: '서식·규정', sub: '연구비 · 정산 · 입찰' },
       { go: 'rooms', icon: '🏢', name: '회의실 예약', sub: '8층 · 7층 빈 시간' },
@@ -421,7 +407,7 @@ window.HubViews.home = (function () {
   }
 
   function setTab(root, tab) {
-    if (tab !== 'dead' && tab !== 'notice') tab = 'notice';
+    if (tab !== 'dead' && tab !== 'faq') tab = 'dead';
     activeTab = tab;
     var tabs = root.querySelectorAll('[data-home-tab]');
     for (var i = 0; i < tabs.length; i++) {
@@ -443,11 +429,11 @@ window.HubViews.home = (function () {
     var s = window.HubAuth.current();
     var st = roomState();
     var dead = upcoming();
-    var notices = noticeList();
+    var faqs = faqList();
 
     root.innerHTML = [
       '<div class="homePortal">',
-      welcome(s, st, dead.length, notices.length),
+      welcome(s, st, dead.length, faqs.length),
       '<div class="dash2">' + workCard() + roomCard(st) + '</div>',
       highlightCards(),
       shortcuts(s),

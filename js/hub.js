@@ -1,11 +1,13 @@
 /* =========================================================
    산학협력단 WORKSPACE — 화면 틀
    ---------------------------------------------------------
-   · 상단 6개 메뉴(공지·일정 · 연구과제 도우미 · 기획·성과 ·
-     서식·규정 · 회의실 예약 · 앱스) 전환, 로고 클릭 시 홈
+   · 상단 5개 메뉴(연구과제 도우미 · 기획·성과 · 서식·규정 ·
+     회의실 예약 · 앱스) 전환, 로고 클릭 시 홈
    · 통합 메뉴(기획·성과 / 앱스)는 안쪽 서브 탭으로 전환하며,
      기존 주소(#/survey · #/finance · #/kpi · #/meals · #/lunch · #/apps)도
      그대로 해당 탭으로 열립니다.
+   · 공지·일정 화면은 2026-12-12 사용자 요청으로 숨겼습니다. 예전 주소
+     (#/notices)로 들어오면 연구과제 도우미의 자주 묻는 질문 탭으로 보냅니다.
    · 로그인 모달(구글 · 체험용 전환)
    · 로그인 전에는 회의실·기획·성과·앱스 목록·관리자 화면을 잠급니다
      (오늘의 식사 · 행운권 추첨 탭은 예전처럼 로그인 없이 열립니다)
@@ -17,10 +19,9 @@
   var U = window.HubUI;
   var S = window.HubStore;
 
-  var VIEWS = ['home', 'notices', 'projects', 'planning', 'forms', 'rooms', 'apps', 'family', 'admin'];
+  var VIEWS = ['home', 'projects', 'planning', 'forms', 'rooms', 'apps', 'family', 'admin'];
   var VIEW_META = {
     home: { root: 'viewHome', label: '홈' },
-    notices: { root: 'viewNotices', label: '공지·일정' },
     projects: { root: 'viewProjects', label: '연구과제 도우미' },
     planning: { root: 'viewPlanning', label: '기획·성과' },
     forms: { root: 'viewForms', label: '서식·규정' },
@@ -42,6 +43,10 @@
     meals: { view: 'apps', tab: 'meals' },
     lunch: { view: 'apps', tab: 'meals' },
     roulette: { view: 'apps', tab: 'roulette' }
+  };
+  /* 숨긴 화면 — 예전 주소·링크로 들어와도 오류 없이 이 화면·서브탭을 연다 */
+  var HIDDEN = {
+    notices: { view: 'projects', tab: 'faq', note: '공지·일정은 정리되어 자주 묻는 질문으로 이동했습니다.' }
   };
   var LOGIN_REQUIRED = {};
 
@@ -241,10 +246,11 @@
 
   /* view : 메뉴 키 또는 예전 주소 키(survey·finance·kpi·meals·lunch·roulette) */
   function route(view, push) {
+    var hidden = HIDDEN[view] || null;
     var alias = ALIAS[view] || null;
-    var canonical = alias ? alias.view : view;
-    var tab = alias ? alias.tab : '';
-    var hashKey = view;
+    var canonical = hidden ? hidden.view : (alias ? alias.view : view);
+    var tab = hidden ? (hidden.tab || '') : (alias ? alias.tab : '');
+    var hashKey = hidden ? canonical : view;
 
     if (VIEWS.indexOf(canonical) < 0) { canonical = 'home'; tab = ''; hashKey = 'home'; }
 
@@ -260,11 +266,15 @@
     }
 
     var comp = COMPOSITE[canonical];
+    var viewTab = tab;                       /* 숨긴 화면이 가리키는 서브탭 */
     if (comp && !tab) tab = comp.def;
     if (!comp) tab = '';
 
     current = canonical;
     currentTab = tab;
+
+    /* 숨긴 화면에서 넘어온 경우 화면 모듈의 서브탭을 먼저 맞춰 둔다 */
+    if (viewTab && !comp) setViewTab(canonical, viewTab, false);
 
     if (push) {
       try {
@@ -273,6 +283,19 @@
     }
     mountView(canonical);
     showView(canonical);
+    if (hidden && hidden.note) U.toast(hidden.note);
+  }
+
+  /* 화면 모듈이 스스로 서브탭을 가진 경우(연구과제 도우미) 그 탭을 연다 */
+  function setViewTab(view, tab, redraw) {
+    var mod = window.HubViews[view];
+    if (!mod || typeof mod.setTab !== 'function') return false;
+    mod.setTab(tab, redraw !== false);
+    return true;
+  }
+  function routeProjectsTab(tab) {
+    setViewTab('projects', tab, false);
+    route('projects', true);
   }
 
   /* ---------------- 이벤트 ---------------- */
@@ -298,6 +321,13 @@
       if (!g) return;
       e.preventDefault();
       route(g.getAttribute('data-go'), true);
+    });
+    /* 다른 화면에서 연구과제 도우미의 서브 탭을 바로 연다 (홈 · 예전 FAQ 링크) */
+    document.addEventListener('click', function (e) {
+      var p = e.target.closest ? e.target.closest('[data-ptab]') : null;
+      if (!p) return;
+      e.preventDefault();
+      routeProjectsTab(p.getAttribute('data-ptab'));
     });
     /* 통합 메뉴 안의 서브 탭 : 예전 주소 키로 이동 (#/survey, #/lunch …) */
     document.addEventListener('click', function (e) {
@@ -369,7 +399,7 @@
     });
     window.addEventListener('hub:data-changed', function (e) {
       var coll = e && e.detail ? e.detail.collection : '';
-      if (current === 'home' && (coll === 'projects' || coll === 'apps')) mountView('home');
+      if (current === 'home' && (coll === 'projects' || coll === 'faqs' || coll === 'apps')) mountView('home');
       if (current === 'apps' && coll === 'apps') mountView('apps');
     });
     /* 실태조사·재무회계·발전지표 문서(구글 시트 앱_설정)가 바뀌면 그 화면만 다시 그린다 */
@@ -392,6 +422,7 @@
     bindPage();
     renderAccount();
     var v = (location.hash || '').replace(/^#\/?/, '') || 'home';
+    if (HIDDEN[v]) { route(v, true); return; }
     var alias = ALIAS[v] || null;
     var canonical = alias ? alias.view : v;
     if (VIEWS.indexOf(canonical) < 0) { v = 'home'; canonical = 'home'; alias = null; }
@@ -405,6 +436,7 @@
 
   window.HubNav = {
     go: function (view) { route(view, true); },
+    projectsTab: function (tab) { routeProjectsTab(tab); },
     openLogin: openLogin,
     currentView: function () { return current; },
     currentTab: function () { return currentTab; }
