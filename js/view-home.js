@@ -117,8 +117,8 @@ window.HubViews.home = (function () {
 
   /* ---------------- 1단 : 슬림 웰컴 바 ---------------- */
 
-  /* 요약 알약 3종 — 산단 공지 → 마감 임박 공고 → 남은 회의실 */
-  function pills(s, st, deadCount, faqCount) {
+  /* 요약 알약 2종 — 마감 임박 공고 → 남은 회의실 */
+  function pills(s, st, deadCount) {
     var roomsHint = st.over ? '<em>내일</em>' : '';
     var total = 0;
     for (var i = 0; i < st.sum.rooms.length; i++) total += st.sum.rooms[i].total;
@@ -127,10 +127,6 @@ window.HubViews.home = (function () {
         '<span class="wbPillK">🔥 마감 임박 공고</span>' +
         '<b>' + deadCount + '<i>건</i></b>' +
       '</button>' +
-      '<button class="wbPill" type="button" data-ptab="faq">' +
-        '<span class="wbPillK">❓ 자주 묻는 질문</span>' +
-        '<b>' + faqCount + '<i>건</i></b>' +
-      '</button>' +
       '<button class="wbPill" type="button" data-go="rooms">' +
         '<span class="wbPillK">🏢 남은 회의실' + roomsHint + '</span>' +
         '<b>' + st.sum.totalFree + '<i>/' + total + '칸</i></b>' +
@@ -138,7 +134,7 @@ window.HubViews.home = (function () {
       '</div>';
   }
 
-  function welcome(s, st, deadCount, faqCount) {
+  function welcome(s, st, deadCount) {
     var sub, actions;
     if (s) {
       sub = '<b>' + U.esc(s.name) + '</b>님, 안녕하세요.';
@@ -156,7 +152,7 @@ window.HubViews.home = (function () {
         '<p class="wbSub">' + sub + '</p>' +
         (actions ? '<div class="wbActions">' + actions + '</div>' : '') +
       '</div>' +
-      pills(s, st, deadCount, faqCount) +
+      pills(s, st, deadCount) +
       '</section>';
   }
 
@@ -492,11 +488,10 @@ window.HubViews.home = (function () {
     var s = window.HubAuth.current();
     var st = roomState();
     var dead = upcoming();
-    var faqs = faqList();
 
     root.innerHTML = [
       '<div class="homePortal">',
-      welcome(s, st, dead.length, faqs.length),
+      welcome(s, st, dead.length),
       '<div class="dash2">' + workCard() + roomCard(st) + '</div>',
       highlightCards(),
       shortcuts(s),

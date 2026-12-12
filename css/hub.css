@@ -1711,7 +1711,7 @@ details.help code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11
 .wb .miniDemo{padding:7px 10px;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.3);color:#e2ecfa}
 .wb .miniDemo:hover{background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.52);color:#fff}
 
-/* 요약 알약 3종 */
+/* 요약 알약 2종 */
 .wbSide{display:grid;gap:6px}
 .wbPill{
   font:inherit;cursor:pointer;text-align:left;color:#fff;
@@ -1868,7 +1868,7 @@ details.help code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11
 }
 @media (max-width:900px){
   .wb{grid-template-columns:minmax(0,1fr)}
-  .wbSide{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .wbSide{grid-template-columns:repeat(2,minmax(0,1fr))}
   .wbPill{flex-direction:column;align-items:flex-start;gap:0;padding:7px 10px}
   .dash2{grid-template-columns:minmax(0,1fr)}
 }
