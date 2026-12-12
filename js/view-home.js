@@ -482,7 +482,7 @@ window.HubViews.home = (function () {
   function perfPanel(id, cards) {
     var on = perfTab === id;
     return '<div class="perfPanel' + (on ? '' : ' hide') + '" data-perf-panel="' + id + '"' + (on ? '' : ' hidden') + '>' +
-      '<div class="hlGrid">' + cards.join('') + '</div></div>';
+      '<div class="hlGrid">' + cards.map(perfCard).join('') + '</div></div>';
   }
 
   function perfFoot() {
