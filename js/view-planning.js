@@ -1,5 +1,5 @@
 /* =========================================================
-   기획·성과 — 산학협력실태조사 · 재무제표 · 중장기 성과지표 통합 화면
+   성과관리 — 산학협력실태조사 · 재무제표 · 중장기 성과지표 통합 화면
    ---------------------------------------------------------
    · 상단 서브 탭 3개로 한 화면에서 전환합니다.
    · 각 탭은 기존 화면(view-survey / view-finance / view-kpi)을 그대로 씁니다.
@@ -37,10 +37,10 @@ window.HubViews.planning = (function () {
     }
     return '<div data-planning-shell="1">' +
       '<div class="pageHead">' +
-      '<div class="pageHeadTop"><h1 class="pageTitle">기획·성과</h1><p class="eyebrow">PLANNING</p></div>' +
+      '<div class="pageHeadTop"><h1 class="pageTitle">성과관리</h1><p class="eyebrow">PLANNING</p></div>' +
       '<p class="pageSub">산학협력실태조사 · 산학협력단 재무제표 · 중장기 발전과제 성과지표를 탭으로 전환해 봅니다.</p>' +
       '</div>' +
-      '<div class="segTabs2 hubTabs" role="tablist" aria-label="기획·성과 탭">' + tabs.join('') + '</div>' +
+      '<div class="segTabs2 hubTabs" role="tablist" aria-label="성과관리 탭">' + tabs.join('') + '</div>' +
       panes.join('') +
       '</div>';
   }

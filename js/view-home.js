@@ -558,7 +558,7 @@ window.HubViews.home = (function () {
     var menus = [
       { go: 'projects', icon: '🧾', name: '연구과제 도우미', sub: '공모 · 정산 기준 · 계산기' },
       { ptab: 'faq', icon: '❓', name: '자주 묻는 질문', sub: '회의실 · 로그인 · 서식 안내' },
-      { go: 'planning', icon: '📈', name: '기획·성과', sub: '실태조사 · 재무 · 발전지표' },
+      { go: 'planning', icon: '📈', name: '성과관리', sub: '실태조사 · 재무 · 발전지표' },
       { go: 'forms', icon: '📁', name: '서식·규정', sub: '연구비 · 정산 · 입찰' },
       { go: 'rooms', icon: '🏢', name: '회의실 예약', sub: '8층 · 7층 빈 시간' },
       { go: 'apps', icon: '🧩', name: '앱스', sub: '오늘의 식사 · 경품 룰렛' }

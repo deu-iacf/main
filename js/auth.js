@@ -59,7 +59,7 @@ window.HubAuth = (function () {
     rooms: '회의실 승인·호실 설정',
     projects: '공고·FAQ 관리',
     forms: '서식·규정 관리',
-    planning: '기획·성과 관리',
+    planning: '성과관리',
     family: '가족회사 관리',
     apps: '앱 관리',
     notices: '공지·일정 관리'
