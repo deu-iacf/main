@@ -236,25 +236,89 @@ window.HubViews.home = (function () {
 
   /* ---------------- 2단 : 오늘의 회의실 & 예약 ---------------- */
 
-  function roomTiles(st) {
+  /* 회의실 타일 — 가능한 시간을 칸으로 나눠 예약·불가를 한눈에 보여 준다 */
+  var SLOT_LABEL = {
+    free: '예약 가능',
+    booked: '예약됨',
+    pending: '승인 대기',
+    blocked: '사용 불가',
+    past: '지난 시간'
+  };
+
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+
+  /* 30분 1칸 = 0.5시간 — 1칸이면 0.5시간, 2칸이면 1시간, 꼬리 .0 은 붙이지 않는다 */
+  function slotHours(n, stepMin) {
+    var step = stepMin >= 15 ? stepMin : 30;
+    return (Math.round(n * step / 60 * 10) / 10) + '시간';
+  }
+
+  /* 운영 시간 눈금 — 시작 · 3시간 간격 · 종료 (09 / 12 / 15 / 18) */
+  function tickLabels(conf) {
+    var open = conf ? C.timeToMin(conf.open) : null;
+    var close = conf ? C.timeToMin(conf.close) : null;
+    if (open == null) open = 9 * 60;
+    if (close == null || close <= open) close = 18 * 60;
+    var marks = [open];
+    for (var t = open + 3 * 60; t < close; t += 3 * 60) marks.push(t);
+    marks.push(close);
     var out = [];
+    for (var i = 0; i < marks.length; i++) out.push('<i>' + pad2(Math.floor(marks[i] / 60)) + '</i>');
+    return '<span class="rtTicks" aria-hidden="true">' + out.join('') + '</span>';
+  }
+
+  /* 칸 하나하나 — 상태별 색과 시간 툴팁 */
+  function slotCells(conf, st, bookings) {
+    var step = conf && conf.slotMin ? conf.slotMin : 30;
+    var slots = conf ? C.buildSlots(conf, st.date, bookings) : [];
+    var free = 0, booked = 0, blocked = 0, past = 0;
+    var cells = [];
+    for (var i = 0; i < slots.length; i++) {
+      var s = slots[i];
+      if (s.state === 'free') free++;
+      else if (s.state === 'blocked') blocked++;
+      else if (s.state === 'booked' || s.state === 'pending') booked++;
+      else if (s.state === 'past') past++;
+      var tip = s.start + '~' + s.end + ' ' + (SLOT_LABEL[s.state] || '');
+      if (s.entry) {
+        var who = String(C.isBlock(s.entry) ? (s.entry.purpose || '') : (s.entry.name || '')).trim();
+        if (who) tip += ' · ' + who;
+      }
+      cells.push('<span class="rtCell ' + s.state + '" title="' + U.esc(tip) + '"></span>');
+    }
+    return { cells: cells, free: free, booked: booked, blocked: blocked, past: past, step: step };
+  }
+
+  function legend(hasPast) {
+    var out = ['<span><i class="rtDot free"></i>가능</span>',
+      '<span><i class="rtDot booked"></i>예약</span>',
+      '<span><i class="rtDot blocked"></i>불가</span>'];
+    if (hasPast) out.push('<span><i class="rtDot past"></i>지난 시간</span>');
+    return '<p class="rtLegend">' + out.join('') + '</p>';
+  }
+
+  function roomTiles(st) {
+    var bookings = C.listBookings();
+    var when = st.over ? '내일' : '오늘';
+    var out = [], hasPast = false;
     for (var i = 0; i < st.sum.rooms.length; i++) {
       var r = st.sum.rooms[i];
       var conf = C.roomById(r.id);
-      var cap = conf && conf.capacity ? conf.capacity + '명' : '';
-      var used = r.booked + r.pending + r.blocked;
-      var pct = Math.round(used / (r.total || 1) * 100);
+      var info = slotCells(conf, st, bookings);
+      if (info.past) hasPast = true;
+      var aria = r.floor + ' ' + r.name + ' · ' + when + ' 예약 ' + slotHours(info.booked, info.step) +
+        ', 사용 불가 ' + slotHours(info.blocked, info.step) + ', 남은 ' + r.free + '칸';
       out.push(
-        '<button class="roomTile" type="button" data-go="rooms">' +
-        '<span class="rtTop"><b>' + U.esc(r.floor) + '</b><span>' + U.esc(r.name) + '</span>' +
-        (cap ? '<i>' + U.esc(cap) + '</i>' : '') + '</span>' +
+        '<button class="roomTile" type="button" data-go="rooms" aria-label="' + U.esc(aria) + '">' +
+        '<span class="rtTop"><b>' + U.esc(r.floor) + '</b><span>' + U.esc(r.name) + '</span></span>' +
         '<span class="rtNum">' + r.free + '<i>/' + r.total + '칸</i></span>' +
-        '<span class="rtBar"><i style="width:' + pct + '%"></i></span>' +
-        '<span class="rtFoot">예약 ' + (r.booked + r.pending) + ' · 사용 불가 ' + r.blocked + '</span>' +
+        '<span class="rtCells">' + info.cells.join('') + '</span>' +
+        tickLabels(conf) +
+        '<span class="rtFoot"><b>예약 ' + slotHours(info.booked, info.step) + '</b> · 불가 ' + slotHours(info.blocked, info.step) + '</span>' +
         '</button>'
       );
     }
-    return out.join('');
+    return { html: out.join(''), hasPast: hasPast };
   }
 
   function roomCard(st) {
@@ -271,14 +335,15 @@ window.HubViews.home = (function () {
     var when = st.over ? '내일' : '오늘';
     var body = rows.length
       ? '<div class="upList">' + rows.join('') + '</div>'
-      : '<p class="empty">' + when + ' 남은 예약이 없습니다.</p>';
+      : '<p class="empty">' + when + ' 신청된 예약이 없습니다.</p>';
+    var tiles = roomTiles(st);
     return '<section class="card dashCard">' +
       '<div class="dashHead">' +
         '<h2>🏢 오늘의 회의실</h2>' +
         '<span class="dashDateChip">' + U.esc(C.dateLabel(st.date, true)) + (st.over ? ' · 내일' : '') + '</span>' +
       '</div>' +
-      (st.over ? '<p class="dashNote">오늘 운영(09:00~18:00)이 끝나 내일 일정으로 보여 드립니다.</p>' : '') +
-      '<div class="roomTiles">' + roomTiles(st) + '</div>' +
+      '<div class="roomTiles">' + tiles.html + '</div>' +
+      legend(tiles.hasPast) +
       '<div class="todayWrap">' +
         '<p class="todayCap"><span>예약 일정</span><span>' + list.length + '건</span></p>' +
         body +
