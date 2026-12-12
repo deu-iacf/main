@@ -348,7 +348,7 @@ window.HubViews.home = (function () {
         '<p class="todayCap"><span>예약 일정</span><span>' + list.length + '건</span></p>' +
         body +
       '</div>' +
-      '<div class="dashFoot"><button class="btn primary sm block" type="button" data-go="rooms">예약 신청하기 →</button></div>' +
+      '<div class="dashFoot"><button class="btn primary sm block" type="button" data-go="rooms">예약 신청, 확인하기 →</button></div>' +
       '</section>';
   }
 
