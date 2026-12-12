@@ -1158,7 +1158,7 @@ window.HubViews.projects = (function () {
     return '<section class="stdBar">' +
       '<div class="stdBarTop"><span aria-hidden="true">❓</span><div>' +
       '<b>자주 묻는 질문</b>' +
-      '<i>워크스페이스 사용법과 산단 실무 안내 · 공지·일정 화면에서 옮겨 왔습니다</i></div></div>' +
+      '<i>워크스페이스 사용법과 산단 실무 안내를 주제별로 모았습니다</i></div></div>' +
       '<p class="stdBarNote">질문을 누르면 답변이 펼쳐집니다. 분류를 눌러 주제별로 모아 보고, 궁금한 낱말로 바로 찾을 수도 있습니다.</p>' +
       '</section>' +
       '<div class="filterBar" role="group" aria-label="FAQ 분류 필터">' +

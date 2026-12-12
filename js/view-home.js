@@ -191,7 +191,7 @@ window.HubViews.home = (function () {
       '<span class="evMain"><b>' + U.esc(f.q) + '</b>' +
       '<i class="evMeta">' +
       (f.tag ? '<span class="tag">' + U.esc(f.tag) + '</span>' : '') +
-      '<span class="evWhere">연구과제 도우미 → 자주 묻는 질문</span></i></span>';
+      '</i></span>';
     return '<button class="evRow" type="button" data-ptab="faq">' + inner + '</button>';
   }
 

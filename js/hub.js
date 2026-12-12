@@ -276,7 +276,10 @@
     /* 숨긴 화면에서 넘어온 경우 화면 모듈의 서브탭을 먼저 맞춰 둔다 */
     if (viewTab && !comp) setViewTab(canonical, viewTab, false);
 
-    if (push) {
+    if (hidden) {
+      /* 숨긴 주소는 기록을 남기지 않고 바꿔 두고, 문서가 다 열린 뒤 한 번 더 맞춘다 */
+      fixHiddenUrl('#/' + hashKey);
+    } else if (push) {
       try {
         if (('#' + '/' + hashKey) !== location.hash) location.hash = '#/' + hashKey;
       } catch (e) {}
@@ -284,6 +287,25 @@
     mountView(canonical);
     showView(canonical);
     if (hidden && hidden.note) U.toast(hidden.note);
+  }
+
+  /* 주소표시줄의 숨긴 주소(#/notices)를 도착 화면 주소로 조용히 바꿔 준다 */
+  function fixHiddenUrl(want) {
+    function put() {
+      try {
+        if (location.hash === want) return;
+        if (window.history && history.replaceState) {
+          history.replaceState(null, '', location.pathname + location.search + want);
+        } else {
+          location.hash = want;
+        }
+      } catch (e) {}
+    }
+    put();
+    setTimeout(put, 0);
+    if (document.readyState !== 'complete') {
+      window.addEventListener('load', function () { setTimeout(put, 0); }, { once: true });
+    }
   }
 
   /* 화면 모듈이 스스로 서브탭을 가진 경우(연구과제 도우미) 그 탭을 연다 */
