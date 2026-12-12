@@ -141,14 +141,16 @@ window.HubViews.home = (function () {
       actions = '';
     } else {
       sub = '동의대학교 <b>@g.deu.ac.kr</b> 계정으로 로그인하면 회의실 예약·서식·규정까지 모두 이용할 수 있습니다.';
-      actions = '<button class="btn primary sm" type="button" data-act="login">@g.deu.ac.kr 로그인</button>';
+      actions = '<button class="btn primary sm wbLogin" type="button" data-act="login">@g.deu.ac.kr 로그인</button>';
     }
     return '<section class="wb">' +
       '<div class="wbMain">' +
         '<p class="wbDate">' + U.esc(todayLabel()) + ' · ' + U.esc(cfg().org || '동의대학교 산학협력단') + '</p>' +
-        '<h1 class="wbTitle">산학협력단 <span>WORKSPACE</span></h1>' +
+        '<div class="wbTitleRow">' +
+          '<h1 class="wbTitle">산학협력단 <span>WORKSPACE</span></h1>' +
+          actions +
+        '</div>' +
         '<p class="wbSub">' + sub + '</p>' +
-        (actions ? '<div class="wbActions">' + actions + '</div>' : '') +
       '</div>' +
       pills(s, st, deadCount) +
       '</section>';
