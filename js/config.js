@@ -54,16 +54,16 @@ window.WEB_HUB_CONFIG = {
      '연구과제 도우미 > 공모 목록' 맨 위에 표시됩니다. 공고 자료를 새로 받아
      SEED.projects 를 교체할 때 이 값과 SEED_VERSION.projects 를 함께 올려 주세요. */
   PROJECT_INFO: {
-    updated: '2026-12-14 06:40',
-    label: '2026-12-14 모닝 스캔 기준',
-    source: '아침 스캔 확인분 — 교육부·과기정통부·산업통상부·농촌진흥청·식약처·기후에너지환경부·NRF·IRIS·기업마당·고용노동부·KOTRA·부산TP·한국에너지기술평가원(KETEP) 공고',
+    updated: '2026-12-15 06:40',
+    label: '2026-12-15 모닝 스캔 기준',
+    source: '아침 스캔 확인분 — 교육부·과기정통부·산업통상부·중소벤처기업부·보건복지부·농림축산식품부·해양수산부·기후에너지환경부·식약처·NRF·국가신약개발재단(KDDF)·IRIS·기업마당·KOTRA·창업진흥원·한국로봇산업진흥원·부산광역시·부산TP 공고',
     note: '확인된 원문만 담았습니다. 신청기간·지원규모가 확인되지 않은 건은 그대로 표기했습니다.'
   },
 
   /* ---------- 6-2) 처음 자료(SEED) 버전 ----------
      값을 올리면 그 자료는 새 시드로 다시 깔립니다. 관리자가 직접 등록·수정한
      항목(updatedAt 이 있는 자료)은 지우지 않고 그대로 남깁니다. */
-  SEED_VERSION: { projects: 6 },
+  SEED_VERSION: { projects: 7 },
 
   /* ---------- 7) 호실 기본값 ----------
      운영 시간·안내 문구는 관리자 콘솔에서 바꾸면 그 값이 우선합니다.
@@ -145,40 +145,7 @@ window.WEB_HUB_CONFIG = {
        실제 공고만 넣었습니다. 링크는 모두 스캔에서 확인한 공식 원문입니다.
        · D-day는 오늘 날짜로 자동 계산됩니다. · 신청기간·규모가 '확인 필요'인 건은 그대로 표기했습니다. */
     projects: [
-      /* ── 12월 마감 임박 (12-14 ~ 12-18) ── */
-      {
-        id: 'pr-1214-bio',
-        title: '2027년도 바이오·의료기술개발사업 신규 세부사업 사전공고 · 연구자 의견수렴 (차세대바이오단)',
-        agency: '한국연구재단(NRF) · 과학기술정보통신부',
-        cat: '과제',
-        type: '정부',
-        deadline: '2026-12-14',
-        amount: '사전공고 의견수렴 (13:00)',
-        link: 'https://www.nrf.re.kr/biz/notice/list?menuNo=364',
-        note: '12-14 13:00 마감(대학 산학협력단 재공지 기준). 12-07 수정공고로 고난도 유전변이 단일세포 섭동지도 선정 과제수가 1→2개로 변경. 12-14 06:40 확인 시 연장·정정 공고 없음 — 오늘 13:00 마감(의견수렴 절차).'
-      },
-      {
-        id: 'pr-1214-ai-joint',
-        title: '2026 아태 AI 특화지구조성 올인원 AI 사업화지원 추가모집 (투자·해외수요처 발굴)',
-        agency: '전남광주통합특별시 · 광주정보문화산업진흥원',
-        cat: '사업',
-        type: '지자체',
-        deadline: '2026-12-14',
-        amount: '확인 필요',
-        link: 'https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128317',
-        note: '접수 12-08 ~ 12-14. 전남광주 소재 AI·AX 기업 대상 — 투자준비도 진단·IR 고도화·투자매칭·해외 수요처 발굴.'
-      },
-      {
-        id: 'pr-1215-energy-voucher',
-        title: '부산 소상공인 에너지바우처 지원 (20만 원)',
-        agency: '부산광역시',
-        cat: '사업',
-        type: '지자체',
-        deadline: '2026-12-15',
-        amount: '20만 원 (동백전 지급)',
-        link: 'https://www.busan.go.kr',
-        note: '12-15 18:00 마감(D-1). 연매출 3억 원 이하·부산 사업장 소상공인, 동백전 앱 신청. 11-05 수정공고 기준 사용기한 2027-06-30, 사용처에 수도·택시·전기차충전 추가.'
-      },
+      /* ── 12월 마감 임박 (12-15 ~ 12-20) ── */
       {
         id: 'pr-1215-seoul-legal',
         title: '2026 서울 판로지원 참여기업 상표권·유통계약 법률상담',
@@ -268,6 +235,17 @@ window.WEB_HUB_CONFIG = {
         note: '접수 12-10 ~ 12-18. 앵커사업(지역성장인재양성체계) 연계 대학 주관 기술사업화 바우처 — 참여기업 요건은 공고문 확인.'
       },
       {
+        id: 'pr-1218-busan-smartvalley',
+        title: '[부산] 서부산스마트밸리 노후공장 청년친화 리뉴얼사업 참여기업 재공고',
+        agency: '한국산업단지공단',
+        cat: '사업',
+        type: '지자체',
+        deadline: '2026-12-18',
+        amount: '고득점 20개사 · 지원 1.5억~5억 원(표기 상이, 원문 확인)',
+        link: 'https://www.beaconoi.io/programs/%EC%9E%90%EA%B8%88-%EC%84%9C%EB%B6%80%EC%82%B0%EC%8A%A4%EB%A7%88%ED%8A%B8%EB%B0%B8%EB%A6%AC-%EB%85%B8%ED%9B%84%EA%B3%B5%EC%9E%A5-%EC%B2%AD%EB%85%84%EC%B9%9C%ED%99%94-%EB%A6%AC%EB%89%B4%EC%96%BC%EC%82%AC%EC%97%85-%EC%B0%B8%EC%97%AC%EA%B8%B0%EC%97%85-%EB%AA%A8%EC%A7%91-%EC%9E%AC%EA%B3%B5%EA%B3%A0-%EB%AC%B8%ED%99%94%EC%84%A0-96b39126',
+        note: '접수 12-04 09:00 ~ 12-18 16:00. 서부산스마트밸리 내 50인 미만 제조기업. 공장 외관·복지·근로·녹지·문화 환경 개선 + 디자인 컨설팅, 자부담 3,000만 원 이상 필요.'
+      },
+      {
         id: 'pr-1220-kotra-logistics',
         title: '2027년 해외공동물류센터 사업',
         agency: 'KOTRA (대한무역투자진흥공사)',
@@ -347,6 +325,28 @@ window.WEB_HUB_CONFIG = {
         note: '부산TP 게시판 4605(~12-23)로 진행 중. 12-10 스냅샷에 있던 같은 사업의 12-11 표기 건은 기간이 지나 이 연장분으로 대체했습니다.'
       },
       {
+        id: 'pr-1223-sangse-page6',
+        title: '2026년 6차 상세페이지 제작지원사업',
+        agency: '중소벤처기업부 · 한국중소벤처기업유통원',
+        cat: '사업',
+        type: '정부',
+        deadline: '2026-12-23',
+        amount: '기업당 최대 600만 원',
+        link: 'https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128365',
+        note: '접수 12-09 ~ 12-23. 소상공인 B2C 상품 상세페이지 제작 지원.'
+      },
+      {
+        id: 'pr-1223-content6',
+        title: '2026년 6차 콘텐츠 제작 지원사업',
+        agency: '중소벤처기업부 · 한국중소벤처기업유통원',
+        cat: '사업',
+        type: '정부',
+        deadline: '2026-12-23',
+        amount: '확인 필요',
+        link: 'https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128364',
+        note: '접수 12-09 ~ 12-23. 온라인 판매·예약 소상공인 콘텐츠 제작 지원.'
+      },
+      {
         id: 'pr-1224-incheon-semi',
         title: '2027년 인천시·한국생산기술연구원 반도체 R&D 협력지원사업',
         agency: '인천광역시 · 한국생산기술연구원',
@@ -356,6 +356,17 @@ window.WEB_HUB_CONFIG = {
         amount: '확인 필요',
         link: 'https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128311',
         note: '접수 12-08 ~ 12-24. 인천 소재 반도체 소재·부품·후공정 패키징·장비 중소·중견기업. 이메일 접수(bk1004@kitech.re.kr).'
+      },
+      {
+        id: 'pr-1224-vietnam-grc',
+        title: '2026년 1차 베트남 글로벌 로봇센터(GRC) 구축사업 지원과제',
+        agency: '산업통상부 · 한국로봇산업진흥원',
+        cat: '사업',
+        type: '정부',
+        deadline: '2026-12-24',
+        amount: '확인 필요',
+        link: 'https://aitimeskorea.com/navigator/2026-1-grc-1qcg8um',
+        note: '오늘(12-15) 개시 ~ 12-24. 국내 로봇기업 또는 비영리기관. GRC 센터 공간 사용권·사무공간·로봇 교육공간 구축 지원. IRIS가 아닌 로봇산업진흥원 사업관리시스템 접수(문의 053-210-9982/9985). 링크는 스캔이 확보한 공고 안내 기사 — 원문은 진흥원 사업관리시스템에서 확인.'
       },
       {
         id: 'pr-1224-jobplus-1212',
@@ -391,6 +402,28 @@ window.WEB_HUB_CONFIG = {
         note: '접수 12-09 ~ 12-28. 마을기업 지정·육성.'
       },
       {
+        id: 'pr-1228-gmep',
+        title: '2027년 글로벌 액셀러레이팅(GMEP) 지원사업 주관기관 모집',
+        agency: '중소벤처기업부 · 창업진흥원',
+        cat: '사업',
+        type: '정부',
+        deadline: '2026-12-28',
+        amount: '9개 기관 내외 · 기관당 평균 3억7,500만 원 (협약 2년 1+1)',
+        link: 'https://jagm.kr/notices/bde8dc45-948b-4869-a5d8-3c8695205a48',
+        note: '접수 11-25 09:00 ~ 12-28 15:00. 공고 제2026-641호. 소관·관계부처 추천서 필수. 고등교육법 제2조 학교 및 소속기관(법인)은 신청 제외 — 대학 산학협력단 해당 여부는 원문 확인 필요. 창업기업 모집은 2027년 2월 별도 공고.'
+      },
+      {
+        id: 'pr-1228-fishery-fair',
+        title: '2027년 대한민국 수산대전 참여 유통업체 모집',
+        agency: '해양수산부 · 한국수산회',
+        cat: '사업',
+        type: '정부',
+        deadline: '2026-12-28',
+        amount: '확인 필요',
+        link: 'https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128372',
+        note: '접수 12-11 ~ 12-28. 국산 수산물 판매 온·오프라인 유통업체 모집.'
+      },
+      {
         id: 'pr-1230-renewable',
         title: '재생에너지 출력기준 자율접속제도 시범사업 재공고',
         agency: '기후에너지환경부 · 한국전력공사',
@@ -413,6 +446,50 @@ window.WEB_HUB_CONFIG = {
         note: '접수 12-10 ~ 12-30. IoT가전 수요기업 모집 — 개발·데이터분석 지원 범위는 공고문 확인.'
       },
 
+      {
+        id: 'pr-1231-energy-voucher',
+        title: '부산 소상공인 에너지바우처 지원 (20만 원)',
+        agency: '부산광역시',
+        cat: '사업',
+        type: '지자체',
+        deadline: '2026-12-31',
+        amount: '20만 원 (동백전 지급)',
+        link: 'https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128377',
+        note: '신청기간 12-31까지 연장(12-14 공고). 연매출 0원 초과 3억 원 이하·2026-08-31 이전 개업·부산 사업장 소상공인. 동백전 앱 접수, 시청 1층 민원센터 12-31까지 운영(이후 전화민원센터 1551-5301). 사용기한 2027-06-30, 사용처에 수도·택시·전기차충전 포함. ※ 12-14까지 ‘12-15 18:00 마감’으로 안내된 건이 연장된 것입니다.'
+      },
+      {
+        id: 'pr-1231-service-bm',
+        title: '2027년 서비스 BM(브랜드 마케팅) 해외진출 지원사업',
+        agency: '산업통상부 · KOTRA',
+        cat: '사업',
+        type: '정부',
+        deadline: '2026-12-31',
+        amount: '확인 필요',
+        link: 'https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128368',
+        note: '접수 12-14 ~ 12-31. 프랜차이즈·에듀테크·콘텐츠·헬스케어·ICT·기타 용역 서비스 분야 중소·중견기업. 무역투자24 접수.'
+      },
+      {
+        id: 'pr-1231-busan-global',
+        title: '[부산] 글로벌 교류·투자유치 지원사업 2026년 자율형 프로그램 참가기업 — 정정 공고',
+        agency: '부산기술창업투자원',
+        cat: '사업',
+        type: '지자체',
+        deadline: '2026-12-31',
+        amount: '지원 200만~300만 원 (원문 표기 상이)',
+        link: 'https://www.beaconoi.io/programs/%EC%88%98%EC%B6%9C-%EA%B8%80%EB%A1%9C%EB%B2%8C-%EA%B5%90%EB%A5%98-%ED%88%AC%EC%9E%90%EC%9C%A0%EC%B9%98-%EC%A7%80%EC%9B%90%EC%82%AC%EC%97%85-2026%EB%85%84-%EC%9E%90%EC%9C%A8%ED%98%95-%ED%94%84%EB%A1%9C%EA%B7%B8%EB%9E%A8-%EC%B0%B8%EA%B0%80-%EA%B8%B0%EC%97%85-%EB%AA%A8-d8ec096b',
+        note: '상시모집 ~ 12-31(예산 소진 시). 부산 소재 업력 7년 이내(신산업 10년) 기술창업기업. 부산창업포털 접수, 매월 첫째 주 심사. 12-14 정정 공고 반영.'
+      },
+      {
+        id: 'pr-1231-busan-manufacture',
+        title: '[부산] 제조산업 산업전환을 통한 혁신성장 지원 사업 참여기업',
+        agency: '부산경영자총협회',
+        cat: '사업',
+        type: '지자체',
+        deadline: '2026-12-31',
+        amount: '신규 채용 1인당 1,000만 원 · 기업별 최대 4,000만 원',
+        link: 'https://www.beaconoi.io/programs/%EC%9D%B8%EB%A0%A5-%EB%B6%80%EC%82%B0-%EC%A0%9C%EC%A1%B0%EC%82%B0%EC%97%85-%EC%82%B0%EC%97%85%EC%A0%84%ED%99%98%EC%9D%84-%ED%86%B5%ED%95%9C-%ED%98%81%EC%8B%A0%EC%84%B1%EC%9E%A5-%EC%A7%80%EC%9B%90-%EC%82%AC%EC%97%85-%EC%B0%B8%EC%97%AC-%EA%B8%B0%EC%97%85-%EB%AA%A8-3c9cc9ce',
+        note: '공고일 ~ 12-31(예산 소진 시). 부산 5인 이상 제조 중소·중견(기계·부품·철강·자동차). 산업전환 도입 후 신규 채용 시 지원, 월 1회 선정위원회. 접수 이메일 car@bsef.kr.'
+      },
       {
         id: 'pr-1231-busan-ai-pc',
         title: '[부산] 부산AI실증지원센터 고성능 컴퓨터 이용 지원',
@@ -482,6 +559,28 @@ window.WEB_HUB_CONFIG = {
         note: '접수 12-10 ~ 2027-01-13. 뿌리산업 선도기업 육성 — 지원 항목은 공고문 확인.'
       },
       {
+        id: 'pr-0114-joint-farming',
+        title: '2027년 공동영농 확산지원 사업자 모집',
+        agency: '농림축산식품부',
+        cat: '사업',
+        type: '정부',
+        deadline: '2027-01-14',
+        amount: '확인 필요',
+        link: 'https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128370',
+        note: '접수 12-31 ~ 2027-01-14. 공동영농 요건을 충족하는 농업법인 모집.'
+      },
+      {
+        id: 'pr-0114-kddf-2027',
+        title: '2027년 제1차 국가신약개발사업 신규지원 대상과제 통합공고',
+        agency: '과학기술정보통신부 · 국가신약개발재단(KDDF)',
+        cat: '과제',
+        type: '정부',
+        deadline: '2027-01-14',
+        amount: '확인 필요 (공고번호 KDDF_2027_01)',
+        link: 'https://www.iris.go.kr/contents/retrieveBsnsAncmView.do?ancmId=023737&ancmPrg=ancmIng',
+        note: '공고 12-15, 접수 2027-01-02 09:00 ~ 2027-01-14 14:00(IRIS). 신약 기반 확충(유효·선도물질)·R&D 생태계 구축(후보물질·비임상)·임상 개발(1·2상). 2026년 2차 대비 제출서류·양식 다수 변경 — 공고문·붙임 숙지 필수, 폐쇄형 문서(hwp·doc·ppt) 업로드 불가(hwpx·docx·pptx), 기관담당자 승인까지 완료해야 최종 접수.'
+      },
+      {
         id: 'pr-0121-manufacturing-auto',
         title: '2027년 제조기반기업 공정자동화 구축 지원사업',
         agency: '중소벤처기업부 · 한국생산기술연구원',
@@ -489,8 +588,8 @@ window.WEB_HUB_CONFIG = {
         type: '정부',
         deadline: '2027-01-21',
         amount: '확인 필요',
-        link: 'https://www.bizinfo.go.kr/sii/siia/selectSIIA200View.do?cpage=1&hashCode=02&rows=15',
-        note: '접수 12-11 ~ 2027-01-21. 제조 중소기업 공정자동화 구축 — 지원한도·자부담 비율은 공고문 확인.'
+        link: 'https://www.mss.go.kr/site/smba/ex/bbs/View.do?bcIdx=1073326&cbIdx=310',
+        note: '중기부 정식 수정 공고 제2026-677호(12-14 등록, 담당 제조혁신과), 접수 12-14 ~ 2027-01-21. 기업마당 1053호 대비 수정 공고 — 지원한도·자부담 비율은 부처 원문 공고문 확인.'
       },
       {
         id: 'pr-0121-robot-innovation',
@@ -502,6 +601,17 @@ window.WEB_HUB_CONFIG = {
         amount: '확인 필요',
         link: 'https://www.bizinfo.go.kr/sii/siia/selectSIIA200View.do?cpage=1&hashCode=02&rows=15',
         note: '접수 12-11 ~ 2027-01-21. 로봇 도입·공정혁신 지원 — 지원 규모는 공고문 확인.'
+      },
+      {
+        id: 'pr-0127-medical-device',
+        title: '2027년 국산의료기기 사용자(의료기관) 임상평가 지원 사업',
+        agency: '보건복지부 · 한국보건산업진흥원',
+        cat: '사업',
+        type: '정부',
+        deadline: '2027-01-27',
+        amount: '확인 필요',
+        link: 'https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128375',
+        note: '접수 12-09 ~ 2027-01-27. 국내 의료기기 제조기업(주관) + 임상평가가 가능한 의료기관 참여 — 대학병원·보건의료 분야 산학협력 연결 검토.'
       },
       {
         id: 'pr-0129-ktalpha',
@@ -533,8 +643,8 @@ window.WEB_HUB_CONFIG = {
         type: '정부',
         deadline: '2027-01-31',
         amount: '25개 사업 37개 과제 · 898.18억 원 이내',
-        link: 'https://vster.kr/programs/76600',
-        note: '접수 2026-12 ~ 2027-01(매체 표기 마감 2027-01-31 — IRIS 공고문으로 재확인 필요). 그린란드 빙하·북극해·해양환경·해양생명자원·블루카본·스마트수산물 유통·항만 안전·자율하역 등. 주관·공동·위탁기관이 모두 달라 대학은 공동·위탁 참여 검토. 선정평가 2027-02~03.'
+        link: 'https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128371',
+        note: '12-14 등록. 지금은 사전 공고(예고) 단계이고 접수는 세부사업별로 다릅니다 — IRIS 접수, 마감은 IRIS 공고문으로 재확인 필요. 국가연구개발혁신법 제2조3호·해양수산과학기술육성법 제8조1항 해당 기관. 주관·공동·위탁기관을 모두 다른 기관으로 구성해야 해 대학은 공동·위탁 참여 검토. 그린란드 빙하·북극해·해양환경·해양생명자원·블루카본·스마트수산물 유통·항만 안전·자율하역 등.'
       },
       {
         id: 'pr-0202-kr-es-energy-1214',
@@ -559,7 +669,18 @@ window.WEB_HUB_CONFIG = {
         note: '접수 12-11 ~ 2027-06-02. 대학·기업 연계 인턴십(학점 인정) — 대학 참여 신청·기업 매칭 요건은 공고문 확인.'
       },
       {
-        id: 'pr-ateu2027-1212',
+        id: 'pr-0108-food-function',
+        title: '2027년 식품 기능성평가 지원 사업',
+        agency: '농림축산식품부 · 한국식품연구원',
+        cat: '사업',
+        type: '정부',
+        deadline: '2027-01-08',
+        amount: '확인 필요',
+        link: 'https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128369',
+        note: '접수 12-14 ~ 2027-01-08. 국산 농산물(축산물·임산물 포함) 유래 식품소재 기능성 규명 — 중소기업 대상.'
+      },
+      {
+        id: 'pr-ateu2027-1215',
         title: '2027년 첨단산업 특성화대학 재정지원 사업 (반도체·로봇·이차전지·바이오·항공방산)',
         agency: '교육부 · 한국산업기술진흥원(KIAT)',
         cat: '사업',
@@ -567,7 +688,7 @@ window.WEB_HUB_CONFIG = {
         deadline: '2027-01-08',
         amount: '신규·전환 15개 사업단 603억 원 (2027년분) · 전체 40개 사업단 1,448억 원',
         link: 'https://www.moe.go.kr/boardCnts/viewRenew.do?boardID=294&boardSeq=108042&lev=0&m=020402&opType=N&s=moe',
-        note: '교육부 공고 제2026-452호. 접수 12-17 ~ 2027-01-08. 12-11 세부 확정 — 로봇 7개교로 확대, 항공방산 첫 도입. 사업 설명회 12-15 16:40 더리버사이드호텔 7층(사전신청 12-11 마감, 추가 신청 불필요, 문의 KIAT 02-6009-3283). 대학·지자체·기업 10% 이상 대응투자 의무.'
+        note: '교육부 공고 제2026-452호. 접수 12-17 ~ 2027-01-08. 12-11 세부 확정 — 로봇 7개교로 확대, 항공방산 첫 도입. 통합 설명회(2차)는 12-15 14:00~17:50 더리버사이드호텔 7층 콘서트홀(서울 서초 강남대로107길 6, 주차 불가) — 전일 보도된 16:40은 오기, 14:00 시작으로 정정. 대학·지자체·기업 10% 이상 대응투자 의무. 문의 첨단산업 특성화대학 이자운 선임연구원 02-6009-3283.'
       },
 
       /* ── 기한 미정 · 상시 ── */
@@ -625,6 +746,18 @@ window.WEB_HUB_CONFIG = {
         amount: '사업비 70% 이내 융자',
         link: 'https://www.thestart.kr/news/newsview.php?ncode=1065585034322340',
         note: '예산 소진 시까지 수시 접수. 석유·해외광물자원개발사업자 대상 융자 — 기업 참여 과제의 재원 검토용. 원문 링크는 스캔이 확보한 공고 묶음 기사입니다.'
+      },
+      {
+        id: 'pr-always-busan-fund',
+        title: '[부산] 2026년도 부산광역시 중소기업 자금지원계획 7차 변경 공고',
+        agency: '부산광역시',
+        cat: '사업',
+        type: '지자체',
+        deadline: '',
+        always: true,
+        amount: '1조180억 원 규모 (이차보전·저금리 융자·특례보증)',
+        link: 'https://www.beaconoi.io/programs/%EC%9E%90%EA%B8%88-2026%EB%85%84%EB%8F%84-%EB%B6%80%EC%82%B0%EA%B4%91%EC%97%AD%EC%8B%9C-%EC%A4%91%EC%86%8C%EA%B8%B0%EC%97%85-%EC%9E%90%EA%B8%88%EC%A7%80%EC%9B%90%EA%B3%84%ED%9A%8D-7%EC%B0%A8-%EB%B3%80%EA%B2%BD-%EA%B3%B5%EA%B3%A0-bea5a225',
+        note: '상시(자금별 차수별, 소진 시까지). 부산 본사·사업장 중소기업·소상공인. 접수: 부산경제진흥원·기술보증기금·신용보증기금·부산신용보증재단 등. 12-14 7차 변경 공고 반영.'
       },
       {
         id: 'pr-iris',
