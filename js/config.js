@@ -468,7 +468,7 @@ window.WEB_HUB_CONFIG = {
         note: '접수 12-14 ~ 12-28. 건설기계·건설기술 기업 대상 일본 치바 시장진출 한국관 참가 모집.'
       },
       {
-        id: 'pr-1228-quantum',
+        id: 'pr-1228-quantum-challenge',
         title: '2027년도 국산양자컴퓨터 그랜드 제조 챌린지 신규과제',
         agency: '과학기술정보통신부 · 한국연구재단',
         cat: '과제',
