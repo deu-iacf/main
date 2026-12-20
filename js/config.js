@@ -54,8 +54,8 @@ window.WEB_HUB_CONFIG = {
      '연구과제 도우미 > 공모 목록' 맨 위에 표시됩니다. 공고 자료를 새로 받아
      SEED.projects 를 교체할 때 이 값과 SEED_VERSION.projects 를 함께 올려 주세요. */
   PROJECT_INFO: {
-    updated: '2026-12-20 06:40',
-    label: '2026-12-20 모닝 스캔 기준',
+    updated: '2026-12-21 06:40',
+    label: '2026-12-21 모닝 스캔 기준',
     source: '아침 스캔 확인분 — 교육부·과기정통부·산업통상부·중소벤처기업부·보건복지부·농림축산식품부·해양수산부·기후에너지환경부·식약처·NRF·국가신약개발사업단·IRIS·기업마당·KOTRA·창업진흥원·한국로봇산업진흥원·부산광역시·부산TP 공고',
     note: '확인된 원문만 담았습니다. 신청기간·지원규모가 확인되지 않은 건은 그대로 표기했습니다.'
   },
@@ -63,7 +63,7 @@ window.WEB_HUB_CONFIG = {
   /* ---------- 6-2) 처음 자료(SEED) 버전 ----------
      값을 올리면 그 자료는 새 시드로 다시 깔립니다. 관리자가 직접 등록·수정한
      항목(updatedAt 이 있는 자료)은 지우지 않고 그대로 남깁니다. */
-  SEED_VERSION: { projects: 12 },
+  SEED_VERSION: { projects: 13 },
 
   /* ---------- 7) 호실 기본값 ----------
      운영 시간·안내 문구는 관리자 콘솔에서 바꾸면 그 값이 우선합니다.
@@ -141,88 +141,10 @@ window.WEB_HUB_CONFIG = {
   SEED: {
 
     /* ---------- 연구과제 도우미 : 공모 목록 ----------
-       2026-12-20 아침 스캔(handoffs/☀️-12월-20일-아침-스캔/briefing-data.md §5)에서 확인된
+       2026-12-21 아침 스캔(handoffs/☀️-12월-21일-아침-스캔/briefing-data.md §5)에서 확인된
        실제 공고만 넣었습니다. 링크는 모두 스캔에서 확인한 공식 원문입니다.
        · D-day는 오늘 날짜로 자동 계산됩니다. · 신청기간·규모가 '확인 필요'인 건은 그대로 표기했습니다. */
     projects: [
-      /* ── 12월 마감 임박 (12-20) ── */
-      {
-        id: 'pr-1220-nrf-aihpc-policy',
-        title: '[NRF 정책연구과제] AI·HPC 컴퓨팅 핵심요소기술 국산화 및 실증·테스트베드 R&D 신규사업 기획',
-        agency: '과학기술정보통신부 · 한국연구재단 정보융합기술단',
-        cat: '과제',
-        type: '정부',
-        deadline: '2026-12-20',
-        amount: '5,000만 원 (간접비·VAT 포함) · 5개월(2026-12~2027-04)',
-        link: 'https://vster.kr/programs/77082',
-        note: '접수 12-14 ~ 12-20 10:00. 대학 조교수 이상 또는 정출연 선임급 이상(박사), 유사사업 경력 5년 이상. 2028~2031 신규사업(과학연구용 AI 컴퓨팅 인프라 통합 실증) 추진계획(안)·세부과제 RFP(안) 작성. ★제출은 전자공문 — 산학협력단장 직인 필수(날인 없는 공문·신청서는 무효), 산학협력단 사전 요청 필요. 문의 042-869-7736.'
-      },
-      {
-        id: 'pr-1220-nrf-ai-precision-medicine',
-        title: '[NRF 사전공고] 2027년 임상·인체유래물 연계 AI 정밀의료 연구거점 구축',
-        agency: '과학기술정보통신부 · 한국연구재단 차세대바이오단',
-        cat: '과제',
-        type: '정부',
-        deadline: '2026-12-20',
-        amount: '정부지원 770억 원 (1차년 160억) · 2027-04~2030-12',
-        link: 'https://www.syu.ac.kr/rnd/%ed%95%9c%ea%b5%ad%ec%97%b0%ea%b5%ac%ec%9e%ac%eb%8b%a8-%ec%82%ac%ec%a0%84%ea%b3%b5%ea%b3%a0-%ed%95%9c%ea%b5%ad%ec%97%b0%ea%b5%ac%ec%9e%ac%eb%8b%a8-2027%eb%85%84%eb%8f%84-%ec%9e%84%ec%83%81%c2%b7%ec%9d%b8%ec%b2%b4%ec%9c%a0%eb%9e%98%eb%ac%bc-%ec%97%b0/',
-        note: '의견수렴 12-13 ~ 12-20 13:00. 지정공모 1과제. 주관: 대학·출연(연)·국공립연·특정연·기업·비영리법인(병원 등), 필수참여 기업+병원 등 비영리법인. 의견수렴 단계로 기획마루 접수.'
-      },
-      {
-        id: 'pr-1220-kotra-logistics',
-        title: '2027년 해외공동물류센터 사업',
-        agency: 'KOTRA (대한무역투자진흥공사)',
-        cat: '사업',
-        type: '정부',
-        deadline: '2026-12-20',
-        amount: '확인 필요',
-        link: 'https://www.bizinfo.go.kr/sii/siia/selectSIIA200View.do?cpage=1&hashCode=02&rows=15',
-        note: '접수 12-08 ~ 12-20. 해외 공동물류센터 이용·운영 지원 — 지원 대상·물량 조건은 공고문 확인.'
-      },
-      {
-        id: 'pr-1220-nrf-netzero-solar',
-        title: '[NRF 사전공고] 2027년도 Net-zero 구현 초격차 태양전지개발사업 신규과제',
-        agency: '과학기술정보통신부 · 한국연구재단(NRF) 에너지·환경단',
-        cat: '과제',
-        type: '정부',
-        deadline: '2026-12-20',
-        amount: '3개 과제 50억 원 (1차년 9개월: 30.74억·9.63억·9.63억)',
-        link: 'https://www.syu.ac.kr/rnd/%ec%82%ac%ec%a0%84%ea%b3%b5%ea%b3%a0-%ed%95%9c%ea%b5%ad%ec%97%b0%ea%b5%ac%ec%9e%ac%eb%8b%a8-2027%eb%85%84%eb%8f%84-net-zero%ea%b5%ac%ed%98%84%ec%b4%88%ea%b2%a9%ec%b0%a8%ed%83%9c%ec%96%91%ec%a0%84/',
-        note: '의견수렴 12-16 ~ 12-20 18:00. 전부 지정공모, 주관 대학·출연(연) 또는 제한없음 — 의견수렴 단계로 과제 신청 아님.'
-      },
-      {
-        id: 'pr-1220-nrf-green-water-energy',
-        title: '[NRF 사전공고] 2027년도 기후적응형 Green Water-Energy Link 프레임워크 기술개발사업',
-        agency: '과학기술정보통신부 · 한국연구재단(NRF) 에너지·환경단',
-        cat: '과제',
-        type: '정부',
-        deadline: '2026-12-20',
-        amount: '1과제(컨소시엄) · 1차년 10억 원 · 총 정부지원 235억 원',
-        link: 'https://www.syu.ac.kr/rnd/%ec%82%ac%ec%a0%84%ea%b3%b5%ea%b3%a0-%ed%95%9c%ea%b5%ad%ec%97%b0%ea%b5%ac%ec%9e%ac%eb%8b%a8-2027%eb%85%84%eb%8f%84-%ea%b8%b0%ed%9b%84%ec%a0%81%ec%9d%91%ed%98%95-green-water-energy-link-%ed%94%84/',
-        note: '의견수렴 12-16 ~ 12-20 18:00. 2027-04~2031-12, 2개 주관과제, 품목공모로 대학 주관 가능 — 의견수렴 단계로 과제 신청 아님.'
-      },
-      {
-        id: 'pr-1220-nrf-next-resource-cycle',
-        title: '[NRF 사전공고] 2027년도 기후탄력형 차세대자원순환기술개발사업 신규과제',
-        agency: '과학기술정보통신부 · 한국연구재단(NRF) 에너지·환경단',
-        cat: '과제',
-        type: '정부',
-        deadline: '2026-12-20',
-        amount: '3개 과제 11억5,400만 원 (4.61억·3.46억·3.46억)',
-        link: 'https://www.syu.ac.kr/rnd/%ec%82%ac%ec%a0%84%ea%b3%b5%ea%b3%a0-%ed%95%9c%ea%b5%ad%ec%97%b0%ea%b5%ac%ec%9e%ac%eb%8b%a8-2027%eb%85%84%eb%8f%84-%ea%b8%b0%ed%9b%84%ed%83%84%eb%a0%a5%ed%98%95%ec%b0%a8%ec%84%b8%eb%8c%80%ec%9e%90/',
-        note: '의견수렴 12-16 ~ 12-20 18:00. 지정공모, 대학 주관 가능 — 의견수렴 단계로 과제 신청 아님.'
-      },
-      {
-        id: 'pr-1220-nrf-climate-tech',
-        title: '[NRF 사전공고] 2027년도 개도국기후기술실증연구사업 신규과제 의견수렴',
-        agency: '과학기술정보통신부 · 한국연구재단(NRF)',
-        cat: '과제',
-        type: '정부',
-        deadline: '2026-12-20',
-        amount: '3,375백만 원 · 3개 과제 (과제당 1차년 1,125백만 원)',
-        link: 'https://plan.nrf.re.kr/site/kor/html/sub01/0103.html?mode=V&site_dvs_cd=kor&mng_no=11484',
-        note: '의견수렴 2026-12-16 ~ 12-20 18:00(기획마루, 과제 신청 아님). 청정수소 생산(수전해)·저장·활용 개도국 현지 실증, 친환경 해양에너지 통합시스템 실해역 실증 — 품목공모 3과제, 주관기관 유형 제한 없음(대학 주관 가능). 문의 한국연구재단 에너지·환경단 042-869-6469.'
-      },
       /* ── 12월 중순 ~ 말 마감 ── */
       {
         id: 'pr-1221-busan-seogu',
