@@ -63,7 +63,7 @@ window.WEB_HUB_CONFIG = {
   /* ---------- 6-2) 처음 자료(SEED) 버전 ----------
      값을 올리면 그 자료는 새 시드로 다시 깔립니다. 관리자가 직접 등록·수정한
      항목(updatedAt 이 있는 자료)은 지우지 않고 그대로 남깁니다. */
-  SEED_VERSION: { projects: 14 },
+  SEED_VERSION: { projects: 15 },
 
   /* ---------- 7) 호실 기본값 ----------
      운영 시간·안내 문구는 관리자 콘솔에서 바꾸면 그 값이 우선합니다.
@@ -1006,7 +1006,7 @@ window.WEB_HUB_CONFIG = {
         note: '접수 12-16 ~ 2027-01-12. 대구 수성구 알파시티(스마트도시 특화단지) 내 실증을 수행하는 국내 법인사업자 — 이메일 smartcity@dgtp.or.kr.'
       },
       {
-        id: 'pr-0602-ict-internship',
+        id: 'pr-0112-ict-internship',
         title: '2027년 ICT 학점연계 프로젝트 인턴십 사업',
         agency: '과학기술정보통신부 · 정보통신기획평가원(IITP) · 한국정보산업연합회',
         cat: '사업',
