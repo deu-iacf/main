@@ -701,6 +701,51 @@ details.help code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11
 .defList dd{margin:0;flex:1;min-width:0;word-break:keep-all}
 .modalErr{margin-top:10px}
 
+/* ---------- 통합 검색 모달 ---------- */
+.gsModal{align-items:flex-start;padding:clamp(12px,6vh,56px) 12px 16px}
+.gsSheet{max-width:720px;padding:0;overflow:hidden;display:flex;flex-direction:column;max-height:min(84dvh,760px)}
+.gsHead{display:flex;align-items:center;gap:8px;padding:11px 12px 11px 16px;border-bottom:1px solid var(--line);flex:0 0 auto}
+.gsHeadIco{font-size:17px;line-height:1;flex:0 0 auto}
+.gsInput{flex:1 1 auto;min-width:0;font:inherit;font-size:15px;font-weight:600;color:var(--ink);background:transparent;border:0;outline:0;padding:8px 2px}
+.gsInput::placeholder{color:var(--ink-3);font-weight:500}
+.gsInput::-webkit-search-cancel-button{-webkit-appearance:none}
+.gsSheet .gsX{position:static;flex:0 0 auto;width:34px;height:34px}
+.gsBody{overflow:auto;padding:12px 16px 16px;min-height:120px;flex:1 1 auto;-webkit-overflow-scrolling:touch}
+.gsHintTitle{margin:0;font-size:12.5px;font-weight:800;color:var(--ink)}
+.gsScope{margin:6px 0 0;font-size:11.5px;color:var(--ink-3);line-height:1.7}
+.gsScope b{color:var(--ink-2)}
+.gsChips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.gsChip{font:inherit;font-size:12px;font-weight:700;color:var(--ink-2);background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:6px 11px;cursor:pointer}
+.gsChip:hover,.gsChip:focus-visible{border-color:var(--brand);color:var(--brand-strong);background:var(--brand-soft)}
+.gsSummary{margin:0 0 6px;font-size:12.5px;color:var(--ink-2)}
+.gsSummary b{color:var(--ink)}
+.gsGroup{margin-top:12px}
+.gsGroup:first-of-type{margin-top:0}
+.gsGroupHead{display:flex;align-items:center;gap:8px;margin:0 0 2px}
+.gsGroupName{font-size:12px;font-weight:800;color:var(--ink-2)}
+.gsCount{margin-left:auto;font-size:11px;font-weight:800;color:var(--brand-strong);background:var(--brand-soft);border-radius:999px;padding:1px 8px;white-space:nowrap}
+.gsList{display:flex;flex-direction:column}
+.gsItem{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font:inherit;color:inherit;background:transparent;border:0;border-top:1px solid var(--line);padding:9px 4px;cursor:pointer}
+.gsItem:first-child{border-top:0}
+.gsItem:hover,.gsItem:focus-visible{background:var(--brand-soft);outline:0}
+.gsItemTx{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+.gsItemTx b{font-size:13px;font-weight:700;line-height:1.4;word-break:keep-all;color:var(--ink)}
+.gsItemTx i{font-style:normal;font-size:11px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gsItemTx mark{background:rgba(255,214,64,.55);color:inherit;border-radius:3px;padding:0 1px}
+.gsGo{flex:0 0 auto;font-size:13px;font-weight:800;color:var(--ink-3)}
+.gsItem:hover .gsGo{color:var(--brand-strong)}
+.gsMore{font:inherit;font-size:11.5px;font-weight:800;color:var(--brand-strong);background:transparent;border:0;padding:8px 4px 2px;cursor:pointer;text-align:left}
+.gsMore:hover{text-decoration:underline}
+.gsEmpty{padding:16px 4px 6px;text-align:center;font-size:12.5px;color:var(--ink-3);line-height:1.7}
+.gsEmpty b{color:var(--ink-2)}
+@media (max-width:560px){
+  .gsModal{padding:10px 8px 12px}
+  .gsSheet{border-radius:16px;max-height:88dvh}
+  .gsBody{padding:10px 12px 14px}
+  .gsInput{font-size:14px}
+  .gsItemTx i{font-size:10.5px}
+}
+
 /* ---------- 토스트 ---------- */
 #toast,.rmToast{
   position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));
@@ -781,6 +826,22 @@ details.help code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11
 .mainNav{order:2;flex:1 1 auto;flex-wrap:nowrap;overflow-x:auto;margin-left:2px;padding:2px 0}
 .mainNav button{font-size:12.8px;padding:7px 10px}
 .headRight{order:3;flex:0 0 auto;margin-left:0}
+/* 헤더 통합 검색 버튼 */
+.gsBtn{
+  display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:12.5px;font-weight:700;
+  color:var(--ink-2);background:var(--surface-2);border:1px solid var(--line);
+  border-radius:999px;padding:6px 12px 6px 10px;cursor:pointer;white-space:nowrap;
+  transition:border-color .15s,background .15s,color .15s;
+}
+.gsBtn:hover{border-color:var(--brand);color:var(--brand-strong);background:var(--brand-soft)}
+.gsBtn:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.gsBtnIco{font-size:13px;line-height:1}
+.gsBtnKbd{font:inherit;font-size:10px;font-weight:800;color:var(--ink-3);border:1px solid var(--line);border-radius:6px;padding:1px 5px;background:var(--surface)}
+@media (max-width:700px){
+  .gsBtn{padding:6px 8px;gap:0}
+  .gsBtnTx,.gsBtnKbd{display:none}
+  .gsBtnIco{font-size:15px}
+}
 .adminBadge{
   display:inline-flex;align-items:center;gap:5px;white-space:nowrap;
   font:inherit;font-size:12px;font-weight:800;cursor:pointer;
@@ -796,6 +857,11 @@ details.help code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11
   .headRight{order:2}
   .logoImg{height:24px}
   .brandDiv{height:20px}
+}
+/* 390px 폰 폭에서도 5개 메뉴가 가로 스크롤 없이 한 줄에 들어오게 글자·여백을 줄인다 */
+@media (max-width:560px){
+  .mainNav{gap:0}
+  .mainNav button{font-size:12px;padding:6px 5px;letter-spacing:-.02em}
 }
 @media (max-width:420px){
   .logoImg{height:21px}
@@ -1758,6 +1824,37 @@ details.help code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11
 .wbPill b{font-size:17px;font-weight:800;letter-spacing:-.02em;line-height:1.1;white-space:nowrap;font-variant-numeric:tabular-nums}
 .wbPill b i{font-style:normal;font-size:10.5px;font-weight:700;color:#a9c4e4;margin-left:1px}
 
+/* ---------- 1-2단 : 역할별 빠른 동선 ---------- */
+.roleBar{
+  display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;
+  padding:8px 10px;border:1px solid var(--line);border-radius:14px;
+  background:var(--surface);box-shadow:var(--shadow-sm);
+}
+.roleTabs{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:var(--brand-soft);border:1px solid var(--line);flex:0 0 auto}
+.roleTab{font:inherit;font-size:12px;font-weight:800;letter-spacing:-.01em;padding:6px 12px;border:0;border-radius:999px;background:transparent;color:var(--ink-2);cursor:pointer;white-space:nowrap}
+.roleTab:hover{color:var(--ink)}
+.roleTab:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.roleTab.on{background:var(--surface);color:var(--brand-strong);box-shadow:var(--shadow-sm)}
+.roleLinks{flex:1 1 320px;min-width:0}
+.rolePanel{display:flex;gap:6px;flex-wrap:wrap;min-width:0}
+.roleLink{
+  font:inherit;font-size:12.5px;font-weight:700;color:var(--ink);cursor:pointer;
+  display:inline-flex;align-items:center;gap:5px;padding:7px 12px;border-radius:999px;
+  border:1px solid var(--line);background:var(--surface-2);white-space:nowrap;
+  transition:border-color .15s,background .15s,color .15s;
+}
+.roleLink:hover{border-color:var(--brand);background:var(--brand-soft);color:var(--brand-strong)}
+.roleLink:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.roleIco{font-size:13px;line-height:1}
+@media (max-width:560px){
+  .roleBar{align-items:stretch;padding:8px}
+  .roleTabs{width:100%}
+  .roleTab{flex:1 1 0;padding:7px 8px}
+  .roleLinks{flex:1 1 100%}
+  .rolePanel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .roleLink{justify-content:center;padding:8px 6px;font-size:12px;min-width:0;overflow:hidden;text-overflow:ellipsis}
+}
+
 /* ---------- 2단 : 업무 2컬럼 ---------- */
 .dash2{display:grid;gap:16px;grid-template-columns:minmax(0,1.28fr) minmax(0,.9fr);align-items:stretch}
 .dash2 > *{min-width:0}
@@ -2202,9 +2299,10 @@ details.help code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11
 @media (max-width:640px){
   .projToolbar{padding:8px}
   .ptSearch{flex:1 1 100%}
-  .ptSel{flex:1 1 0;min-width:0}
+  /* 유형·기관 드롭다운은 두 개가 한 줄을 나눠 갖고, 토글 버튼은 다음 줄로 내린다 */
+  .ptSel{flex:1 1 140px;min-width:0}
   .ptSel select{max-width:100%;width:100%;flex:1 1 auto}
-  .ptToggle{flex:0 0 auto}
+  .ptToggle{flex:1 1 auto;justify-content:center}
   .ptBottom .spacer{flex:1 1 0}
 }
 

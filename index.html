@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#0b2447">
 <title>산학협력단 WORKSPACE</title>
 <link rel="icon" type="image/png" href="./assets/deu-mark.png">
-<link rel="stylesheet" href="./css/hub.css?v=20261225a">
+<link rel="stylesheet" href="./css/hub.css?v=20261225b">
 </head>
 <body>
 
@@ -35,6 +35,11 @@
     </nav>
 
     <div class="headRight">
+      <button class="gsBtn" type="button" id="globalSearchBtn" aria-label="통합 검색" aria-haspopup="dialog" aria-controls="searchModal" title="통합 검색 (Ctrl+K)">
+        <span class="gsBtnIco" aria-hidden="true">🔎</span>
+        <span class="gsBtnTx">통합 검색</span>
+        <kbd class="gsBtnKbd">Ctrl K</kbd>
+      </button>
       <div class="account" id="accountBox"></div>
     </div>
   </div>
@@ -79,6 +84,19 @@
   </div>
 </div>
 
+<!-- ===================== 통합 검색 모달 ===================== -->
+<div class="modal gsModal" id="searchModal" role="dialog" aria-modal="true" aria-labelledby="searchTitle" aria-hidden="true">
+  <div class="sheet gsSheet">
+    <h2 class="srOnly" id="searchTitle">통합 검색</h2>
+    <div class="gsHead">
+      <span class="gsHeadIco" aria-hidden="true">🔎</span>
+      <input type="search" id="globalSearchInput" class="gsInput" placeholder="공모 · 서식·규정 · FAQ · 맛집 · 가족회사 · 앱스 검색" aria-label="통합 검색어" autocomplete="off" spellcheck="false" enterkeyhint="search">
+      <button class="xBtn gsX" type="button" id="globalSearchClose" aria-label="닫기">✕</button>
+    </div>
+    <div class="gsBody" id="globalSearchBody" aria-live="polite"></div>
+  </div>
+</div>
+
 <!-- ===================== 안내 모달 ===================== -->
 <div class="modal" id="infoModal" role="dialog" aria-modal="true" aria-labelledby="infoTitle" aria-hidden="true">
   <div class="sheet">
@@ -92,29 +110,30 @@
 
 <div id="toast" role="status"></div>
 
-<script src="./js/config.js?v=20261225a"></script>
-<script src="./js/auth.js?v=20261225a"></script>
+<script src="./js/config.js?v=20261225b"></script>
+<script src="./js/auth.js?v=20261225b"></script>
 <script src="./js/api.js"></script>
-<script src="./js/store.js?v=20261225a"></script>
+<script src="./js/store.js?v=20261225b"></script>
 <script src="./js/ui.js"></script>
 <script src="./js/charts.js"></script>
-<script src="./js/hub-docs.js?v=20261225a"></script>
+<script src="./js/hub-docs.js?v=20261225b"></script>
 <!-- 엑셀 읽기/쓰기 : 공식 SheetJS CDN (막힌 환경에서는 hub-excel.js 가 CSV·내장 해석으로 동작) -->
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 <script src="./js/hub-excel.js"></script>
 <script src="./js/rooms-core.js"></script>
-<script src="./js/rooms.js?v=20261225a"></script>
-<script src="./js/view-home.js?v=20261225a"></script>
-<script src="./js/view-projects.js?v=20261225a"></script>
-<script src="./js/view-survey.js?v=20261225a"></script>
-<script src="./js/view-finance.js?v=20261225a"></script>
-<script src="./js/view-kpi.js?v=20261225a"></script>
-<script src="./js/view-planning.js?v=20261225a"></script>
-<script src="./js/view-apps.js?v=20261225a"></script>
-<script src="./js/view-apps-hub.js?v=20261225a"></script>
-<script src="./js/view-meals.js?v=20261225a"></script>
-<script src="./js/view-forms.js?v=20261225a"></script>
-<script src="./js/view-family.js?v=20261225a"></script>
-<script src="./js/hub.js?v=20261225a"></script>
+<script src="./js/rooms.js?v=20261225b"></script>
+<script src="./js/view-home.js?v=20261225b"></script>
+<script src="./js/view-projects.js?v=20261225b"></script>
+<script src="./js/view-survey.js?v=20261225b"></script>
+<script src="./js/view-finance.js?v=20261225b"></script>
+<script src="./js/view-kpi.js?v=20261225b"></script>
+<script src="./js/view-planning.js?v=20261225b"></script>
+<script src="./js/view-apps.js?v=20261225b"></script>
+<script src="./js/view-apps-hub.js?v=20261225b"></script>
+<script src="./js/view-meals.js?v=20261225b"></script>
+<script src="./js/view-forms.js?v=20261225b"></script>
+<script src="./js/view-family.js?v=20261225b"></script>
+<script src="./js/hub.js?v=20261225b"></script>
+<script src="./js/search.js?v=20261225b"></script>
 </body>
 </html>

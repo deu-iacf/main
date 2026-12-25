@@ -19,8 +19,9 @@
  *   · 회의실_예약 : 회의실 예약·차단 한 줄씩
  *   · 회의실_설정 : 호실별 운영 시간·정원·안내 문구
  *   · 공모_목록 / 가족회사 / 맛집_목록 / 규정_서식 /
- *     공지_일정 / FAQ / AI앱_목록 : 메뉴별 자료 한 줄씩
+ *     공지_일정 / FAQ / AI앱_목록 / 권한_설정 : 메뉴별 자료 한 줄씩
  *     (ID · 표시명 · 내용(JSON) · 수정시각)
+ *     · 권한_설정(permissions)은 관리자만 저장·삭제할 수 있습니다.
  * =========================================================
  */
 
@@ -112,8 +113,32 @@ function checkAuth_(p, body, needAdmin) {
   var token = (body && body.idToken) || (p && p.id_token) || '';
   var who = verifyIdToken_(String(token));
   if (!who) return { ok: false, error: '로그인이 필요합니다. 허브에서 구글 계정으로 다시 로그인해 주세요.' };
-  if (needAdmin && !who.admin) return { ok: false, error: '관리자만 할 수 있는 작업입니다.' };
+  if (needAdmin && !who.admin) {
+    /* 기본 관리자(ADMIN_EMAILS)가 아니어도 관리자 콘솔에서 역할을 '관리자'로 받은 계정은 허용 */
+    if (!isPermissionAdmin_(who.email)) return { ok: false, error: '관리자만 할 수 있는 작업입니다.' };
+    who.admin = true;
+  }
   return { ok: true, email: who.email, admin: who.admin };
+}
+
+/* 권한_설정 시트에서 role 이 'admin' 인 계정인지 확인한다 (시트를 새로 만들지 않는다) */
+function isPermissionAdmin_(email) {
+  var name = DATA_SHEETS.permissions;
+  var sh = null;
+  try { sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(name); } catch (e) { sh = null; }
+  if (!sh) return false;
+  var last = sh.getLastRow();
+  if (last < 2) return false;
+  var rows = sh.getRange(2, 1, last - 1, DATA_HEADERS.length).getValues();
+  var e = String(email || '').toLowerCase();
+  for (var i = 0; i < rows.length; i++) {
+    if (String(rows[i][0] || '').toLowerCase() !== e) continue;
+    try {
+      var rec = JSON.parse(String(rows[i][2] || '{}'));
+      return String(rec.role || '').toLowerCase() === 'admin';
+    } catch (err) { return false; }
+  }
+  return false;
 }
 
 var DATA_HEADERS = ['ID', '표시명', '내용(JSON)', '수정시각'];
@@ -124,7 +149,8 @@ var DATA_SHEETS = {
   forms:       '규정_서식',
   notices:     '공지_일정',
   faqs:        'FAQ',
-  apps:        'AI앱_목록'
+  apps:        'AI앱_목록',
+  permissions: '권한_설정'    /* 관리자 콘솔 > 권한 관리 (저장·삭제는 관리자 전용) */
 };
 
 /* ---------------------------------------------------------
@@ -178,7 +204,10 @@ function doPost(e) {
     /* 관리자만 할 수 있는 작업 (예약 취소는 본인도 하므로 넣지 않습니다) */
     var adminOnly = { deleteBooking: true, saveRoomConfig: true,
                       deleteRecord: true, resetAll: true, clearWinners: true };
-    var auth = checkAuth_(null, body, adminOnly[action] === true);
+    /* 권한_설정(permissions) 저장도 관리자 전용 — 기존 saveRecord 요청 모양은 그대로 둡니다 */
+    var needAdmin = adminOnly[action] === true ||
+                    (action === 'saveRecord' && String(body.collection || '') === 'permissions');
+    var auth = checkAuth_(null, body, needAdmin);
     if (!auth.ok) return json_({ ok: false, error: auth.error });
     /* ---------- 경품 룰렛 ---------- */
     if (action === 'saveState') {

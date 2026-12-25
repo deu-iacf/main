@@ -44,7 +44,7 @@ window.HubViews.family = (function () {
       if (state.sector !== 'all' && c.sector !== state.sector) return false;
       if (state.grade !== 'all' && c.grade !== state.grade) return false;
       if (q) {
-        var hay = (c.name + ' ' + c.sector + ' ' + (c.contact || '') + ' ' + (c.tags || []).join(' ')).toLowerCase();
+        var hay = ([c.name, c.sector, c.grade, c.contact, (c.tags || []).join(' '), c.note].join(' ')).toLowerCase();
         if (hay.indexOf(q) < 0) return false;
       }
       return true;
@@ -214,5 +214,12 @@ window.HubViews.family = (function () {
     });
   }
 
-  return { render: render, bind: bind };
+  /* 통합 검색에서 고른 말로 바로 거르기 */
+  function setQuery(q) {
+    state.sector = 'all'; state.grade = 'all';
+    state.q = String(q == null ? '' : q);
+    if (rootEl) render(rootEl);
+  }
+
+  return { render: render, bind: bind, setQuery: setQuery };
 })();

@@ -56,7 +56,7 @@ window.HubViews.projects = (function () {
         if (!(n != null && n >= 0 && n <= 14)) return false;
       }
       if (q) {
-        var hay = (p.title + ' ' + p.agency + ' ' + (p.note || '') + ' ' + (p.amount || '')).toLowerCase();
+        var hay = ([p.title, p.agency, p.cat, p.type, p.note, p.amount].join(' ')).toLowerCase();
         if (hay.indexOf(q) < 0) return false;
       }
       return true;
@@ -2023,6 +2023,20 @@ window.HubViews.projects = (function () {
     }
   }
 
+  /* 통합 검색에서 고른 말로 공모 목록(state.q) 또는 자주 묻는 질문(state.faqQ)을 바로 걸러 보여 준다.
+     tab : 'list'(기본) 또는 'faq' 등 연구과제 도우미 서브탭 키 */
+  function setQuery(q, tab) {
+    q = String(q == null ? '' : q);
+    if (tab === 'faq') {
+      state.tab = 'faq'; state.faqTag = 'all'; state.faqQ = q;
+    } else if (!tab || tab === 'list') {
+      state.tab = 'list'; state.cat = 'all'; state.type = 'all'; state.soon = false; state.q = q;
+    } else {
+      if (['list', 'std', 'step', 'awards', 'calc', 'faq'].indexOf(tab) >= 0) state.tab = tab;
+    }
+    if (rootEl) render(rootEl);
+  }
+
   return {
     render: render,
     bind: bind,
@@ -2034,6 +2048,7 @@ window.HubViews.projects = (function () {
       if (redraw !== false && rootEl) render(rootEl);
       return true;
     },
+    setQuery: setQuery,
     currentTab: function () { return state.tab; }
   };
 })();

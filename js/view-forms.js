@@ -17,7 +17,7 @@ window.HubViews.forms = (function () {
     return S.list('forms').filter(function (f) {
       if (state.kind !== 'all' && f.kind !== state.kind) return false;
       if (q) {
-        var hay = (f.title + ' ' + (f.team || '') + ' ' + (f.note || '') + ' ' + (f.version || '')).toLowerCase();
+        var hay = ([f.title, f.kind, f.team, f.note, f.version].join(' ')).toLowerCase();
         if (hay.indexOf(q) < 0) return false;
       }
       return true;
@@ -149,5 +149,12 @@ window.HubViews.forms = (function () {
     });
   }
 
-  return { render: render, bind: bind };
+  /* 통합 검색에서 고른 말로 바로 거르기 */
+  function setQuery(q) {
+    state.kind = 'all';
+    state.q = String(q == null ? '' : q);
+    if (rootEl) render(rootEl);
+  }
+
+  return { render: render, bind: bind, setQuery: setQuery };
 })();

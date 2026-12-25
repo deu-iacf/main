@@ -76,7 +76,7 @@ window.HubViews.meals = (function () {
       if (state.req.reservation && !ok(p.reservation)) return false;
       if (state.req.room && !hasRoom(p)) return false;
       if (q) {
-        var hay = [p.name, p.menu, p.area, p.address, p.memo, p.phone].join(' ').toLowerCase();
+        var hay = [p.name, p.category, p.menu, p.area, p.address, p.memo, p.phone].join(' ').toLowerCase();
         if (hay.indexOf(q) < 0) return false;
       }
       return true;
@@ -759,5 +759,12 @@ window.HubViews.meals = (function () {
     });
   }
 
-  return { render: render, bind: bind };
+  /* 통합 검색에서 고른 말로 맛집 목록을 바로 거르기 */
+  function setQuery(q) {
+    state.tab = 'places'; state.cat = 'all'; state.req = {};
+    state.q = String(q == null ? '' : q);
+    if (rootEl) render(rootEl);
+  }
+
+  return { render: render, bind: bind, setQuery: setQuery };
 })();
