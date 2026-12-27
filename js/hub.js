@@ -1,9 +1,9 @@
 /* =========================================================
    산학협력단 WORKSPACE — 화면 틀
    ---------------------------------------------------------
-   · 상단 5개 메뉴(연구과제 도우미 · 성과관리 · 서식·규정 ·
+   · 상단 6개 메뉴(연구과제 도우미 · 성과관리 · AX 혁신 · 서식·규정 ·
      회의실 예약 · 앱스) 전환, 로고 클릭 시 홈
-   · 통합 메뉴(성과관리 / 앱스)는 안쪽 서브 탭으로 전환하며,
+   · 통합 메뉴(성과관리 / AX 혁신 / 앱스)는 안쪽 서브 탭으로 전환하며,
      기존 주소(#/survey · #/finance · #/kpi · #/meals · #/lunch · #/apps)도
      그대로 해당 탭으로 열립니다.
    · 공지·일정 화면은 2026-12-12 사용자 요청으로 숨겼습니다. 예전 주소
@@ -19,11 +19,12 @@
   var U = window.HubUI;
   var S = window.HubStore;
 
-  var VIEWS = ['home', 'projects', 'planning', 'forms', 'rooms', 'apps', 'family', 'admin'];
+  var VIEWS = ['home', 'projects', 'planning', 'ax', 'forms', 'rooms', 'apps', 'family', 'admin'];
   var VIEW_META = {
     home: { root: 'viewHome', label: '홈' },
     projects: { root: 'viewProjects', label: '연구과제 도우미' },
     planning: { root: 'viewPlanning', label: '성과관리' },
+    ax: { root: 'viewAx', label: 'AX 혁신' },
     forms: { root: 'viewForms', label: '서식·규정' },
     rooms: { root: 'viewRooms', label: '회의실 예약' },
     apps: { root: 'viewApps', label: '앱스' },
@@ -33,6 +34,7 @@
   /* 통합 메뉴 → 화면 모듈 (탭 id 는 기존 화면 키와 같게 둡니다) */
   var COMPOSITE = {
     planning: { module: 'planning', tabs: ['survey', 'finance', 'kpi'], def: 'survey' },
+    ax: { module: 'ax', tabs: ['overview', 'tasks', 'dev', 'metrics', 'roadmap'], def: 'overview' },
     apps: { module: 'appsHub', tabs: ['meals', 'roulette', 'apps'], def: 'apps' }
   };
   /* 예전 주소 → 통합 메뉴의 탭 */
@@ -40,6 +42,17 @@
     survey: { view: 'planning', tab: 'survey' },
     finance: { view: 'planning', tab: 'finance' },
     kpi: { view: 'planning', tab: 'kpi' },
+    /* AX 혁신 서브탭 (#/ax-tasks 또는 #/ax/tasks) */
+    'ax-overview': { view: 'ax', tab: 'overview' },
+    'ax-tasks': { view: 'ax', tab: 'tasks' },
+    'ax-dev': { view: 'ax', tab: 'dev' },
+    'ax-metrics': { view: 'ax', tab: 'metrics' },
+    'ax-roadmap': { view: 'ax', tab: 'roadmap' },
+    'ax/overview': { view: 'ax', tab: 'overview' },
+    'ax/tasks': { view: 'ax', tab: 'tasks' },
+    'ax/dev': { view: 'ax', tab: 'dev' },
+    'ax/metrics': { view: 'ax', tab: 'metrics' },
+    'ax/roadmap': { view: 'ax', tab: 'roadmap' },
     meals: { view: 'apps', tab: 'meals' },
     lunch: { view: 'apps', tab: 'meals' },
     roulette: { view: 'apps', tab: 'roulette' }
@@ -429,7 +442,10 @@
       var v = (location.hash || '').replace(/^#\/?/, '') || 'home';
       var a = ALIAS[v] || null;
       var c = a ? a.view : v;
-      if (c === current && (!a || a.tab === currentTab)) return;
+      /* 주소가 가리키는 서브탭(주소에 탭이 없으면 통합 메뉴의 기본 탭)과 지금 화면이 같으면 그대로 둔다.
+         예: #/ax-tasks 에서 #/ax 로 되돌아가면 기본 탭(overview)으로 전환 */
+      var wantTab = a ? a.tab : (COMPOSITE[c] ? COMPOSITE[c].def : '');
+      if (c === current && wantTab === currentTab) return;
       route(v, false);
     });
 

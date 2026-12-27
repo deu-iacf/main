@@ -1,6 +1,8 @@
 /* =========================================================
-   상단 통합 검색 — 공모 · 서식·규정 · FAQ · 맛집 · 가족회사 · 앱스
+   상단 통합 검색 — 공모 · 서식·규정 · FAQ · 맛집 · 가족회사 · 앱스 · AX 혁신
    ---------------------------------------------------------
+   · AX 혁신(과제·시스템·성과지표)은 HubViews.ax.getSearchItems()에서 읽어
+     같은 검색 결과에 함께 보여 주고, 누르면 해당 서브탭으로 이동합니다.
    · 상단 돋보기 버튼(또는 Ctrl/Cmd+K)으로 모달을 엽니다.
    · 입력하는 대로 카테고리별 결과와 건수를 보여 주고,
      결과를 누르면 그 화면(탭)으로 이동하며 검색어를 함께 채워 줍니다.
@@ -105,8 +107,21 @@ window.HubSearch = (function () {
     });
   }
 
+  /* AX 혁신(현재 선택한 가상/실제 모드의 과제·시스템·성과지표) */
+  function axItems(kind) {
+    try {
+      var ax = window.HubViews && window.HubViews.ax;
+      if (!ax || typeof ax.getSearchItems !== 'function') return [];
+      var all = ax.getSearchItems();
+      return (all && Array.isArray(all[kind])) ? all[kind] : [];
+    } catch (e) { return []; }
+  }
+
   var GROUPS = [
     { key: 'projects', label: '공모 목록', icon: '🧾', items: projectList },
+    { key: 'axTasks', label: 'AX 자동화 과제', icon: '⚙️', items: function () { return axItems('tasks'); } },
+    { key: 'axSystems', label: 'AX 개발 시스템', icon: '🛠️', items: function () { return axItems('systems'); } },
+    { key: 'axMetrics', label: 'AX 성과지표', icon: '📈', items: function () { return axItems('metrics'); } },
     { key: 'forms', label: '서식·규정', icon: '📁', items: formList },
     { key: 'faqs', label: '자주 묻는 질문', icon: '❓', items: faqList },
     { key: 'restaurants', label: '맛집', icon: '🍽️', items: restaurantList },
@@ -237,6 +252,12 @@ window.HubSearch = (function () {
     } else if (cat === 'apps') {
       H.go('apps');
       note = '앱스 목록으로 이동했습니다.';
+    } else if (cat === 'axTasks' || cat === 'axSystems' || cat === 'axMetrics') {
+      var axTab = cat === 'axTasks' ? 'tasks' : (cat === 'axSystems' ? 'dev' : 'metrics');
+      var axLabel = cat === 'axTasks' ? '부서별 자동화 과제' : (cat === 'axSystems' ? '개발 진행률' : 'AX 성과지표');
+      if (V.ax && typeof V.ax.setQuery === 'function') V.ax.setQuery(q, axTab);
+      H.go('ax-' + axTab);
+      note = 'AX 혁신 > ' + axLabel + '에서 “' + q + '”(으)로 찾았습니다.';
     }
     if (note && U && U.toast) U.toast(note);
   }
