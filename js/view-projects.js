@@ -386,7 +386,7 @@ window.HubViews.projects = (function () {
           if (tx) tx.textContent = '프롬프트 복사';
         }, 1800);
       } else {
-        /* 클립보드 API가 막힌 환경 — 내용을 선택해 수동 복사(Ctrl+C)로 안내 */
+        /* 클립보드 API가 막힌 환경 — 내용을 선택해 수동 복사(길게 눌러 복사)로 안내 */
         var pre = document.getElementById('projPromptText');
         if (pre && window.getSelection && document.createRange) {
           var r = document.createRange();
@@ -395,7 +395,7 @@ window.HubViews.projects = (function () {
           sel.removeAllRanges();
           sel.addRange(r);
         }
-        U.toast('클립보드 복사가 막혀 있어 내용을 선택했습니다. Ctrl+C로 복사해 주세요.');
+        U.toast('클립보드 복사가 막혀 내용을 선택했습니다. 길게 눌러 복사해 주세요.');
       }
     });
   }
