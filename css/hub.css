@@ -2482,8 +2482,6 @@ details.help code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11
 .axCtrlHint{margin-left:auto;font-size:11px;color:var(--ink-3);font-weight:600;word-break:keep-all}
 
 .axBanner{display:flex;align-items:flex-start;gap:8px;padding:10px 14px;border-radius:12px;font-size:12.5px;line-height:1.6;border:1px solid transparent;word-break:keep-all}
-.axBanner.sim{background:var(--brand-soft);border-color:rgba(var(--brand-rgb),.28);color:var(--ink-2)}
-.axBanner.sim b{color:var(--brand-strong)}
 .axBanner.real{background:var(--ok-soft);border-color:rgba(15,122,77,.28);color:var(--ink-2)}
 .axBanner.real b{color:var(--ok)}
 .axBannerIco{flex:0 0 auto;line-height:1.5}
@@ -2689,4 +2687,35 @@ details.help code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11
 @media (max-width:640px){
   .axTabs{flex-wrap:wrap;overflow-x:visible;row-gap:0}
   .axTabs .seg{padding:8px 8px;font-size:12.5px}
+}
+
+/* =========================================================
+   AX 혁신 — 실제 운영 모듈 · 실시간 운영 지표 (2026-12-27)
+   ========================================================= */
+.axSys.builtin{border-color:rgba(15,122,77,.28)}
+.axInputsRo .axInputFld b{display:block;text-align:center;font-size:12.5px;font-weight:800;color:var(--ok);background:var(--ok-soft);border:1px solid rgba(15,122,77,.22);border-radius:8px;padding:6px 5px;font-variant-numeric:tabular-nums}
+.axModTable{min-width:720px}
+.axModTable td:last-child{white-space:nowrap}
+.axModLink{display:inline-block;font-size:11.5px;font-weight:800;color:var(--brand-strong);text-decoration:none;border:1px solid rgba(var(--brand-rgb),.28);border-radius:999px;padding:4px 10px;white-space:nowrap}
+.axModLink:hover{background:var(--brand-soft)}
+.axmLive{border-color:rgba(15,122,77,.28)}
+.axmLive .axmFacts{grid-template-columns:repeat(4,minmax(0,1fr))}
+.axmTitle b .axBadge{margin-left:4px;vertical-align:1px}
+.axmLiveNote{margin:0;font-size:11.5px;color:var(--ink-3);line-height:1.55;word-break:keep-all}
+.axmFoot a{font-size:11.5px;font-weight:800;color:var(--brand-strong);text-decoration:none;white-space:nowrap}
+.axmFoot a:hover{text-decoration:underline}
+.axLive .miniBtn{margin-left:2px;font-size:11px;padding:4px 9px;color:var(--brand-strong);border-color:rgba(var(--brand-rgb),.28)}
+@media (max-width:640px){
+  .axmLive .axmFacts{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+/* 모바일에서는 운영 모듈 현황 표를 가로 스크롤 없이: '제공 기능' 열을 접고 나머지 3열을 줄여 맞춘다 */
+@media (max-width:640px){
+  .axModTable{min-width:0}
+  .axModTable thead th:nth-child(2),.axModTable tbody td:nth-child(2){display:none}
+  .axModTable th,.axModTable td{padding:8px 7px;font-size:11.5px}
+  .axModTable tbody th{white-space:normal;word-break:keep-all}
+  .axModTable td.nowrap{white-space:normal;word-break:keep-all}
+  .axModLink{padding:3px 8px;font-size:10.5px}
+  .axDeptTable{min-width:0}
+  .axDeptTable thead th:nth-child(4),.axDeptTable tbody td:nth-child(4){display:none}
 }

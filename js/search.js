@@ -107,7 +107,7 @@ window.HubSearch = (function () {
     });
   }
 
-  /* AX 혁신(현재 선택한 가상/실제 모드의 과제·시스템·성과지표) */
+  /* AX 혁신 — 실제로 화면에 표시되는 운영 시스템(운영 모듈 포함)과 직접 등록한 과제·성과지표 */
   function axItems(kind) {
     try {
       var ax = window.HubViews && window.HubViews.ax;
