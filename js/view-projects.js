@@ -68,6 +68,15 @@ window.HubViews.projects = (function () {
 
   function info() { return (window.WEB_HUB_CONFIG || {}).PROJECT_INFO || {}; }
 
+  /* 검색어·검색 대상 정규화 — macOS·일부 모바일에서 들어오는 NFD(자모 분리) 한글도
+     NFC로 맞춘 뒤 대소문자를 무시하고 비교한다. */
+  function normText(v) {
+    var s = String(v == null ? '' : v);
+    try { if (s.normalize) s = s.normalize('NFC'); } catch (e) {}
+    return s.toLowerCase();
+  }
+  function normQuery(v) { return normText(v).replace(/^\s+|\s+$/g, ''); }
+
   /* 갱신일시 — PROJECT_INFO.updated(날짜+시간)를 그대로 쓴다.
      updated 가 비어 있으면 label 에서 날짜만 뽑아 쓴다(하드코딩하지 않음). */
   function updatedText() {
@@ -88,7 +97,7 @@ window.HubViews.projects = (function () {
      1) 공모 목록
      ========================================================= */
   function filtered() {
-    var q = state.q.trim().toLowerCase();
+    var q = normQuery(state.q);
     return S.list('projects').filter(function (p) {
       if (state.cat !== 'all' && p.cat !== state.cat) return false;
       if (state.type !== 'all' && p.type !== state.type) return false;
@@ -97,7 +106,7 @@ window.HubViews.projects = (function () {
         if (!(n != null && n >= 0 && n <= 14)) return false;
       }
       if (q) {
-        var hay = ([p.title, p.agency, p.cat, p.type, p.note, p.amount].join(' ')).toLowerCase();
+        var hay = normText([p.title, p.agency, p.cat, p.type, p.note, p.amount].join(' '));
         if (hay.indexOf(q) < 0) return false;
       }
       return true;
@@ -186,7 +195,7 @@ window.HubViews.projects = (function () {
       if (n || state.type === type) typeOpts.push({ k: type, label: type, n: n });
     });
 
-    var body = state.view === 'table' ? tableHtml(list, admin) : cardHtml(list, admin);
+    var body = listResultsHtml(list, admin);
 
     var toolbar =
       '<div class="projToolbar">' +
@@ -211,7 +220,36 @@ window.HubViews.projects = (function () {
       '</div>' +
       '</div>';
 
-    return projectBar(all) + toolbar + body;
+    return projectBar(all) + toolbar + '<div class="projResults" data-presults="1">' + body + '</div>';
+  }
+
+  /* 결과 영역(카드 목록 또는 표) HTML */
+  function listResultsHtml(list, admin) {
+    return state.view === 'table' ? tableHtml(list, admin) : cardHtml(list, admin);
+  }
+
+  /* 조건부 버튼(🔄 전체 보기 등)을 검색창을 건드리지 않고 넣고 뺀다 */
+  function syncResetBtn(row, selector, on, html) {
+    if (!row) return;
+    var btn = row.querySelector(selector);
+    if (on && !btn) row.insertAdjacentHTML('beforeend', html);
+    else if (!on && btn && btn.parentNode) btn.parentNode.removeChild(btn);
+  }
+
+  /* 공모 목록 검색 중 부분 갱신 — 검색창 <input>·툴바·상단 바는 그대로 두고
+     표시 건수(.ptCount), 🔄 전체 보기 버튼 유무, 결과 목록만 갈아 끼운다.
+     render()로 root.innerHTML를 통째로 바꾸면 <input> 노드가 매 글자마다 파괴되어
+     한글 IME 조합(composition)이 끊기고 글자가 씹힌다. */
+  function updateProjectResults(root) {
+    var admin = window.HubAuth.can('projects');
+    var list = filtered();
+    var all = S.list('projects');
+    var count = root.querySelector('.projToolbar .ptCount');
+    if (count) count.innerHTML = '<b>' + list.length + '</b>건 표시<i>전체 ' + all.length + '건</i>';
+    syncResetBtn(root.querySelector('.projToolbar .ptTop'), '[data-preset="1"]', hasFilter(),
+      '<button type="button" class="fChip mini reset" data-preset="1">🔄 전체 보기</button>');
+    var box = root.querySelector('[data-presults="1"]');
+    if (box) box.innerHTML = listResultsHtml(list, admin);
   }
 
   /* =========================================================
@@ -881,14 +919,25 @@ window.HubViews.projects = (function () {
   var STD_GROUPS = ['인건비', '학생인건비', '시설·장비', '연구활동비', '연구재료비', '연구수당', '위탁·간접비', '공통'];
 
   function stdFiltered() {
-    var q = state.stdQ.trim().toLowerCase();
+    var q = normQuery(state.stdQ);
     return BUDGET.filter(function (b) {
       if (state.stdCat !== 'all' && b.grp !== state.stdCat) return false;
       if (state.stdDeny && !(b.deny && b.deny.length)) return false;
       if (!q) return true;
-      var hay = [b.title, b.purpose, b.src, (b.rules || []).join(' '), b.docs || '', (b.deny || []).join(' ')].join(' ').toLowerCase();
+      var hay = normText([b.title, b.purpose, b.src, (b.rules || []).join(' '), b.docs || '', (b.deny || []).join(' ')].join(' '));
       return hay.indexOf(q) >= 0;
     });
+  }
+
+  function stdCardsHtml(list) {
+    var cards = list.map(stdCard).join('');
+    if (!cards) cards = U.empty('🔎', '조건에 맞는 비목이 없습니다', '비목 필터를 풀거나 검색어를 줄여 보세요.');
+    return cards;
+  }
+  /* 집행·정산 기준(숨긴 탭) 검색 — 검색창은 그대로 두고 카드 그리드만 갈아 끼운다 */
+  function updateStdResults(root) {
+    var grid = root.querySelector('.stdGrid');
+    if (grid) grid.innerHTML = stdCardsHtml(stdFiltered());
   }
 
   function stdCard(b) {
@@ -916,8 +965,7 @@ window.HubViews.projects = (function () {
       var n = all.filter(function (b) { return b.grp === g; }).length;
       if (n) chips.push({ key: g, label: g, count: n });
     });
-    var cards = list.map(stdCard).join('');
-    if (!cards) cards = U.empty('🔎', '조건에 맞는 비목이 없습니다', '비목 필터를 풀거나 검색어를 줄여 보세요.');
+    var cards = stdCardsHtml(list);
 
     return '<section class="stdBar">' +
       '<div class="stdBarTop"><span aria-hidden="true">🧾</span><div>' +
@@ -1100,30 +1148,20 @@ window.HubViews.projects = (function () {
     return out;
   }
   function faqFiltered() {
-    var q = state.faqQ.trim().toLowerCase();
+    var q = normQuery(state.faqQ);
     return faqAll().filter(function (f) {
       var t = faqTagOf(f);
       if (state.faqTag === 'none') { if (t) return false; }
       else if (state.faqTag !== 'all' && t !== state.faqTag) return false;
       if (!q) return true;
-      return (f.q + ' ' + (f.a || '') + ' ' + t).toLowerCase().indexOf(q) >= 0;
+      return normText(f.q + ' ' + (f.a || '') + ' ' + t).indexOf(q) >= 0;
     });
   }
   function faqFilterOn() {
     return state.faqTag !== 'all' || !!(state.faqQ && state.faqQ.trim());
   }
 
-  function faqHtml(admin) {
-    var all = faqAll();
-    var list = faqFiltered();
-    var chips = [{ key: 'all', label: '전체', count: all.length }];
-    faqTags().forEach(function (t) {
-      var n = all.filter(function (f) { return faqTagOf(f) === t; }).length;
-      chips.push({ key: t, label: t, count: n });
-    });
-    var noTag = all.filter(function (f) { return !faqTagOf(f); }).length;
-    if (noTag) chips.push({ key: 'none', label: '분류 없음', count: noTag });
-
+  function faqRowsHtml(list, admin) {
     var rows = list.map(function (f) {
       var t = faqTagOf(f);
       return '<details class="faqItem">' +
@@ -1139,6 +1177,29 @@ window.HubViews.projects = (function () {
         ? U.empty('🔎', '조건에 맞는 질문이 없습니다', '분류를 전체로 바꾸거나 검색어를 줄여 보세요.')
         : U.empty('❓', '등록된 FAQ가 없습니다', admin ? '아래 [＋ FAQ 등록]으로 첫 질문을 넣어 보세요.' : '');
     }
+    return rows;
+  }
+  /* FAQ 결과 영역(건수 안내 + 질문 목록) — 검색 중에는 이 부분만 갈아 끼운다 */
+  function faqResultsHtml(admin) {
+    var all = faqAll();
+    var list = faqFiltered();
+    return '<p class="tableNote">' + (faqFilterOn() ? '<b>' + list.length + '</b>건 표시 · 전체 ' + all.length + '건' : '질문 <b>' + all.length + '</b>건') + '</p>' +
+      '<div class="faqList">' + faqRowsHtml(list, admin) + '</div>';
+  }
+  function updateFaqResults(root) {
+    var box = root.querySelector('[data-faqresults="1"]');
+    if (box) box.innerHTML = faqResultsHtml(window.HubAuth.can('projects'));
+  }
+
+  function faqHtml(admin) {
+    var all = faqAll();
+    var chips = [{ key: 'all', label: '전체', count: all.length }];
+    faqTags().forEach(function (t) {
+      var n = all.filter(function (f) { return faqTagOf(f) === t; }).length;
+      chips.push({ key: t, label: t, count: n });
+    });
+    var noTag = all.filter(function (f) { return !faqTagOf(f); }).length;
+    if (noTag) chips.push({ key: 'none', label: '분류 없음', count: noTag });
 
     return '<section class="stdBar">' +
       '<div class="stdBarTop"><span aria-hidden="true">❓</span><div>' +
@@ -1153,8 +1214,7 @@ window.HubViews.projects = (function () {
       '<input type="search" data-faqsearch="1" value="' + U.esc(state.faqQ) + '" placeholder="질문·답변·분류 검색" aria-label="FAQ 검색"></label>' +
       (admin ? '<button class="btn sm primary" type="button" data-add="faq">+ FAQ 등록</button>' : '') +
       '</div>' +
-      '<p class="tableNote">' + (faqFilterOn() ? '<b>' + list.length + '</b>건 표시 · 전체 ' + all.length + '건' : '질문 <b>' + all.length + '</b>건') + '</p>' +
-      '<div class="faqList">' + rows + '</div>';
+      '<div class="faqResults" data-faqresults="1">' + faqResultsHtml(admin) + '</div>';
   }
 
   function faqForm(title, sub, v) {
@@ -1340,12 +1400,12 @@ window.HubViews.projects = (function () {
   }
 
   function awFiltered() {
-    var q = state.awQ.trim().toLowerCase();
+    var q = normQuery(state.awQ);
     return awList().filter(function (a) {
       if (state.awYear !== 'all' && String(parseInt(a.year, 10)) !== String(state.awYear)) return false;
       if (state.awKind !== 'all' && awKindOf(a.kind) !== state.awKind) return false;
       if (q) {
-        var hay = [a.title, a.agency, a.pi, a.note, a.period].join(' ').toLowerCase();
+        var hay = normText([a.title, a.agency, a.pi, a.note, a.period].join(' '));
         if (hay.indexOf(q) < 0) return false;
       }
       return true;
@@ -1497,7 +1557,21 @@ window.HubViews.projects = (function () {
   function awardsHtml(admin) {
     var all = awList();
     var list = awFiltered();
-    return awSummaryHtml() + awToolbar(admin, all, list) + awTableHtml(list, admin);
+    return awSummaryHtml() + awToolbar(admin, all, list) +
+      '<div class="awResults" data-awresults="1">' + awTableHtml(list, admin) + '</div>';
+  }
+
+  /* 수주 현황 검색 중 부분 갱신 — 검색창은 그대로 두고 건수·전체 보기 버튼·표만 갈아 끼운다 */
+  function updateAwardsResults(root) {
+    var admin = window.HubAuth.can('projects');
+    var all = awList();
+    var list = awFiltered();
+    var count = root.querySelector('.awToolbar .ptCount');
+    if (count) count.innerHTML = '<b>' + list.length + '</b>건 표시<i>전체 ' + all.length + '건</i>';
+    syncResetBtn(root.querySelector('.awToolbar .ptTop'), '[data-awreset="1"]', awFilterOn(),
+      '<button type="button" class="fChip mini reset" data-awreset="1">🔄 전체 보기</button>');
+    var box = root.querySelector('[data-awresults="1"]');
+    if (box) box.innerHTML = awTableHtml(list, admin);
   }
 
   /* ---------- 등록 · 수정 · 삭제 ---------- */
@@ -1841,6 +1915,7 @@ window.HubViews.projects = (function () {
      화면
      ========================================================= */
   var rootEl = null;
+  var imeOn = false;   /* 한글 IME 조합(composition) 진행 중 여부 */
   function rerender() { if (rootEl) render(rootEl); }
 
   function render(root) {
@@ -1938,30 +2013,44 @@ window.HubViews.projects = (function () {
       if (fd) { delFaq(fd.getAttribute('data-fdel')); return; }
     });
 
+    /* 검색창 판별 — 공모 목록·집행·정산 기준·자주 묻는 질문·수주 현황 */
+    function isSearchInput(el) {
+      if (!el || !el.getAttribute) return false;
+      return el.getAttribute('data-search') === '1' || el.getAttribute('data-stdsearch') === '1' ||
+        el.getAttribute('data-faqsearch') === '1' || el.getAttribute('data-awsearch') === '1';
+    }
+    /* 검색창 입력 처리 — render()로 화면 전체를 다시 그리지 않고 결과 영역만 갱신한다.
+       <input> DOM 노드가 그대로 남으므로 한글 IME 조합이 끊기지 않고 글자가 씹히지 않는다. */
+    function onSearchInput(el) {
+      var v = el.value;
+      if (el.getAttribute('data-search') === '1') { state.q = v; updateProjectResults(root); return; }
+      if (el.getAttribute('data-stdsearch') === '1') { state.stdQ = v; updateStdResults(root); return; }
+      if (el.getAttribute('data-faqsearch') === '1') { state.faqQ = v; updateFaqResults(root); return; }
+      if (el.getAttribute('data-awsearch') === '1') { state.awQ = v; updateAwardsResults(root); return; }
+    }
+
     root.addEventListener('input', function (e) {
       var el = e.target;
-      if (el && el.getAttribute && el.getAttribute('data-search') === '1') {
-        state.q = el.value;
-        refocus(root, '[data-search="1"]', el.selectionStart);
-        return;
-      }
-      if (el && el.getAttribute && el.getAttribute('data-stdsearch') === '1') {
-        state.stdQ = el.value;
-        refocus(root, '[data-stdsearch="1"]', el.selectionStart);
-        return;
-      }
-      if (el && el.getAttribute && el.getAttribute('data-faqsearch') === '1') {
-        state.faqQ = el.value;
-        refocus(root, '[data-faqsearch="1"]', el.selectionStart);
-        return;
-      }
-      if (el && el.getAttribute && el.getAttribute('data-awsearch') === '1') {
-        state.awQ = el.value;
-        refocus(root, '[data-awsearch="1"]', el.selectionStart);
-        return;
-      }
-      if (state.tab === 'calc' && window.HubCalc) window.HubCalc.onInput(root, el);
+      /* 조합 중(isComposing)에도 <input>은 건드리지 않으므로 el.value 기준으로 바로 거른다 */
+      if (isSearchInput(el)) { onSearchInput(el); return; }
+      if (state.tab === 'calc' && window.HubCalc && window.HubCalc.onInput) window.HubCalc.onInput(root, el);
     });
+
+    /* type="search"의 ✕ 지우기 버튼은 브라우저에 따라 input 대신 search 이벤트만 보낸다 */
+    root.addEventListener('search', function (e) {
+      if (isSearchInput(e.target)) onSearchInput(e.target);
+    }, true);
+
+    /* IME 조합 상태 추적 — 조합 중에도 입력창은 그대로이고 결과만 따라온다.
+       조합이 끝나면 확정된 글자로 한 번 더 맞춰 브라우저별 compositionend 시점 차이를 덮는다. */
+    root.addEventListener('compositionstart', function (e) {
+      if (isSearchInput(e.target)) imeOn = true;
+    }, true);
+    root.addEventListener('compositionend', function (e) {
+      if (!isSearchInput(e.target)) return;
+      imeOn = false;
+      onSearchInput(e.target);
+    }, true);
 
     root.addEventListener('change', function (e) {
       var el = e.target;
@@ -1990,15 +2079,6 @@ window.HubViews.projects = (function () {
         window.HubCalc.onChange(root, el);
       }
     });
-  }
-
-  function refocus(root, selector, pos) {
-    render(root);
-    var again = root.querySelector(selector);
-    if (again) {
-      again.focus();
-      try { again.setSelectionRange(pos, pos); } catch (err) {}
-    }
   }
 
   /* 통합 검색에서 고른 말로 공모 목록(state.q) 또는 자주 묻는 질문(state.faqQ)을 바로 걸러 보여 준다.
