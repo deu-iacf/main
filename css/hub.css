@@ -2719,3 +2719,118 @@ details.help code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11
   .axDeptTable{min-width:0}
   .axDeptTable thead th:nth-child(4),.axDeptTable tbody td:nth-child(4){display:none}
 }
+
+/* =========================================================
+   간이 계산기 — 동의대 산학ERP 형식 (간접비계산기 · 인건비계산기, 2026-12-27)
+   ========================================================= */
+.calcErp{margin:0 0 20px}
+.erpCard{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:var(--shadow-sm)}
+.erpBar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:11px 16px;background:linear-gradient(90deg,#1e56b8,#2f7be0);color:#fff}
+.erpBar h3{margin:0;font-size:16px;font-weight:800;letter-spacing:-.01em;color:#fff}
+.erpBarSub{font-size:11px;font-weight:700;opacity:.85;letter-spacing:.01em}
+.erpHelp{padding:11px 16px;background:var(--surface-2);border-bottom:1px solid var(--line);font-size:12px;line-height:1.65;color:var(--ink-2);word-break:keep-all}
+.erpHelp b{display:block;font-size:12.5px;color:var(--ink);margin-bottom:2px}
+.erpHelp p{margin:0}
+.erpMeta{padding:9px 16px;text-align:right;font-size:12px;font-weight:700;color:var(--brand-strong);border-bottom:1px solid var(--line)}
+.erpSec{display:flex;align-items:center;gap:6px;margin:14px 16px 8px;font-size:13.5px;font-weight:800;color:var(--brand-strong);letter-spacing:-.01em}
+.erpSec > span{color:var(--brand);font-size:11px}
+.erpTable{margin:0 16px 14px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.erpR{display:grid;grid-template-columns:150px minmax(0,1.05fr) 150px minmax(0,1fr);align-items:stretch;border-top:1px solid var(--line)}
+.erpR:first-child{border-top:0}
+.erpR2{grid-template-columns:150px minmax(0,1fr)}
+.erpR > :last-child{border-right:0}
+.erpL{display:flex;align-items:center;gap:4px;padding:10px 12px;background:var(--surface-2);color:var(--ink-2);font-size:12.5px;font-weight:700;line-height:1.4;word-break:keep-all;border-right:1px solid var(--line)}
+.erpL2{border-left:1px solid var(--line)}
+.erpV{display:flex;align-items:center;gap:6px;padding:7px 10px;min-width:0;border-right:1px solid var(--line)}
+.erpIn input[type=text],.erpIn input[type=number],.erpIn input[type=email],.erpV select,.erpV textarea,.erpSiteV input{width:100%;min-width:0;font:inherit;font-size:13px;padding:7px 10px;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface);color:var(--ink);text-align:right}
+.erpV select,.erpSiteV select{text-align:left}
+.erpV textarea{text-align:left;resize:vertical;min-height:46px;line-height:1.5}
+.erpIn input:disabled{background:var(--surface-2);color:var(--ink-3);opacity:.75}
+.erpIn input:focus,.erpV select:focus,.erpV textarea:focus{outline:2px solid var(--brand);outline-offset:1px}
+.erpU{flex:0 0 auto;font-size:12px;color:var(--ink-3);font-weight:700}
+.erpSpan3{grid-column:2 / -1}
+.erpTa{align-items:stretch}
+.erpEff{font-size:13.5px;font-weight:800;color:var(--brand-strong)}
+.erpReq{color:var(--bad);font-weight:800;margin-left:2px}
+.erpRads{flex-wrap:wrap;gap:6px 14px;padding:9px 12px}
+.erpRad{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;color:var(--ink);cursor:pointer;line-height:1.4;word-break:keep-all;min-height:24px}
+.erpRad input{accent-color:var(--brand);width:15px;height:15px;margin:0;flex:0 0 auto}
+.erpChecks{flex-wrap:wrap;gap:6px 14px;padding:9px 12px}
+.erpChk{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;color:var(--ink);cursor:pointer;line-height:1.4;word-break:keep-all;min-height:24px}
+.erpChk input{accent-color:var(--brand);width:15px;height:15px;margin:0;flex:0 0 auto}
+.erpSiteV select{flex:0 1 200px}
+.erpSiteV input{flex:1 1 160px}
+.erpRes{margin:0 16px 4px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.erpResRow{display:grid;grid-template-columns:170px minmax(0,1fr);align-items:stretch;border-top:1px solid var(--line)}
+.erpResRow:first-child{border-top:0}
+.erpResRow span{display:flex;align-items:center;padding:9px 12px;background:var(--surface-2);font-size:12.5px;font-weight:700;color:var(--ink-2);border-right:1px solid var(--line);word-break:keep-all}
+.erpResRow b{padding:9px 14px;text-align:right;font-size:14px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;word-break:break-all}
+.erpResSum span{color:var(--brand-strong)}
+.erpResSum b{font-size:16px;color:var(--brand-strong)}
+.erpCalcLine{margin:8px 16px 0;font-size:11.5px;line-height:1.6;color:var(--ink-3);word-break:keep-all}
+.erpWarn{margin:10px 16px 0;padding:10px 12px;border-radius:10px;background:var(--bad-soft);border:1px solid rgba(179,38,30,.3);color:var(--bad);font-size:12.5px;font-weight:700;line-height:1.55;word-break:keep-all}
+.erpBtns{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:12px 16px 14px}
+.erpSaved{margin:0 16px 12px;font-size:11px;color:var(--ink-3);line-height:1.5;word-break:keep-all}
+.erpRef{margin:0 16px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);font-size:12px;color:var(--ink-2)}
+.erpRef summary{cursor:pointer;padding:9px 12px;font-weight:700;word-break:keep-all}
+.erpRef ul{margin:0;padding:0 16px 8px 30px;line-height:1.7;word-break:keep-all}
+.erpRef p{margin:0;padding:0 12px 10px;font-size:11px;color:var(--ink-3);line-height:1.55;word-break:keep-all}
+.erpRunRow{display:flex;justify-content:flex-end;margin:0 16px 14px}
+.erpRun{min-width:108px;font-weight:800}
+.erpTableWrap{margin:0 16px 12px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.erpGrid{width:100%;min-width:620px;border-collapse:collapse;border:1px solid var(--line);border-radius:10px;font-size:12px}
+.erpGrid caption{caption-side:top;text-align:left;padding:0 0 6px;font-size:12.5px;font-weight:800;color:var(--ink-2)}
+.erpCapSub{font-weight:600;color:var(--ink-3);font-size:11px}
+.erpGrid th,.erpGrid td{padding:8px 9px;border:1px solid var(--line);text-align:center;vertical-align:middle}
+.erpGrid thead th{background:var(--surface-2);font-size:11.5px;font-weight:800;color:var(--ink-2);line-height:1.4}
+.erpGrid tbody th{background:var(--surface-2);font-weight:700;color:var(--ink-2);white-space:nowrap}
+.erpGrid td{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;color:var(--ink);white-space:nowrap}
+.erpGrid tr.erpSumRow th,.erpGrid tr.erpSumRow td{background:var(--brand-soft);color:var(--brand-strong);font-weight:800}
+.erpGrid td.erpNote{text-align:left;font-size:11px;font-weight:600;color:var(--ink-3);white-space:normal;word-break:keep-all}
+.erpGrid td.erpRateCell{text-align:center;white-space:normal;min-width:120px}
+.erpRateIn{display:inline-flex;align-items:center;gap:2px;font-size:11px;color:var(--ink-3);font-weight:700;white-space:nowrap}
+.erpRateIn input{width:62px;font:inherit;font-size:12px;padding:4px 5px;border:1px solid var(--line-strong);border-radius:6px;background:var(--surface);color:var(--ink);text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.erpRateIn.sm input{width:50px}
+.erpRateIn input:focus{outline:2px solid var(--brand);outline-offset:1px}
+.erpRateSub{display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap;margin-top:4px}
+.erpRateSub select{max-width:150px;font:inherit;font-size:10.5px;padding:3px 4px;border:1px solid var(--line-strong);border-radius:6px;background:var(--surface);color:var(--ink-2)}
+.erpRateSum{display:block;margin-top:3px;font-size:10.5px;color:var(--brand-strong);font-weight:800}
+.erpRateBar{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;margin:2px 16px 4px}
+.erpRateNote{font-size:11px;line-height:1.55;color:var(--ink-3);word-break:keep-all;flex:1 1 280px}
+.erpBtnsInline{display:flex;gap:6px;flex-wrap:wrap}
+.erpLimits{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:0 16px 10px;font-size:11.5px;color:var(--ink-2);word-break:keep-all}
+.erpLimits input{width:96px;font:inherit;font-size:12px;padding:4px 6px;border:1px solid var(--line-strong);border-radius:6px;background:var(--surface);color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}
+.erpHint{color:var(--ink-3);font-size:11px}
+.erpDetailNote{margin:0 16px 10px;font-size:11px;line-height:1.6;color:var(--ink-3);word-break:keep-all}
+.erpGuide{margin:0 16px 14px;padding:11px 13px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);font-size:11.5px;line-height:1.65;color:var(--ink-2);word-break:keep-all}
+.erpGuide b{display:block;margin-bottom:3px;color:var(--ink);font-size:12px}
+.erpGuide ul{margin:0;padding-left:16px}
+.erpHelpBtn{display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;border-radius:50%;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink-3);font-size:10px;font-weight:800;cursor:pointer;padding:0;flex:0 0 auto}
+.erpHelpBtn:hover{color:var(--brand-strong);border-color:var(--brand)}
+.erpBad{border-color:var(--bad) !important;box-shadow:0 0 0 2px rgba(179,38,30,.16) !important}
+.erpFlash{animation:erpFlash 1s ease}
+@keyframes erpFlash{0%{box-shadow:0 0 0 0 rgba(var(--brand-rgb),.45)}100%{box-shadow:0 0 0 14px rgba(var(--brand-rgb),0)}}
+.erpHelpList{margin:6px 0 0;padding-left:18px;font-size:12.5px;line-height:1.7;color:var(--ink-2);word-break:keep-all}
+.erpHelpList b{color:var(--ink)}
+@media (max-width:760px){
+  .erpBar{padding:10px 13px}
+  .erpBar h3{font-size:15px}
+  .erpHelp,.erpMeta{padding-left:13px;padding-right:13px}
+  .erpSec{margin-left:13px;margin-right:13px}
+  .erpTable{margin-left:10px;margin-right:10px}
+  .erpR,.erpR2{grid-template-columns:1fr}
+  .erpL{border-right:0;border-bottom:1px dashed var(--line);padding:7px 11px}
+  .erpL2{border-left:0}
+  .erpV{border-right:0;padding:7px 11px}
+  .erpSpan3{grid-column:auto}
+  .erpRads,.erpChecks{padding:8px 11px}
+  .erpRes,.erpCalcLine,.erpBtns,.erpRef,.erpGuide,.erpRateBar,.erpLimits,.erpRunRow,.erpDetailNote,.erpTableWrap,.erpSaved,.erpWarn{margin-left:10px;margin-right:10px}
+  .erpResRow{grid-template-columns:118px minmax(0,1fr)}
+  .erpResRow span{padding:8px 9px;font-size:11.5px}
+  .erpResRow b{padding:8px 10px;font-size:13px}
+  .erpGrid{min-width:560px}
+  .erpRunRow{justify-content:stretch}
+  .erpRun{width:100%}
+}
+.erpScrollHint{display:none;margin:-4px 10px 8px;font-size:10.5px;color:var(--ink-3)}
+@media (max-width:760px){.erpScrollHint{display:block}}

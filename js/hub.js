@@ -55,7 +55,14 @@
     'ax/roadmap': { view: 'ax', tab: 'roadmap' },
     meals: { view: 'apps', tab: 'meals' },
     lunch: { view: 'apps', tab: 'meals' },
-    roulette: { view: 'apps', tab: 'roulette' }
+    roulette: { view: 'apps', tab: 'roulette' },
+    /* 연구과제 도우미 서브탭 바로 열기 (#/projects-calc 등) */
+    'projects-list': { view: 'projects', tab: 'list' },
+    'projects-std': { view: 'projects', tab: 'std' },
+    'projects-step': { view: 'projects', tab: 'step' },
+    'projects-awards': { view: 'projects', tab: 'awards' },
+    'projects-calc': { view: 'projects', tab: 'calc' },
+    'projects-faq': { view: 'projects', tab: 'faq' }
   };
   /* 숨긴 화면 — 예전 주소·링크로 들어와도 오류 없이 이 화면·서브탭을 연다 */
   var HIDDEN = {
@@ -494,6 +501,8 @@
     if (canonical === 'admin' && !A.isAdmin()) { v = 'home'; canonical = 'home'; alias = null; }
     current = canonical;
     currentTab = alias ? alias.tab : (COMPOSITE[canonical] ? COMPOSITE[canonical].def : '');
+    /* #/projects-calc 처럼 서브탭 주소로 바로 들어오면 그 탭을 먼저 열어 둔다 */
+    if (alias && alias.tab && !COMPOSITE[canonical]) setViewTab(canonical, alias.tab, false);
     mountView(canonical);
     showView(canonical);
   }
