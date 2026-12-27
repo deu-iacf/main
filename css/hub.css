@@ -2069,12 +2069,16 @@ details.help code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11
   padding:14px 16px;margin:0 0 14px;
 }
 .projBarTop{display:flex;align-items:flex-start;gap:10px}
+.projBarHead{flex:1 1 240px;min-width:0}
+.projBarTitleRow{display:flex;align-items:center;gap:8px;min-width:0}
 .projBarIcon{
   flex:0 0 auto;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;
   background:var(--brand-soft);border:1px solid rgba(var(--brand-rgb),.22);font-size:16px;
 }
 .projBarTop b{display:block;font-size:14px;font-weight:800;letter-spacing:-.01em}
+.projBarTop b.projBarTitle{white-space:nowrap;line-height:1.4}
 .projBarTop i{display:block;font-style:normal;font-size:11.3px;color:var(--ink-3);font-weight:600;margin-top:2px;line-height:1.5}
+.projBarTop i.projBarSub{margin-top:5px;padding-left:42px;word-break:keep-all}
 .projStats{display:flex;gap:6px;flex-wrap:wrap;margin:11px 0 0}
 .projStats span{
   display:inline-flex;align-items:baseline;gap:4px;font-size:11px;font-weight:700;color:var(--ink-3);
@@ -2408,6 +2412,24 @@ details.help code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11
 }
 .gFoot span{font-size:10.5px;color:var(--ink-3);word-break:keep-all}
 .gFoot .btn{flex:0 0 auto}
+/* 수집·갱신 기준 프롬프트 박스 */
+.gPromptBox{
+  margin:11px 0 0;border:1px solid var(--line);border-radius:12px;
+  background:var(--surface-2);overflow:hidden;
+}
+.gPromptBar{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:7px 9px 7px 12px;border-bottom:1px solid var(--line);background:var(--surface);
+}
+.gPromptBarTx{min-width:0;font-size:10.8px;font-weight:800;color:var(--ink-3);letter-spacing:.01em;line-height:1.4}
+.gPromptCopy{flex:0 0 auto;white-space:nowrap}
+.gPromptCopy.done{background:var(--ok);border-color:var(--ok)}
+.gPromptPre{
+  margin:0;padding:11px 12px;max-height:260px;overflow:auto;-webkit-overflow-scrolling:touch;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.2px;line-height:1.65;
+  color:var(--ink-2);background:transparent;border:0;border-radius:0;
+  white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;tab-size:2;
+}
 @media (max-width:600px){
   .gHead{padding:15px 50px 13px 15px}
   .gIcon{width:28px;height:28px;font-size:14px;border-radius:9px}

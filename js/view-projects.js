@@ -68,6 +68,22 @@ window.HubViews.projects = (function () {
 
   function info() { return (window.WEB_HUB_CONFIG || {}).PROJECT_INFO || {}; }
 
+  /* 갱신일시 — PROJECT_INFO.updated(날짜+시간)를 그대로 쓴다.
+     updated 가 비어 있으면 label 에서 날짜만 뽑아 쓴다(하드코딩하지 않음). */
+  function updatedText() {
+    var i = info();
+    var u = String(i.updated || '').trim();
+    if (u) return u;
+    var m = String(i.label || '').match(/\d{4}[-./]\d{1,2}[-./]\d{1,2}/);
+    if (m) return m[0];
+    return String(i.label || '').trim();
+  }
+
+  /* 부제 — 제목의 갱신일시와 날짜·시간이 겹치지 않게 수집 출처만 보여 준다. */
+  function updatedSubText() {
+    return String(info().source || '').trim();
+  }
+
   /* =========================================================
      1) 공모 목록
      ========================================================= */
@@ -126,11 +142,17 @@ window.HubViews.projects = (function () {
       var n = S.dday(p.deadline);
       return n == null || n >= 0;
     }).length;
+    var upd = updatedText();
+    var sub = updatedSubText();
     return '<section class="projBar">' +
       '<div class="projBarTop">' +
+      '<div class="projBarHead">' +
+      '<div class="projBarTitleRow">' +
       '<span class="projBarIcon" aria-hidden="true">📡</span>' +
-      '<div><b>마지막 갱신 ' + U.esc(i.label || i.updated || '—') + '</b>' +
-      '<i>' + U.esc(i.updated || '') + ' 수집 · ' + U.esc(i.source || '') + '</i></div>' +
+      '<b class="projBarTitle">갱신일시 ' + U.esc(upd || '—') + '</b>' +
+      '</div>' +
+      (sub ? '<i class="projBarSub">' + U.esc(sub) + '</i>' : '') +
+      '</div>' +
       '<button class="guideBtn" type="button" data-guide="1" aria-haspopup="dialog" ' +
       'title="연구과제 공고를 어떻게 모으고 어디에 저장하며, 직접 등록은 어떻게 하는지">' +
       '<span class="guideBtnIco" aria-hidden="true">' + GUIDE_ICON + '</span>' +
@@ -202,6 +224,56 @@ window.HubViews.projects = (function () {
     '교육부', '과학기술정보통신부', '한국연구재단(NRF)', 'IRIS', '기업마당',
     '고용노동부', 'KOTRA', '부산테크노파크(부산TP)', '부산시', '대학·산단 공고'
   ];
+
+  /* ---------- 수집·갱신 기준 프롬프트 (팝업 하단) ----------
+     다른 AI에게 그대로 붙여넣어 공모 목록을 수집·갱신할 수 있도록,
+     실제 수집 기준을 공개·실무 내용만으로 풀어 쓴다.
+     · 대상 기관은 PROJECT_INFO.source 에 적힌 실제 출처 목록을 그대로 뽑아 쓴다(하드코딩 금지).
+     · 내부 작업 경로·시스템 이름은 넣지 않는다. */
+  function promptOrgs() {
+    var s = String(info().source || '');
+    var k = s.indexOf('—');
+    if (k >= 0) s = s.slice(k + 1);
+    s = s.replace(/^\s+|\s+$/g, '').replace(/\s*공고\s*$/, '');
+    return s;
+  }
+
+  function guidePromptText() {
+    var orgs = promptOrgs() || '각 중앙부처·공공기관과 부산광역시·부산TP의 공식 공고 페이지';
+    return [
+      '당신은 동의대학교 산학협력단의 연구과제·지원사업 공고를 수집하는 담당자입니다.',
+      '아래 기준으로 오늘 날짜 기준 신규 공고를 조사해 정리해 주세요.',
+      '',
+      '[1] 조사 대상 기관',
+      orgs,
+      '각 기관의 공식 공고 페이지에서 원문을 직접 확인합니다.',
+      '',
+      '[2] 포함 기준',
+      '- 동의대학교(부산) 산학협력단이 신청·참여할 수 있는 연구과제·지원사업·입찰 공고만 포함합니다.',
+      '- 접수 중이거나 새로 올라온 공고를 대상으로 합니다.',
+      '- 유형은 과제 / 사업 / 입찰 중 하나로 분류합니다(채용 공고 제외).',
+      '- 기관 구분은 정부 / 지자체 / 교내 / 민간 중 하나로 적습니다.',
+      '- 사전규격·RFP 의견수렴·수요조사는 실제 과제 신청 공고와 구분해 제목에 표시합니다.',
+      '',
+      '[3] 제외 기준',
+      '- 부산 소재 대학이 신청·참여할 수 없는 타 지역 전용 공고는 제외합니다.',
+      '- 신청 주체가 맞지 않는 공고(지자체·특정 협회·기업 전용 등)는 제외합니다.',
+      '- 기존 목록과 제목·기관·원문 URL을 대조해 중복 공고는 제외합니다(기존 목록은 이 프롬프트 아래에 붙여넣어 주세요).',
+      '  같은 공고가 다시 게시된 경우에는 새 항목으로 추가하지 말고 기존 항목의 메모만 보강합니다.',
+      '- 마감일이 지난 공고는 목록에서 정리합니다.',
+      '',
+      '[4] 실데이터 원칙',
+      '- 모든 항목에 원문 URL을 반드시 붙입니다.',
+      '- 원문에서 확인된 내용만 적습니다. 신청기간·지원규모가 확인되지 않으면 추정하지 말고 “확인 필요”로 표기합니다.',
+      '- 가짜·임시 예시나 출처 없는 내용은 추가하지 않습니다.',
+      '',
+      '[5] 출력 형식',
+      '공고 1건마다 아래 항목을 이 순서대로 적습니다.',
+      '유형(과제/사업/입찰) · 기관구분(정부/지자체/교내/민간) · 부처/기관명 · 공고명 · 신청기간 · 마감일 · 지원규모 · 핵심 요약(1~2줄) · 원문 URL',
+      '',
+      '마지막에 신규 N건 · 마감 정리 N건을 요약해 주세요.'
+    ].join('\n');
+  }
 
   function guideHtml() {
     var chips = GUIDE_SOURCES.map(function (s) {
@@ -277,9 +349,55 @@ window.HubViews.projects = (function () {
       '</div></li>' +
       '</ol></section>' +
 
+      /* ④ 수집·갱신 기준 프롬프트 */
+      '<section class="gSec gPromptSec">' +
+      '<div class="gSecHead"><span class="gNo" aria-hidden="true">4</span><div>' +
+      '<h3>수집·갱신 기준 프롬프트 (복사해서 사용)</h3>' +
+      '<p>다른 AI로 공고를 수집·갱신할 때 아래 프롬프트를 그대로 복사해 붙여넣으면, 위 기준과 같은 내용으로 공고를 모읍니다.</p>' +
+      '</div></div>' +
+      '<div class="gPromptBox">' +
+      '<div class="gPromptBar">' +
+      '<span class="gPromptBarTx">공모 목록 수집·갱신 기준</span>' +
+      '<button class="btn sm primary gPromptCopy" type="button" data-guide-copy="1">' +
+      '<span class="gPromptCopyTx">프롬프트 복사</span></button>' +
+      '</div>' +
+      '<pre class="gPromptPre" id="projPromptText" tabindex="0" aria-label="수집·갱신 기준 프롬프트">' + U.esc(guidePromptText()) + '</pre>' +
+      '</div>' +
+      '</section>' +
+
       '</div>' +
       '<div class="gFoot"><span>문의 · 산학협력단 산학기획팀 051-890-2401</span>' +
       '<button class="btn sm primary" type="button" data-guide-close>확인</button></div>';
+  }
+
+  var guideCopyTimer = null;
+
+  function copyGuidePrompt(btn) {
+    var text = guidePromptText();
+    var tx = btn.querySelector('.gPromptCopyTx');
+    U.copy(text).then(function (ok) {
+      if (ok) {
+        U.toast('복사되었습니다.');
+        btn.classList.add('done');
+        if (tx) tx.textContent = '복사되었습니다.';
+        clearTimeout(guideCopyTimer);
+        guideCopyTimer = setTimeout(function () {
+          btn.classList.remove('done');
+          if (tx) tx.textContent = '프롬프트 복사';
+        }, 1800);
+      } else {
+        /* 클립보드 API가 막힌 환경 — 내용을 선택해 수동 복사(Ctrl+C)로 안내 */
+        var pre = document.getElementById('projPromptText');
+        if (pre && window.getSelection && document.createRange) {
+          var r = document.createRange();
+          r.selectNodeContents(pre);
+          var sel = window.getSelection();
+          sel.removeAllRanges();
+          sel.addRange(r);
+        }
+        U.toast('클립보드 복사가 막혀 있어 내용을 선택했습니다. Ctrl+C로 복사해 주세요.');
+      }
+    });
   }
 
   function closeGuide() {
@@ -302,7 +420,10 @@ window.HubViews.projects = (function () {
       m.innerHTML = '<div class="sheet gsheet">' + guideHtml() + '</div>';
       document.body.appendChild(m);
       m.addEventListener('click', function (e) {
-        if (e.target === m || (e.target.closest && e.target.closest('[data-guide-close]'))) closeGuide();
+        var tg = e.target;
+        if (tg === m || (tg.closest && tg.closest('[data-guide-close]'))) { closeGuide(); return; }
+        var cp = tg.closest && tg.closest('[data-guide-copy]');
+        if (cp) copyGuidePrompt(cp);
       });
       document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape' && m.classList.contains('on')) closeGuide();
