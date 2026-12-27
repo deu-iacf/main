@@ -206,7 +206,7 @@ window.HubViews.home = (function () {
   var ROLE_LINKS = {
     faculty: [
       { icon: '🧾', label: '공모 목록', ptab: 'list' },
-      { icon: '📌', label: '집행·정산 기준', ptab: 'std' },
+      { icon: '📊', label: '수주 현황', ptab: 'awards' },   /* 2026-12-27: '집행·정산 기준' 탭 숨김에 따라 수주 현황으로 교체 */
       { icon: '🧮', label: '간이 계산기', ptab: 'calc' },
       { icon: '📁', label: '서식·규정', go: 'forms' }
     ],
@@ -677,7 +677,7 @@ window.HubViews.home = (function () {
 
   function shortcuts(s) {
     var menus = [
-      { go: 'projects', icon: '🧾', name: '연구과제 도우미', sub: '공모 · 정산 기준 · 계산기' },
+      { go: 'projects', icon: '🧾', name: '연구과제 도우미', sub: '공모 · 수주 현황 · 계산기' },
       { ptab: 'faq', icon: '❓', name: '자주 묻는 질문', sub: '회의실 · 로그인 · 서식 안내' },
       { go: 'planning', icon: '📈', name: '성과관리', sub: '실태조사 · 재무 · 발전지표' },
       { go: 'forms', icon: '📁', name: '서식·규정', sub: '연구비 · 정산 · 입찰' },

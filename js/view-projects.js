@@ -4,7 +4,9 @@
    · 공모 목록 : config.js SEED.projects (아침 스캔에서 확인된 실제 공고)
    · 간이 계산기 : 간접비(「연구비관리규정」 별표1) + 인건비 + 참여율·단가 기준표
    · 집행·정산 기준 : 「연구비관리세부지침」 별표1~5 + 「연구비관리규정」 비목별 기준
+     (2026-12-27 사용자 요청으로 화면에서 숨김 — 아래 PROJECT_TABS 의 hidden: true)
    · 협약·변경·정산 : 규정 제7~26조 단계별 서류·결재선·기한
+     (2026-12-27 사용자 요청으로 화면에서 숨김 — 아래 PROJECT_TABS 의 hidden: true)
    · 연구과제(사업) 수주 현황 : 실태조사 공시 수치(2025 결산·2026 본예산)와
      관리자가 등록한 실제 수주 과제(HubDocs 'awards' → 구글 시트 awards_data_v1)
    · 자주 묻는 질문 : 2026-12-12 공지·일정 화면에서 옮겨 온 FAQ (태그 필터 · 아코디언 · 관리자 등록/수정/삭제)
@@ -16,6 +18,29 @@ window.HubViews.projects = (function () {
 
   var U = window.HubUI;
   var S = window.HubStore;
+
+  /* 서브탭 정의 — 순서는 화면에 보이는 그대로입니다.
+     2026-12-27 사용자 요청("이 두개 메뉴는 숨겨줘 당분간 별다른 얘기가 있을때 까지")으로
+     '집행·정산 기준'(std) 과 '협약·변경·정산'(step) 은 화면에서만 숨깁니다(hidden: true).
+     코드·데이터(BUDGET · STEPS · stdHtml · stepHtml)와 렌더 분기는 그대로 남겨 두었으니
+     다시 켜려면 아래 두 줄의 hidden: true 만 지우면 됩니다. */
+  var PROJECT_TABS = [
+    { key: 'list', label: '공모 목록' },
+    { key: 'std', label: '집행·정산 기준', hidden: true },
+    { key: 'step', label: '협약·변경·정산', hidden: true },
+    { key: 'awards', label: '연구과제(사업) 수주 현황' },
+    { key: 'calc', label: '간이 계산기' },
+    { key: 'faq', label: '자주 묻는 질문' }
+  ];
+  function tabHidden(key) {
+    for (var ti = 0; ti < PROJECT_TABS.length; ti++) {
+      if (PROJECT_TABS[ti].key === key) return !!PROJECT_TABS[ti].hidden;
+    }
+    return true;
+  }
+  function visibleTabs() {
+    return PROJECT_TABS.filter(function (t) { return !t.hidden; });
+  }
 
   var state = {
     tab: 'list',
@@ -1700,14 +1725,9 @@ window.HubViews.projects = (function () {
   function render(root) {
     rootEl = root;
     var admin = window.HubAuth.can('projects');
-    var tabs = [
-      { key: 'list', label: '공모 목록' },
-      { key: 'std', label: '집행·정산 기준' },
-      { key: 'step', label: '협약·변경·정산' },
-      { key: 'awards', label: '연구과제(사업) 수주 현황' },
-      { key: 'calc', label: '간이 계산기' },
-      { key: 'faq', label: '자주 묻는 질문' }
-    ];
+    /* 숨긴 탭(집행·정산 기준 · 협약·변경·정산)은 들어와도 기본 탭인 공모 목록으로 돌린다 */
+    if (tabHidden(state.tab)) state.tab = 'list';
+    var tabs = visibleTabs();
     var tabHtml = tabs.map(function (t) {
       return '<button type="button" class="seg' + (state.tab === t.key ? ' on' : '') + '" data-tab="' + t.key + '">' + t.label + '</button>';
     }).join('');
@@ -1869,7 +1889,8 @@ window.HubViews.projects = (function () {
     } else if (!tab || tab === 'list') {
       state.tab = 'list'; state.cat = 'all'; state.type = 'all'; state.soon = false; state.q = q;
     } else {
-      if (['list', 'std', 'step', 'awards', 'calc', 'faq'].indexOf(tab) >= 0) state.tab = tab;
+      if (['list', 'std', 'step', 'awards', 'calc', 'faq'].indexOf(tab) >= 0 && !tabHidden(tab)) state.tab = tab;
+      else state.tab = 'list';
     }
     if (rootEl) render(rootEl);
   }
@@ -1881,6 +1902,7 @@ window.HubViews.projects = (function () {
        redraw=false 이면 다음 render에서 그 탭이 열린다. */
     setTab: function (key, redraw) {
       if (['list', 'std', 'step', 'awards', 'calc', 'faq'].indexOf(key) < 0) return false;
+      if (tabHidden(key)) key = 'list';   /* 숨긴 탭으로 오면 공모 목록으로 */
       state.tab = key;
       if (redraw !== false && rootEl) render(rootEl);
       return true;

@@ -8,6 +8,10 @@
      그대로 해당 탭으로 열립니다.
    · 공지·일정 화면은 2026-12-12 사용자 요청으로 숨겼습니다. 예전 주소
      (#/notices)로 들어오면 연구과제 도우미의 자주 묻는 질문 탭으로 보냅니다.
+   · 연구과제 도우미의 '집행·정산 기준'·'협약·변경·정산' 서브탭은 2026-12-27
+     사용자 요청으로 숨겼습니다. 예전 서브탭 주소(#/projects-std, #/projects-step,
+     #/projects-exec, #/projects-guide, #/projects-agreement)로 들어오면 기본 탭인
+     공모 목록(#/projects)으로 조용히 옮깁니다.
    · 로그인 모달(구글 · 체험용 전환)
    · 로그인 전에는 회의실·성과관리·앱스 목록·관리자 화면을 잠급니다
      (오늘의 식사 · 행운권 추첨 탭은 예전처럼 로그인 없이 열립니다)
@@ -56,17 +60,21 @@
     meals: { view: 'apps', tab: 'meals' },
     lunch: { view: 'apps', tab: 'meals' },
     roulette: { view: 'apps', tab: 'roulette' },
-    /* 연구과제 도우미 서브탭 바로 열기 (#/projects-calc 등) */
+    /* 연구과제 도우미 서브탭 바로 열기 (#/projects-calc 등) — 숨긴 탭(std·step)은 HIDDEN 에서 받는다 */
     'projects-list': { view: 'projects', tab: 'list' },
-    'projects-std': { view: 'projects', tab: 'std' },
-    'projects-step': { view: 'projects', tab: 'step' },
     'projects-awards': { view: 'projects', tab: 'awards' },
     'projects-calc': { view: 'projects', tab: 'calc' },
     'projects-faq': { view: 'projects', tab: 'faq' }
   };
   /* 숨긴 화면 — 예전 주소·링크로 들어와도 오류 없이 이 화면·서브탭을 연다 */
   var HIDDEN = {
-    notices: { view: 'projects', tab: 'faq', note: '공지·일정은 정리되어 자주 묻는 질문으로 이동했습니다.' }
+    notices: { view: 'projects', tab: 'faq', note: '공지·일정은 정리되어 자주 묻는 질문으로 이동했습니다.' },
+    /* 2026-12-27 사용자 요청으로 화면에서 숨긴 연구과제 도우미 서브탭 — 기본 탭(공모 목록)으로 보낸다 */
+    'projects-std': { view: 'projects', tab: 'list', note: '숨김 처리된 탭이라 공모 목록으로 이동했습니다.' },
+    'projects-step': { view: 'projects', tab: 'list', note: '숨김 처리된 탭이라 공모 목록으로 이동했습니다.' },
+    'projects-exec': { view: 'projects', tab: 'list', note: '숨김 처리된 탭이라 공모 목록으로 이동했습니다.' },
+    'projects-guide': { view: 'projects', tab: 'list', note: '숨김 처리된 탭이라 공모 목록으로 이동했습니다.' },
+    'projects-agreement': { view: 'projects', tab: 'list', note: '숨김 처리된 탭이라 공모 목록으로 이동했습니다.' }
   };
   var LOGIN_REQUIRED = {};
 

@@ -61,7 +61,7 @@ window.HubViews.ax = (function () {
     {
       id: 'live-projects-guide', name: '연구과제 실무 기준', dept: '연구지원팀', builtin: true, live: true,
       href: '#/projects', linkLabel: '연구과제 도우미 열기', statKey: 'guide',
-      desc: '연구과제 도우미 > 집행·정산 기준 · 협약·변경·정산 · 연구과제(사업) 수주 현황 · 간이 계산기. 규정 별표와 단계별 서류·결재선을 정리했습니다.',
+      desc: '연구과제 도우미 > 연구과제(사업) 수주 현황 · 간이 계산기 · 자주 묻는 질문. 산학협력단 수주 실적과 간접비·인건비 기준을 정리했습니다.',
       p: { req: 100, design: 100, dev: 100, test: 100, deploy: 100 }
     },
     {
