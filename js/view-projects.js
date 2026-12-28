@@ -45,7 +45,7 @@ window.HubViews.projects = (function () {
   var state = {
     tab: 'list',
     view: 'card',            /* card = 카드 보기 · table = 📋 전체 목록보기 */
-    cat: 'all', type: 'all', soon: false, nrf: false, q: '',
+    cat: 'all', type: 'all', soon: false, nrf: false, moe: false, q: '',
     stdCat: 'all', stdQ: '', stdDeny: false,
     faqTag: 'all', faqQ: '',
     awYear: 'all', awKind: 'all', awQ: ''   /* 수주 현황 필터 */
@@ -105,6 +105,15 @@ window.HubViews.projects = (function () {
     return a.indexOf('한국연구재단') >= 0 || a.indexOf('nrf') >= 0 || l.indexOf('nrf.re.kr') >= 0;
   }
 
+  /* 교육부 공고 판정 — 소관기관(agency)·제목·메모에 '교육부'가 들어 있는 공고.
+     교육부·한국연구재단(NRF) 공동 공고와 교육부·한국산업기술진흥원(KIAT) 공동 공고도
+     함께 잡히며, 🏛️ 한국연구재단(NRF) 필터와 같이 켜면 둘 다 해당하는 공고(교집합)만 남는다. */
+  function isMoe(p) {
+    if (!p) return false;
+    var hay = normText([p.agency, p.title, p.note].join(' '));
+    return hay.indexOf('교육부') >= 0;
+  }
+
   /* =========================================================
      1) 공모 목록
      ========================================================= */
@@ -114,6 +123,7 @@ window.HubViews.projects = (function () {
       if (state.cat !== 'all' && p.cat !== state.cat) return false;
       if (state.type !== 'all' && p.type !== state.type) return false;
       if (state.nrf && !isNrf(p)) return false;
+      if (state.moe && !isMoe(p)) return false;
       if (state.soon) {
         var n = S.dday(p.deadline);
         if (!(n != null && n >= 0 && n <= 14)) return false;
@@ -221,6 +231,7 @@ window.HubViews.projects = (function () {
       '<select data-ptype="1" aria-label="기관 선택">' + selectOpts(typeOpts, state.type) + '</select></label>' +
       '<button type="button" class="fChip mini ptToggle' + (state.soon ? ' on' : '') + '" data-soon="1" aria-pressed="' + (state.soon ? 'true' : 'false') + '">⏰ 마감 14일 이내</button>' +
       '<button type="button" class="fChip mini ptToggle' + (state.nrf ? ' on' : '') + '" data-nrf="1" aria-pressed="' + (state.nrf ? 'true' : 'false') + '">🏛️ 한국연구재단(NRF) (' + all.filter(isNrf).length + ')</button>' +
+      '<button type="button" class="fChip mini ptToggle' + (state.moe ? ' on' : '') + '" data-moe="1" aria-pressed="' + (state.moe ? 'true' : 'false') + '">🎓 교육부 (' + all.filter(isMoe).length + ')</button>' +
       (filterOn ? '<button type="button" class="fChip mini reset" data-preset="1">🔄 전체 보기</button>' : '') +
       '</div>' +
       '<div class="ptRow ptBottom">' +
@@ -489,7 +500,7 @@ window.HubViews.projects = (function () {
 
   /* 필터·검색어가 하나라도 걸려 있는지 */
   function hasFilter() {
-    return state.cat !== 'all' || state.type !== 'all' || state.soon || state.nrf || !!(state.q && state.q.trim());
+    return state.cat !== 'all' || state.type !== 'all' || state.soon || state.nrf || state.moe || !!(state.q && state.q.trim());
   }
 
   /* 카드 보기 */
@@ -1989,10 +2000,11 @@ window.HubViews.projects = (function () {
       if (g) { state.type = g.getAttribute('data-type'); render(root); return; }
       if (t.closest('[data-soon]')) { state.soon = !state.soon; render(root); return; }
       if (t.closest('[data-nrf]')) { state.nrf = !state.nrf; render(root); return; }
+      if (t.closest('[data-moe]')) { state.moe = !state.moe; render(root); return; }
       var pv = t.closest('[data-pview]');
       if (pv) { state.view = pv.getAttribute('data-pview') === 'table' ? 'table' : 'card'; render(root); return; }
       if (t.closest('[data-preset]')) {
-        state.cat = 'all'; state.type = 'all'; state.soon = false; state.nrf = false; state.q = '';
+        state.cat = 'all'; state.type = 'all'; state.soon = false; state.nrf = false; state.moe = false; state.q = '';
         U.toast('필터를 모두 풀었습니다.');
         render(root);
         return;
@@ -2103,7 +2115,7 @@ window.HubViews.projects = (function () {
     if (tab === 'faq') {
       state.tab = 'faq'; state.faqTag = 'all'; state.faqQ = q;
     } else if (!tab || tab === 'list') {
-      state.tab = 'list'; state.cat = 'all'; state.type = 'all'; state.soon = false; state.nrf = false; state.q = q;
+      state.tab = 'list'; state.cat = 'all'; state.type = 'all'; state.soon = false; state.nrf = false; state.moe = false; state.q = q;
     } else {
       if (['list', 'std', 'step', 'awards', 'calc', 'faq'].indexOf(tab) >= 0 && !tabHidden(tab)) state.tab = tab;
       else state.tab = 'list';
